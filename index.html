@@ -85,7 +85,8 @@ details summary{color:var(--ac);font-size:.88rem;font-weight:600;padding:10px 0 
 details summary::-webkit-details-marker{display:none}
 details summary::before{content:"▸ ";display:inline-block;transition:transform .15s}
 details[open] summary::before{transform:rotate(90deg)}
-</style></head><body><main>
+</style></head><body>
+<div id="evb" hidden role="alert" style="position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;z-index:80;background:var(--card);color:var(--tx);border:2px solid var(--ac);border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25)"></div><main>
 <header><h1>🌽 Biogas Wegmann</h1><p class="mu" id="sync">Verbinde …</p></header>
 
 <div id="tf" class="pane">
@@ -357,7 +358,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.51";
+const APPV="3.52";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -382,7 +383,15 @@ function showKeyCard(fresh){const L=keyLink();if(!L)return;$("keycard").hidden=f
 let pinNo=false;function askPin(msg){if(asking||pinNo)return;asking=true;const p=prompt((msg?msg+"\n\n":"")+"PIN eingeben (nur einmal pro Gerät nötig):");asking=false;
  if(p==null||!p.trim()){pinNo=true;status("🔒 PIN erforderlich – Seite neu laden");return}
  status("Prüfe PIN …");callRaw("registerDevice",[p.trim(),devName()]).then(r=>{setKey(r.key,r.url);refresh();if(GAS){tab(4);devs()}else{tab(1);status("✅ Gerät freigeschaltet")}}).catch(e=>{String(e&&e.message||e).indexOf("PIN")>=0?askPin("❌ PIN falsch."):status("⚠️ Keine Verbindung: "+(e&&e.message||e))})}
-function fail(e){const m=String(e&&e.message||e);if(m.indexOf("STALE")>=0){status("⚠️ Einstellungen wurden inzwischen aktualisiert – bitte die letzte Änderung wiederholen");run("getAll").then(d=>{if(d&&d.cfg){cfg=fixCfg(d.cfg);build();table();lbuild&&lbuild()}apply(d)}).catch(()=>{});return}if(m.indexOf("PIN")>=0){try{localStorage.removeItem("bg_key")}catch(x){}askPin(pin?"Dieses Gerät ist nicht (mehr) freigeschaltet.":"")}else status("⚠️ Keine Verbindung – Eingaben nur auf diesem Gerät. "+m)}
+// Hinweise vom Server als Popup (neues Gerät, gesperrte PIN)
+function evShow(ev){let seen=0;try{seen=+localStorage.getItem("bg_evseen")||0}catch(e){}
+ if(!seen){try{localStorage.setItem("bg_evseen",String(Date.now()))}catch(e){}return}
+ const me=String(pin||"").slice(0,8),L=ev.filter(e=>e.ts>seen&&!(e.from&&e.from===me));if(!L.length)return;
+ const mx=Math.max(...ev.map(e=>e.ts));
+ $("evb").innerHTML=`<b style="display:block;margin-bottom:6px">Hinweis</b>${L.map(e=>`<p style="margin:0 0 8px">${esc(e.text)}</p>`).join("")}<div style="display:flex;gap:8px"><button id="evok" style="margin:0;flex:1">OK</button><button class="g" id="evdev" style="margin:0;flex:1">Geräte ansehen</button></div>`;
+ $("evb").hidden=false;const done=()=>{$("evb").hidden=true;try{localStorage.setItem("bg_evseen",String(mx))}catch(e){}};
+ $("evok").onclick=done;$("evdev").onclick=()=>{done();tab(4);setTimeout(()=>{const d=$("devlist");if(d)d.scrollIntoView({behavior:"smooth",block:"center"})},200)}}
+function fail(e){const m=String(e&&e.message||e);if(m.indexOf("GESPERRT")>=0){const t=(m.match(/(\d\d:\d\d)/)||[])[1]||"";status("🔒 Zu viele falsche PIN-Versuche – PIN-Anmeldung bis "+t+" Uhr gesperrt.");return}if(m.indexOf("STALE")>=0){status("⚠️ Einstellungen wurden inzwischen aktualisiert – bitte die letzte Änderung wiederholen");run("getAll").then(d=>{if(d&&d.cfg){cfg=fixCfg(d.cfg);build();table();lbuild&&lbuild()}apply(d)}).catch(()=>{});return}if(m.indexOf("PIN")>=0){try{localStorage.removeItem("bg_key")}catch(x){}askPin(pin?"Dieses Gerät ist nicht (mehr) freigeschaltet.":"")}else status("⚠️ Keine Verbindung – Eingaben nur auf diesem Gerät. "+m)}
 function now(){return new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
 
 function comp(a){const m=mix(a),r=calc(a);return[Math.round(m.t),Math.round(m.pn*10)/10,Math.round(m.pw*10)/10,Math.round(r.el),Math.round(cost(a)*100)/100]}
@@ -392,7 +401,7 @@ function storeCfg(){cache();if(!GS)return;cfgPending=true;clearTimeout(cfgTimer)
  run("saveCfg",cfg,all).then(d=>{cfgBusy=false;cfgPending=false;if(d&&d.cfg)cfg.rev=d.cfg.rev;apply(d)}).catch(e=>{cfgBusy=false;cfgPending=false;fail(e)})},900)}
 function storeDay(k){cache();if(!GS)return;status("Speichere …");run("saveDay",k,hist[k],act[k]||"",comp(hist[k]),ann[k]==null?"":ann[k]).then(apply).catch(fail)}
 function inSettings(){const a=document.activeElement;return a&&a.closest&&a.closest("#set")}
-function apply(d){if(!d)return;if(d.drev)drev=d.drev;if(d.same){status("🔗 "+now()+" · v"+APPV);return}setTimeout(()=>{if(busy===0&&d.drev){try{localStorage.setItem("bg_drev",d.drev)}catch(e){}}},0);
+function apply(d){if(!d)return;if(d.drev)drev=d.drev;if(d.same){status("🔗 "+now()+" · v"+APPV);return}if(d.ev)evShow(d.ev);setTimeout(()=>{if(busy===0&&d.drev){try{localStorage.setItem("bg_drev",d.drev)}catch(e){}}},0);
  if(d.cfg&&!cfgPending){const c=fixCfg(d.cfg);if(JSON.stringify(c)!==JSON.stringify(cfg)&&!inSettings()){cfg=c;build()}}
  hist=d.days||{};act=d.act||{};ann=d.ann||{};if(d.mess)mess=d.mess;if(d.gasm)gasm=d.gasm;if(d.zw)zw=d.zw;if(d.gs)gsm=d.gs;if(d.plan)plan=d.plan;if(d.del)del=d.del;if(d.feeds)feeds=d.feeds;
  if(d.scale!==undefined&&document.activeElement!==$("wv")&&!$("wn").value&&!$("wv").dataset.user)$("wv").value=scaleParse(d.scale);
