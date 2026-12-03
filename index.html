@@ -140,6 +140,7 @@ details[open] summary::before{transform:rotate(90deg)}
 <h2 id="dayh2">Tag</h2>
 <h3 id="prevh">Tagessumme</h3>
 <div id="mix" style="margin-bottom:8px"></div>
+<div id="psort" style="margin-bottom:8px"></div>
 <div class="res" id="res"></div>
 <div class="res" id="eco" style="margin-top:8px"></div>
 <p class="mu">Richtwerte: tatsächliche Erträge hängen von TS/oTS, Qualität und Verweilzeit ab.</p>
@@ -213,6 +214,12 @@ details[open] summary::before{transform:rotate(90deg)}
 <button id="xbtn">Excel-Datei erstellen</button>
 </div>
 <div class="card">
+<h2>💾 Datensicherung</h2>
+<p class="mu">Die komplette Google-Tabelle mit allen Blättern als Excel-Datei – zum Aufheben auf dem PC oder USB-Stick, z. B. einmal im Monat.</p>
+<p class="mu" id="xamsg"></p>
+<button id="xall">Komplette Tabelle herunterladen</button>
+</div>
+<div class="card">
 <h2>📥 Messdaten einlesen</h2>
 <p class="mu">Die Werte werden auf eure <b>Planungs-Einheit bei e2m</b> umgerechnet (Netzwert ÷ Netz-Anteil aus den Einstellungen). CSV-Datei aus dem <b>e2m-Kundenportal</b> („Messdaten …“, mit Einspeisung und Anmeldung) oder von <b>Medaco</b> (nur Einspeisung) auswählen. Die App übernimmt pro Tag die kWh.</p>
 <input type="file" id="mfile" accept=".csv,text/csv,text/plain" style="padding:10px">
@@ -229,9 +236,12 @@ details[open] summary::before{transform:rotate(90deg)}
 <div id="tuC" hidden>
 <div class="card" style="margin-bottom:12px">
 <details id="stockd" open style="border:0;margin:0"><summary style="font-size:1.05rem;color:var(--tx);padding:0;pointer-events:none">📦 Lager</summary>
-<p class="mu">Bestand = gesetzter Stand + Anlieferungen − Fütterungen seitdem. Wird es knapp, erscheint ein Hinweis im Fütterungs-Reiter. Ist ein Lager leer, „Leer (0)“ tippen.</p>
+<p class="mu">Bestand = gesetzter Stand + Anlieferungen − Fütterungen seitdem. Am genauesten: „Leer (0)“ tippen, wenn ein Lager wirklich leer ist – dann muss nichts geschätzt werden.</p>
 <div id="stock"></div>
 </details>
+<h3 style="margin-top:14px">Bilanz: geliefert ↔ verfüttert</h3>
+<div class="row"><label for="bilv">seit</label><input type="date" id="bilv"></div>
+<div id="bil"></div>
 </div>
 </div>
 </div>
@@ -347,7 +357,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.46";
+const APPV="3.51";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -360,9 +370,9 @@ function status(t){$("sync").textContent=t}
 
 function callRaw(fn,args){if(GAS)return new Promise((ok,no)=>{google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...args)});
  return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args})}).then(r=>{if(!r.ok)throw new Error("Server "+r.status);return r.json()}).then(j=>{if(!j||!j.ok)throw new Error((j&&j.e)||"Fehler");return j.r})}
-let wseq=0,drev="",rcnt=0;
+let wseq=0,drev="",rcnt=0;try{drev=localStorage.getItem("bg_drev")||""}catch(e){}
 // Nur die Antwort der neuesten Änderung übernehmen; Abfragen, die vor einer Änderung gestartet wurden, verwerfen
-function run(fn,...a){busy++;const rd=fn==="getAll"||fn==="meinLink"||fn==="listDevices";const my=rd?wseq:++wseq;
+function run(fn,...a){busy++;const rd=fn==="getAll"||fn==="meinLink"||fn==="listDevices";const my=rd?wseq:++wseq;if(!rd){try{localStorage.removeItem("bg_drev")}catch(e){}}
  return callRaw(fn,[pin,...a]).then(r=>{busy--;if(my!==wseq){if(fn==="saveCfg"&&r&&r.cfg)cfg.rev=r.cfg.rev;return null}return r},e=>{busy--;throw e})}
 function devName(){const u=navigator.userAgent;const t=/iPad|Macintosh.*Mobile|Macintosh(?=.*Safari)(?=.*Version)/.test(u)&&"ontouchend" in document?"iPad":/iPhone/.test(u)?"iPhone":/Android/.test(u)?"Android":"PC";const d=new Date();return t+" ("+d.getDate()+"."+(d.getMonth()+1)+"."+d.getFullYear()+")"}
 function keyLink(){const u=GAS?appUrl:location.origin+location.pathname;return u?u+"?key="+pin:""}
@@ -382,7 +392,7 @@ function storeCfg(){cache();if(!GS)return;cfgPending=true;clearTimeout(cfgTimer)
  run("saveCfg",cfg,all).then(d=>{cfgBusy=false;cfgPending=false;if(d&&d.cfg)cfg.rev=d.cfg.rev;apply(d)}).catch(e=>{cfgBusy=false;cfgPending=false;fail(e)})},900)}
 function storeDay(k){cache();if(!GS)return;status("Speichere …");run("saveDay",k,hist[k],act[k]||"",comp(hist[k]),ann[k]==null?"":ann[k]).then(apply).catch(fail)}
 function inSettings(){const a=document.activeElement;return a&&a.closest&&a.closest("#set")}
-function apply(d){if(!d)return;if(d.drev)drev=d.drev;if(d.same){status("🔗 "+now()+" · v"+APPV);return}
+function apply(d){if(!d)return;if(d.drev)drev=d.drev;if(d.same){status("🔗 "+now()+" · v"+APPV);return}setTimeout(()=>{if(busy===0&&d.drev){try{localStorage.setItem("bg_drev",d.drev)}catch(e){}}},0);
  if(d.cfg&&!cfgPending){const c=fixCfg(d.cfg);if(JSON.stringify(c)!==JSON.stringify(cfg)&&!inSettings()){cfg=c;build()}}
  hist=d.days||{};act=d.act||{};ann=d.ann||{};if(d.mess)mess=d.mess;if(d.gasm)gasm=d.gasm;if(d.zw)zw=d.zw;if(d.gs)gsm=d.gs;if(d.plan)plan=d.plan;if(d.del)del=d.del;if(d.feeds)feeds=d.feeds;
  if(d.scale!==undefined&&document.activeElement!==$("wv")&&!$("wn").value&&!$("wv").dataset.user)$("wv").value=scaleParse(d.scale);
@@ -397,7 +407,9 @@ function mix(a){a=a||[];let t=0,n=0;cfg.subs.forEach((s,i)=>{const v=a[i]||0;t+=
 function calc(a){a=a||[];let bg=0,ch=0;cfg.subs.forEach((s,i)=>{const q=(a[i]||0)/1000*s.y*(cfg.kal||1);bg+=q;ch+=q*s.m/100});
 const kwh=ch*cfg.hu;return{bg,ch,kwh,el:kwh*cfg.eta/100,th:kwh*cfg.etat/100}}
 function cur(){return cfg.subs.map((_,i)=>{const e=$("a"+i);return e?parseFloat(e.value.replace(",","."))||0:0})}
-function render(){if(window.fdReady)fdSave();if($("fsum")){const t=cur().reduce((a,b)=>a+(b||0),0);$("fsum").textContent=t>0?"· "+f(t)+" kg":"· noch leer"}const gi=gI();if(gi>=0&&$("grow"))$("grow").hidden=!((cur()[gi]||0)>0);const P=preview(),r=calc(P);const m=mix(P);const ft=cur().reduce((x,y)=>x+y,0);$("bar").hidden=!(ft>0)||$("tf").hidden;$("bartxt").textContent=(editId?"Änderung":"Fütterung")+" nicht gespeichert · "+f(ft)+" kg";const bad=m.t>0&&m.pw<WD();$("mix").innerHTML=`<div class="res"><div class="kpi"><b>${f(m.t)} kg</b><span>Gesamteintrag</span></div><div class="kpi${bad?" bad":""}"><b>${f(m.pn,1)} % / ${f(m.pw,1)} %</b><span>NaWaRo / Wirtschaftsdünger</span></div><div class="kpi"><b>${f(r.el)} kWh</b><span>Strom (netto)</span></div><div class="kpi"><b>${f(r.el/24,1)} kW</b><span>Ø Leistung</span></div>${bad?`<div class="kpi bad" style="grid-column:1/-1"><b>⚠️ Wirtschaftsdünger unter ${WD()} %</b></div>`:""}</div>`;
+function psRender(P){if(!$("psort"))return;const L=cfg.subs.map((s,i)=>[s,P[i]||0]).filter(x=>x[1]>0);const un=cur().some(v=>v>0);
+ $("psort").innerHTML=L.length?`<table style="width:100%"><tr><th style="text-align:left">Je Sorte${un?' <span class="mu" style="font-weight:400">(inkl. aktueller Eingabe)</span>':""}</th><th>Menge</th></tr>${L.map(([s,v])=>`<tr><td style="text-align:left">${esc(s.n.replace(/ \(.*\)/,""))}</td><td>${isGn(s.n)?f(v/1000,1)+" m³":f(v)+" kg"}</td></tr>`).join("")}</table>`:""}
+function render(){if(window.fdReady)fdSave();try{psRender(preview())}catch(e){}if($("fsum")){const t=cur().reduce((a,b)=>a+(b||0),0);$("fsum").textContent=t>0?"· "+f(t)+" kg":"· noch leer"}const gi=gI();if(gi>=0&&$("grow"))$("grow").hidden=!((cur()[gi]||0)>0);const P=preview(),r=calc(P);const m=mix(P);const ft=cur().reduce((x,y)=>x+y,0);$("bar").hidden=!(ft>0)||$("tf").hidden;$("bartxt").textContent=(editId?"Änderung":"Fütterung")+" nicht gespeichert · "+f(ft)+" kg";const bad=m.t>0&&m.pw<WD();$("mix").innerHTML=`<div class="res"><div class="kpi"><b>${f(m.t)} kg</b><span>Gesamteintrag</span></div><div class="kpi${bad?" bad":""}"><b>${f(m.pn,1)} % / ${f(m.pw,1)} %</b><span>NaWaRo / Wirtschaftsdünger</span></div><div class="kpi"><b>${f(r.el)} kWh</b><span>Strom (netto)</span></div><div class="kpi"><b>${f(r.el/24,1)} kW</b><span>Ø Leistung</span></div>${bad?`<div class="kpi bad" style="grid-column:1/-1"><b>⚠️ Wirtschaftsdünger unter ${WD()} %</b></div>`:""}</div>`;
 const fk=cost(P),er=r.el*(cfg.prc||0)/100,D=[["NaWaRo",f(m.n)+" kg"],["Wirtschaftsdünger",f(m.w)+" kg"],["Biogas",f(r.bg)+" m³"],["Methan",f(r.ch)+" m³"],["Energie (Brennstoff)",f(r.kwh)+" kWh"],["Wärme (th.)",f(r.th)+" kWh"]].concat((fk||er)?[["Futterkosten",f(fk)+" €"],["Stromerlös (Soll)",f(er)+" €"],["Erlös − Futter",f(er-fk)+" €"],["Futterkosten je kWh",r.el?f(fk/r.el*100,1)+" ct":"–"]]:[]);
 const op=$("res").querySelector("details")&&$("res").querySelector("details").open;$("res").className="";$("res").innerHTML=`<details${op?" open":""}><summary>Details</summary><div class="res" style="margin-top:6px">${D.map(x=>`<div class="kpi"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("")}</div></details>`;$("eco").innerHTML=""}
 function build(){const keep=dirty?cur():null;
@@ -464,9 +476,13 @@ function stockOf(i){const s=cfg.subs[i],st=cfg.stock[s.n];if(!st)return null;con
 function dPlus(n){return new Date(new Date(today()+"T12:00:00").getTime()+n*864e5)}
 function wd(d){return ["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()]+" "+String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."}
 function gaerrest(){const L=doneDays().slice(-30);if(L.length<7)return null;let inp=0,gas=0;L.forEach(k=>{const a=hist[k]||[];inp+=a.reduce((x,y)=>x+(y||0),0);gas+=calc(a).bg*1.28});return (inp-gas)/1000/1.02/L.length}
-function stockRender(){if(!$("stock"))return;
+const qt=(n,kg)=>isGn(n)?f(kg/1000,1)+" m³":f(kg/1000,1)+" t";
+function bilRender(){if(!$("bil"))return;if(!$("bilv").value){let v="";try{v=localStorage.getItem("bg_bilv")||""}catch(e){}$("bilv").value=v||today().slice(0,8)+"01"}const v0=$("bilv").value;
+ const rows=cfg.subs.map((s,i)=>{const fed=Object.keys(hist).filter(k=>k>=v0).reduce((a,k)=>a+((hist[k]||[])[i]||0),0),dl=del.filter(x=>x.a===s.n&&x.d>=v0).reduce((a,x)=>a+(x.n||0),0);return {s,fed,dl}}).filter(x=>x.fed>0||x.dl>0);
+ $("bil").innerHTML=rows.length?`<table style="width:100%"><tr><th style="text-align:left">Substrat</th><th>geliefert</th><th>verfüttert</th><th>Differenz</th></tr>${rows.map(x=>{const d=x.dl-x.fed;return `<tr><td style="text-align:left">${esc(x.s.n.replace(/ \(.*\)/,""))}</td><td>${x.dl?qt(x.s.n,x.dl):"–"}</td><td>${qt(x.s.n,x.fed)}</td><td style="color:${!x.dl?"var(--mu)":d<0?"#e65100":"var(--ac)"}">${x.dl?(d>=0?"+":"−")+qt(x.s.n,Math.abs(d)):"keine Lieferung"}</td></tr>`}).join("")}</table><p class="mu">Plus: mehr geliefert als verfüttert, das Lager wächst. Minus: mehr verfüttert als geliefert, das Lager schrumpft – oder eine Lieferung fehlt.</p>`:'<p class="mu">Seit diesem Datum nichts geliefert oder verfüttert.</p>'}
+function stockRender(){if(!$("stock"))return;bilRender();
  const gr=gaerrest();$("stock").innerHTML=(gr?`<div class="kpi" style="margin-bottom:10px"><b>ca. ${f(Math.round(gr*30.4/10)*10)} m³ pro Monat</b><span>Gärrest bei der Fütterung der letzten 30 Tage, inkl. Gülle (≈ ${f(gr)} m³/Tag)</span></div>`:"")+cfg.subs.map((s,i)=>{const b=stockOf(i),use=avgUse(i),ld=del.filter(x=>x.a===s.n).sort((a,c)=>(c.d+c.t).localeCompare(a.d+a.t))[0];
-  if(b==null)return `<div class="chip"><div><b>${esc(s.n)}</b><div class="mu">kein Lager geführt${use?" · Verbrauch Ø "+qty(s.n,use)+"/Tag":""}</div></div><button class="x" style="font-size:.85rem;color:var(--ac)" data-st="${i}">Lager führen</button></div>`;
+  if(b==null)return `<div class="chip"><div><b>${esc(s.n)}</b><div class="mu">kein Lager geführt${use?" · Verbrauch Ø "+qty(s.n,use)+"/Tag":""}</div></div><button class="x" style="font-size:.85rem;color:var(--ac)" data-st="${i}">Lager führen</button><button class="x" style="font-size:.85rem;color:var(--ac)" data-z="${i}">Leer (0)</button></div>`;
   const days=use>0?b/use:Infinity,col=b<0?"#d32f2f":days<3?"#d32f2f":days<7?"#e65100":"var(--ac)";
   return `<div class="chip" style="display:block"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>${esc(s.n)}</b><b style="color:${col}">${f(Math.max(b,0)/1000,1)} ${isGn(s.n)?"m³":"t"}</b></div>
   <div class="mu">${use>0?`reicht ca. <b style="color:${col}">${f(Math.floor(days))} Tage</b> (bis ${wd(dPlus(Math.floor(days)))}) · Verbrauch Ø ${qty(s.n,use)}/Tag`:"zurzeit kein Verbrauch"}${use>0&&b>=0&&days<14?` · <b>Nachschub bis ${wd(dPlus(Math.max(0,Math.floor(days)-2)))}</b>`:""}</div>
@@ -546,7 +562,7 @@ const gsDk=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMont
 // mittlerer Gasverbrauch (m³/h) zwischen zwei Zeitpunkten laut e2m-Fahrplan; null wenn der Plan Lücken hat
 function gsPlanCons(t0,t1){const k=gsKwhM3(),vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100;let sum=0,h=0;for(let t=t0;t<t1;){const nx=Math.min(t1,Math.floor(t/9e5)*9e5+9e5),d=new Date(t),a=plan[gsDk(t)],so=a?a[d.getHours()*4+Math.floor(d.getMinutes()/15)]:null;if(so==null)return null;const dh=(nx-t)/36e5;sum+=so/vf/k*dh;h+=dh;t=nx}return h?sum/h:null}
 const gsPlanNow=()=>{const d=new Date(),a=plan[gsDk(Date.now())];return !!(a&&a[d.getHours()*4+Math.floor(d.getMinutes()/15)]!=null)};
-function gsSim(z,prodMeas){const t0=gsTs(z);if(Date.now()-t0>12*36e5)return{err:"alt"};const k=gsKwhM3(),vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100,cap=gsCap();
+function gsSim(z,prodMeas,nMeas){const t0=gsTs(z);if(Date.now()-t0>12*36e5)return{err:"alt"};const k=gsKwhM3(),vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100,cap=gsCap();
  const P=prodMeas!=null?prodMeas:progPd?progPd/24/k:null;if(!P)return{err:"prod"};
  let V=gsV(z),t=Math.ceil(t0/9e5)*9e5,first=(t-t0)/36e5,pts=[[t0,V]],fullAt=null,over=0,fq=0,emptyAt=null,short=0,mn=V,mnAt=t0,mx=V,mxAt=t0,n=0;
  const dk=gsDk;const _x=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -555,7 +571,7 @@ function gsSim(z,prodMeas){const t0=gsTs(z);if(Date.now()-t0>12*36e5)return{err:
  while(n<96){const so=sol(t);if(so==null)break;V+=(P-so/vf/k)/4;t+=9e5;n++;
   if(V>cap){over+=V-cap;fq++;if(!fullAt)fullAt=t;V=cap}if(V<0){short+=-V;if(!emptyAt)emptyAt=t;V=0}
   if(V<mn){mn=V;mnAt=t}if(V>mx){mx=V;mxAt=t}pts.push([t,V])}
- if(!n)return{err:"plan"};return{P,meas:prodMeas!=null,pts,end:t,fullAt,over,fq,emptyAt,short,mn,mnAt,mx,mxAt,cap,k}}
+ if(!n)return{err:"plan"};return{P,meas:prodMeas!=null,nMeas,pts,end:t,fullAt,over,fq,emptyAt,short,mn,mnAt,mx,mxAt,cap,k}}
 function tlab(ts){const d=new Date(ts),td=new Date();const day=d.toDateString()===td.toDateString()?"":new Date(td.getTime()+864e5).toDateString()===d.toDateString()?"morgen ":wd(d)+" ";return day+d.toTimeString().slice(0,5)}
 function gsSimHtml(S){if(S.err)return S.err==="plan"?'<p class="mu">Für die Vorschau den e2m-Fahrplan importieren (Messdaten-CSV mit den nächsten Tagen, unter Einstellungen).</p>':S.err==="alt"?'<p class="mu">Für die Vorschau einen aktuellen Gasstand eintragen (nicht älter als 12 Stunden).</p>':"";
  const W=320,H=70,x0=S.pts[0][0],x1=S.pts[S.pts.length-1][0],X=t=>(t-x0)/(x1-x0||1)*W,Y=v=>H-v/S.cap*H;
@@ -568,12 +584,13 @@ function gsSimHtml(S){if(S.err)return S.err==="plan"?'<p class="mu">Für die Vor
  if(S.emptyAt)L.push(`<b style="color:#d32f2f">⚠️ Leer ab ca. ${tlab(S.emptyAt)}</b> – es fehlen ≈ ${f(S.short)} m³ (≈ ${f(S.short*S.k)} kWh)`);
  else L.push(`Am leersten: ${tlab(S.mnAt)} mit ca. ${f(S.mn)} m³ (${f(S.mn/S.cap*100)} %)`);
  const HR=S.pts.filter(p=>new Date(p[0]).getMinutes()===0);
- h+=L.map(x=>`<p class="mu" style="margin:4px 0;color:var(--fg)">${x}</p>`).join("")+`<details style="margin:6px 0"><summary>Stunde für Stunde</summary><table style="width:100%;margin-top:4px"><tr><th style="text-align:left">Uhrzeit</th><th>Gas</th><th>Füllstand</th><th>Motoren lt. Plan</th></tr>${HR.map(p=>{const d=new Date(p[0]),a=plan[gsDk(p[0])],so=a?a[d.getHours()*4]:null;return `<tr${p[1]<=0?' style="color:#d32f2f"':p[1]>=S.cap?' style="color:#e65100"':""}><td style="text-align:left">${tlab(p[0])}</td><td>${f(p[1])} m³</td><td>${f(p[1]/S.cap*100)} %</td><td>${so!=null?f(so)+" kW":"–"}</td></tr>`}).join("")}</table></details><p class="mu">Gerechnet mit ${f(S.P)} m³/h Gasnachlieferung (${S.meas?"aus den letzten Ablesungen":"aus der Fütterung"}) und dem e2m-Fahrplan. Wenn die Motoren anders laufen als geplant, stimmt die Vorschau nicht mehr.</p>`;return h}
+ h+=L.map(x=>`<p class="mu" style="margin:4px 0;color:var(--fg)">${x}</p>`).join("")+`<details style="margin:6px 0"><summary>Stunde für Stunde</summary><table style="width:100%;margin-top:4px"><tr><th style="text-align:left">Uhrzeit</th><th>Gas</th><th>Füllstand</th><th>Motoren lt. Plan</th></tr>${HR.map(p=>{const d=new Date(p[0]),a=plan[gsDk(p[0])],so=a?a[d.getHours()*4]:null;return `<tr${p[1]<=0?' style="color:#d32f2f"':p[1]>=S.cap?' style="color:#e65100"':""}><td style="text-align:left">${tlab(p[0])}</td><td>${f(p[1])} m³</td><td>${f(p[1]/S.cap*100)} %</td><td>${so!=null?f(so)+" kW":"–"}</td></tr>`}).join("")}</table></details><p class="mu">Gerechnet mit ${f(S.P)} m³/h Gasnachlieferung (${S.meas?"Durchschnitt aus "+S.nMeas+" Ablesungs-Abschnitten der letzten 7 Tage":"aus der Fütterung – sobald genug Ablesungen da sind, aus euren Gasständen"}) und dem e2m-Fahrplan. Wenn die Motoren anders laufen als geplant, stimmt die Vorschau nicht mehr.</p>`;return h}
 function gsCurBind(){const hit=document.getElementById("gsHit");if(!hit||!window._gsS)return;const {S,W,X,Y}=window._gsS,svg=hit.ownerSVGElement;
  const show=e=>{const b=svg.getBoundingClientRect(),cx=((e.touches?e.touches[0].clientX:e.clientX)-b.left)/b.width*W;let best=S.pts[0],bd=1e9;S.pts.forEach(p=>{const d=Math.abs(X(p[0])-cx);if(d<bd){bd=d;best=p}});
   const g=document.getElementById("gsCur");g.style.display="";g.querySelector("line").setAttribute("x1",X(best[0]));g.querySelector("line").setAttribute("x2",X(best[0]));const c=g.querySelector("circle");c.setAttribute("cx",X(best[0]));c.setAttribute("cy",Y(best[1]));
   document.getElementById("gsTip").innerHTML=`<b style="color:var(--fg)">${tlab(best[0])} Uhr: ${f(best[1]/S.cap*100)} %</b> · ${f(best[1])} m³`};
  hit.addEventListener("pointerdown",show);hit.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons)show(e)});hit.addEventListener("touchmove",show,{passive:true})}
+function gsProd7(L){const lim=Date.now()-7*864e5;let sw=0,sp=0,n=0;for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],ta=gsTs(a),tb=gsTs(b),dt=(tb-ta)/36e5;if(ta<lim||dt<2||dt>14)continue;if((a.h!=null&&a.h>=99)||(b.h!=null&&b.h>=99))continue;const pc=gsPlanCons(ta,tb),c=pc!=null?pc:null;if(c==null)continue;const P=(gsV(b)-gsV(a))/dt+c;if(P<=0)continue;sp+=P*dt;sw+=dt;n++}return n>=4?{P:sp/sw,n}:null}
 function gsRender(){if(!$("gsout"))return;gsNow();if($("gsmw"))$("gsmw").hidden=gsPlanNow();$("gsm1").textContent=f(cfg.mk1||0)+" kW";$("gsm2").textContent=f(cfg.mk2||0)+" kW";
  const L=gsSorted();if(gsSel==null)gsSel=L.length?(+L[L.length-1].m||0):2;document.querySelectorAll("#gsm [data-m]").forEach(b=>b.className=+b.dataset.m===gsSel?"on":"");
  if(!L.length){$("gsout").innerHTML='<p class="mu">Noch kein Gasstand eingetragen.</p>';return}
@@ -586,7 +603,7 @@ function gsRender(){if(!$("gsout"))return;gsNow();if($("gsmw"))$("gsmw").hidden=
    if(!SP&&Math.abs(net)>1){const hrs=net<0?V/-net:(cap-V)/net,at=new Date(gsTs(z)+hrs*36e5);
     h+=`<div class="kpi" style="grid-column:1/-1${net<0&&hrs<6?";background:#fff3e0":""}"><b${net<0&&hrs<6?' style="color:#e65100"':""}>${net<0?"leer":"voll"} in ca. ${f(hrs,1)} h</b><span>${net<0?"Speicher":"Speicher"} ${net<0?"leer":"voll"} gegen ${at.toTimeString().slice(0,5)} Uhr${at.getDate()!==new Date().getDate()?" (morgen)":""}, wenn weiter ${gsSel?f(gsKw(gsSel))+" kW":"kein Motor"} laufen · ${net<0?"−":"+"}${f(Math.abs(net))} m³/h</span></div>`}}
   else h+=`<div class="kpi"><b>–</b><span>Für die Nachlieferung: zweite Ablesung 15 min bis 8 h nach der ersten</span></div>`}
- h+="</div>";if(full(z))h+='<p class="mu" style="color:#e65100">Speicher voll – die Fackel läuft vermutlich.</p>';if(SP)h+=gsSimHtml(gsSim(z,pm));
+ h+="</div>";if(full(z))h+='<p class="mu" style="color:#e65100">Speicher voll – die Fackel läuft vermutlich.</p>';const P7=gsProd7(L);if(SP)h+=gsSimHtml(gsSim(z,P7?P7.P:null,P7?P7.n:0));
  const R=L.filter(x=>x.d>=dS(today(),1)).slice(-6).reverse();
  h+=`<details style="margin-top:8px"><summary>Letzte Ablesungen (${R.length})</summary>`+R.map(x=>`<div class="chip"><div><b>${x.d===today()?"heute":"gestern"} ${esc(x.t)}</b><div class="mu">Haube ${x.h!=null?f(x.h)+" %":"–"} · Sack ${gsSk(x)!=null?f(gsSk(x))+" %":"–"} · ${f(gsV(x))} m³</div></div><div style="display:flex;gap:6px"><button class="x" data-gse="${esc(x.id)}">✎</button><button class="x" data-gsd="${esc(x.id)}">✕</button></div></div>`).join("")+"</details>";
  const op=[...$("gsout").querySelectorAll("details")].map(d=>d.querySelector("summary").textContent.slice(0,8)+(d.open?1:0));$("gsout").innerHTML=h;$("gsout").querySelectorAll("details").forEach(d=>{if(op.indexOf(d.querySelector("summary").textContent.slice(0,8)+1)>=0)d.open=true});gsCurBind();
@@ -846,11 +863,11 @@ $("mfile").onchange=()=>{const fl=$("mfile").files[0];if(!fl)return;const rd=new
  txt.split(/\r?\n/).forEach(l=>{const c=l.split(";").map(x=>x.replace(/^\uFEFF+/,"").replace(/^"|"$/g,""));
   if(med&&/Wirk-/.test(l)&&c.length>2){c.forEach((x,j)=>{if(/Wirk-/.test(x))wi=j})}
   const m=(c[0]||"").match(/^(\d\d)\.(\d\d)\.(\d{4})[ ]/);if(!m)return;const k=m[3]+"-"+m[2]+"-"+m[1];
-  const iv=med?(c[wi]==="-"?null:(v=>v==null?null:v/250)(num(c[wi]))):num(c[1]),sv=med?null:num(c[2]);if(sv!=null){const hm=c[0].match(/ (\d\d):(\d\d)/);if(hm&&k>=dS(today(),1)){(PQ[k]=PQ[k]||new Array(96).fill(null))[(+hm[1])*4+Math.floor(+hm[2]/15)]=Math.round(sv*1000*10)/10}}if(iv!=null){I[k]=(I[k]||0)+iv*250;nI[k]=(nI[k]||0)+1}if(!med&&iv!=null&&sv!=null&&sv>0.05){if(iv<0.2*sv){MA[k]=(MA[k]||0)+(sv-iv)*250;MQ[k]=(MQ[k]||0)+1;if(!MS[k])MS[k]=(c[0].match(/ (\d\d:\d\d)/)||[])[1]||""}else if(iv<0.95*sv)MT[k]=(MT[k]||0)+(sv-iv)*250}if(sv!=null){S[k]=(S[k]||0)+sv*250;nS[k]=(nS[k]||0)+1}});
+  const iv=med?(c[wi]==="-"?null:(v=>v==null?null:v/250)(num(c[wi]))):num(c[1]),sv=med?null:num(c[2]);const qv=!med&&iv!=null?iv:sv;if(qv!=null){const hm=c[0].match(/ (\d\d):(\d\d)/);if(hm&&k>=dS(today(),8)){(PQ[k]=PQ[k]||new Array(96).fill(null))[(+hm[1])*4+Math.floor(+hm[2]/15)]=Math.round(qv*1000)}}if(iv!=null){I[k]=(I[k]||0)+iv*250;nI[k]=(nI[k]||0)+1}if(!med&&iv!=null&&sv!=null&&sv>0.05){if(iv<0.2*sv){MA[k]=(MA[k]||0)+(sv-iv)*250;MQ[k]=(MQ[k]||0)+1;if(!MS[k])MS[k]=(c[0].match(/ (\d\d:\d\d)/)||[])[1]||""}else if(iv<0.95*sv)MT[k]=(MT[k]||0)+(sv-iv)*250}if(sv!=null){S[k]=(S[k]||0)+sv*250;nS[k]=(nS[k]||0)+1}});
   const L=Object.keys(Object.assign({},I,S)).sort().map(k=>{const vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100;const a=[k,nI[k]>=92?Math.round(I[k]/vf):null,nS[k]>=92?Math.round(S[k]/vf/10)*10:null];if(!med&&a[1]!=null&&a[2]!=null)a.push(Math.round((MA[k]||0)/vf),MQ[k]||0,MS[k]||"",Math.round((MT[k]||0)/vf));return a}).filter(x=>x[1]!=null||x[2]!=null);
   if(!L.length){$("mmsg").textContent="❌ Keine Messdaten erkannt. Ist das die CSV-Datei aus dem e2m-Portal?";return}
   const li=L.filter(x=>x[1]!=null),ls=L.filter(x=>x[2]!=null),dd=k=>k.slice(8)+"."+k.slice(5,7)+".";
-  L.forEach(([k,i,s,ma,mq,ms,mt])=>{if(i!=null)act[k]=i;if(s!=null)ann[k]=s;if(ma!=null)mess[k]=[ma,mq,ms,mt]});Object.assign(plan,PQ);Object.keys(plan).forEach(k=>{if(k<dS(today(),2))delete plan[k]});cache();table();prog();gsRender();
+  L.forEach(([k,i,s,ma,mq,ms,mt])=>{if(i!=null)act[k]=i;if(s!=null)ann[k]=s;if(ma!=null)mess[k]=[ma,mq,ms,mt]});Object.assign(plan,PQ);Object.keys(plan).forEach(k=>{if(k<dS(today(),9))delete plan[k]});cache();table();prog();gsRender();
   $("mmsg").textContent=`✓ ${L.length} Tage gelesen: Einspeisung ${li.length?dd(li[0][0])+"–"+dd(li[li.length-1][0]):"–"}, ${ls.length?"Anmeldung "+dd(ls[0][0])+"–"+dd(ls[ls.length-1][0]):"(ohne Anmeldung)"} – Speichere …`;
   if(GS)run("importMessdaten",L,Object.keys(PQ).length?PQ:null).then(d=>{apply(d);$("mmsg").textContent=$("mmsg").textContent.replace("Speichere …","gespeichert ✓")}).catch(fail);$("mfile").value=""};
  rd.readAsText(fl,"ISO-8859-1")};
@@ -928,6 +945,12 @@ $("gssave").onclick=()=>{const h=num($("gsh").value),sk=num($("gss").value);if(h
  gsm=gsm.filter(y=>y.id!==x.id);gsm.push(x);cache();gsEdit=null;$("gsh").value="";$("gss").value="";delete $("gss").dataset.user;delete $("gss").dataset.auto;gssLock();delete $("gsd").dataset.user;delete $("gst").dataset.user;$("gssave").textContent="Gasstand speichern";gsRender();table();
  $("gsmsg").textContent=`✓ ${f(gsV(x))} m³ gespeichert`;setTimeout(()=>$("gsmsg").textContent="",3000);
  if(GS)run("addGs",x).then(apply).catch(fail)};
+$("bilv").onchange=()=>{try{localStorage.setItem("bg_bilv",$("bilv").value)}catch(e){}bilRender()};
+$("xall").onclick=()=>{if(!GS){$("xamsg").textContent="Nur mit Verbindung zum Server möglich.";return}$("xall").disabled=true;$("xamsg").textContent="Wird erstellt … (einige Sekunden)";
+ run("exportXlsx").then(x=>{$("xall").disabled=false;if(!x||!x.b64){$("xamsg").textContent="Hat nicht geklappt, bitte nochmal versuchen.";return}
+  const bin=atob(x.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const url=URL.createObjectURL(new Blob([u],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})),a=document.createElement("a");a.href=url;a.download=x.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},4000);
+  $("xamsg").textContent=`✓ ${x.name} (${f(u.length/1024)} KB) – liegt in „Downloads“.`}).catch(e=>{$("xall").disabled=false;$("xamsg").textContent="Fehler: "+(e&&e.message||e)})};
 $("rz").oninput=()=>{$("rz").dataset.user=1;rec()};$("rp").oninput=rec;
 load();cfg=fixCfg(cfg);build();table();lrender();
 try{const D=JSON.parse(localStorage.getItem("bg_fd")||"null");if(D&&D.d===today()){if(D.e){D.a=D.st?D.st.a:null;D.m=null;if(D.st){wlog=D.st.w||[];wsave();wlogRender()}}if(D.a&&!cur().some(v=>v>0)&&D.a.some(v=>v>0)){D.a.forEach((v,i)=>{if($("a"+i))$("a"+i).value=v||""});dirty=true}
@@ -935,7 +958,7 @@ try{const D=JSON.parse(localStorage.getItem("bg_fd")||"null");if(D&&D.d===today(
  if(D.m&&cfg.subs[D.m.i]){mOpen(D.m.i);if(D.m.mode)mSet(D.m.mode);$("mv").value=D.m.v||"";$("mn").value=D.m.n||"";$("mx").value=D.m.x||"";mCalc()}render();renderDay()}}catch(e){}
 window.fdReady=1;
 try{const tb=+localStorage.getItem("bg_tab");if(tb>1&&tb<6)tab(tb)}catch(e){}
-let started=false;function start(){if(started)return;started=true;status("Verbinde …");if(pin)run("meinLink").then(u=>{appUrl=u}).catch(()=>{});run("getAll").then(d=>{if(!d){setTimeout(refresh,800);return}if(pin&&pin.length<20)callRaw("registerDevice",[pin,devName()]).then(r=>setKey(r.key,r.url)).catch(()=>{});if(!d.cfg){run("saveCfg",cfg,{}).then(apply).catch(fail)}else apply(d)}).catch(fail);
+let started=false;function start(){if(started)return;started=true;status("Verbinde …");run("getAll",drev).then(d=>{if(pin)run("meinLink").then(u=>{appUrl=u}).catch(()=>{});if(!d){setTimeout(refresh,800);return}if(d.same){apply(d);return}if(pin&&pin.length<20)callRaw("registerDevice",[pin,devName()]).then(r=>setKey(r.key,r.url)).catch(()=>{});if(!d.cfg){run("saveCfg",cfg,{}).then(apply).catch(fail)}else apply(d)}).catch(fail);
  setInterval(()=>{if(!document.hidden)refresh()},20000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 }
