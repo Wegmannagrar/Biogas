@@ -85,6 +85,20 @@ details summary{color:var(--ac);font-size:.88rem;font-weight:600;padding:10px 0 
 details summary::-webkit-details-marker{display:none}
 details summary::before{content:"▸ ";display:inline-block;transition:transform .15s}
 details[open] summary::before{transform:rotate(90deg)}
+
+/* Breite Bildschirme (iPad, PC): Karten in zwei Spalten, Kacheln nebeneinander – auf dem Handy bleibt alles wie gehabt */
+@media(min-width:760px){
+ main{max-width:1240px;padding-left:20px;padding-right:20px}
+ #tf:not([hidden]),#tl:not([hidden]),#tg:not([hidden]),#ts:not([hidden]),#tuA:not([hidden]),#tuB:not([hidden]),#tuC:not([hidden]){column-count:2;column-gap:16px}
+ .card{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;display:inline-block;width:100%;vertical-align:top}
+ .card.wide{column-span:all;-webkit-column-span:all;display:block}
+ .res{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+ nav{left:50%;right:auto;transform:translateX(-50%);width:min(760px,100%);border:1px solid var(--bd);border-bottom:0;border-radius:16px 16px 0 0}
+ #bar div{max-width:760px}
+ .mdlb{border-radius:18px;margin-bottom:24px}
+ #evb{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(560px,92vw)}
+}
+@media(min-width:1500px){#tl:not([hidden]),#tg:not([hidden]),#ts:not([hidden]){column-count:3}}
 </style></head><body>
 <div id="evb" hidden role="alert" style="position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;z-index:80;background:var(--card);color:var(--tx);border:2px solid var(--ac);border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25)"></div><main>
 <header><h1>🌽 Biogas Wegmann</h1><p class="mu" id="sync">Verbinde …</p></header>
@@ -226,7 +240,7 @@ details[open] summary::before{transform:rotate(90deg)}
 <input type="file" id="mfile" accept=".csv,text/csv,text/plain" style="padding:10px">
 <p class="mu" id="mmsg"></p>
 </div>
-<div class="card">
+<div class="card wide">
 <h2>Verlauf</h2>
 <div class="seg" id="vfil"><button data-vf="7" class="on">Letzte 7 Tage</button><button data-vf="a">Auffällige</button><button data-vf="all">Alle</button></div>
 <p class="mu">📝 = Notiz vorhanden. Tag antippen, um ihn zu öffnen. Rot = Wirtschaftsdünger unter Mindestanteil, <b style="color:#e65100">orange</b> = mehr als 5 % unter der Anmeldung eingespeist.</p>
@@ -358,7 +372,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.55";
+const APPV="3.56";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
