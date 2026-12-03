@@ -100,6 +100,7 @@ details[open] summary::before{transform:rotate(90deg)}
 }
 @media(min-width:1500px){#tl:not([hidden]),#tg:not([hidden]),#ts:not([hidden]){column-count:3}}
 </style></head><body>
+<div id="ptr" aria-hidden="true" style="position:fixed;top:0;left:50%;transform:translate(-50%,-60px);z-index:70;background:var(--card);color:var(--ac);border:1px solid var(--bd);border-radius:20px;padding:8px 16px;font-weight:600;font-size:.9rem;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .15s;pointer-events:none">↓ Zum Aktualisieren ziehen</div>
 <div id="evb" hidden role="alert" style="position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;z-index:80;background:var(--card);color:var(--tx);border:2px solid var(--ac);border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25)"></div><main>
 <header><h1>🌽 Biogas Wegmann</h1><p class="mu" id="sync">Verbinde …</p></header>
 
@@ -372,7 +373,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.56";
+const APPV="3.59";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -405,6 +406,16 @@ function evShow(ev){let seen=0;try{seen=+localStorage.getItem("bg_evseen")||0}ca
  $("evb").innerHTML=`<b style="display:block;margin-bottom:6px">Hinweis</b>${L.map(e=>`<p style="margin:0 0 8px">${esc(e.text)}</p>`).join("")}<div style="display:flex;gap:8px"><button id="evok" style="margin:0;flex:1">OK</button><button class="g" id="evdev" style="margin:0;flex:1">Geräte ansehen</button></div>`;
  $("evb").hidden=false;const done=()=>{$("evb").hidden=true;try{localStorage.setItem("bg_evseen",String(mx))}catch(e){}};
  $("evok").onclick=done;$("evdev").onclick=()=>{done();tab(4);setTimeout(()=>{const d=$("devlist");if(d)d.scrollIntoView({behavior:"smooth",block:"center"})},200)}}
+// Nach unten ziehen zum Aktualisieren – auf jeder Seite, löst bei genug Weg sofort aus
+(()=>{let y0=null,dy=0,act=false,fired=false;const el=$("ptr"),TH=70,set=(d,t)=>{el.style.transform=`translate(-50%,${Math.min(d,110)-60}px)`;el.textContent=t};
+ const reset=()=>{el.style.transform="translate(-50%,-60px)";y0=null;dy=0;act=false};
+ const go=()=>{fired=true;act=false;set(70,"↻ Aktualisiere …");if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}
+  const done=()=>setTimeout(()=>{reset();fired=false},500);if(window.verChk)try{window.verChk()}catch(x){}
+  if(GS){status("Aktualisiere …");run("getAll","").then(d=>{apply(d);done()}).catch(e=>{fail(e);done()})}else done()};
+ document.addEventListener("touchstart",e=>{if(fired||e.touches.length!==1||window.scrollY>2||!$("mdl").hidden||e.target.closest("svg"))return;y0=e.touches[0].clientY;dy=0;act=true},{passive:true});
+ document.addEventListener("touchmove",e=>{if(!act||y0==null)return;dy=e.touches[0].clientY-y0;if(window.scrollY>2){reset();return}if(dy<=0){el.style.transform="translate(-50%,-60px)";return}const d=dy*0.5;if(d>=TH){go();return}set(d,"↓ Weiter ziehen zum Aktualisieren")},{passive:true});
+ document.addEventListener("touchend",()=>{if(act)reset()},{passive:true});
+ document.addEventListener("touchcancel",()=>{if(act)reset()},{passive:true})})();
 function fail(e){const m=String(e&&e.message||e);if(m.indexOf("GESPERRT")>=0){const t=(m.match(/(\d\d:\d\d)/)||[])[1]||"";status("🔒 Zu viele falsche PIN-Versuche – PIN-Anmeldung bis "+t+" Uhr gesperrt.");return}if(m.indexOf("STALE")>=0){status("⚠️ Einstellungen wurden inzwischen aktualisiert – bitte die letzte Änderung wiederholen");run("getAll").then(d=>{if(d&&d.cfg){cfg=fixCfg(d.cfg);build();table();lbuild&&lbuild()}apply(d)}).catch(()=>{});return}if(m.indexOf("PIN")>=0){try{localStorage.removeItem("bg_key")}catch(x){}askPin(pin?"Dieses Gerät ist nicht (mehr) freigeschaltet.":"")}else status("⚠️ Keine Verbindung – Eingaben nur auf diesem Gerät. "+m)}
 function now(){return new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
 
@@ -707,6 +718,12 @@ function xyears(){const Y=[...new Set(Object.keys(hist).map(k=>k.slice(0,4)))].s
 const isGn=n=>/gülle|guelle/i.test(n||"");const qty=(n,kg)=>isGn(n)?f(kg/1000,1)+" m³":f(kg)+" kg";const gI=()=>cfg.subs.findIndex(x=>isGn(x.n));
 function m3bg(kwh){const g=gasAt(today())||{ch4:55};return kwh/(cfg.hu*cfg.eta/100)/(g.ch4/100)}
 function dlab(k){return wd(new Date(k+"T12:00:00"))}
+// Hinweise oben: Antippen blendet sie bis morgen aus, der kleine Link darunter öffnet die Details
+function hintOff(){try{const o=JSON.parse(localStorage.getItem("bg_hintoff")||"{}");return o.d===today()?o.k||[]:[]}catch(e){return []}}
+function hintWire(){const off=hintOff();document.querySelectorAll("#fhint .hint").forEach(hg=>{const key=hg.dataset.go?"go":hg.dataset.st?"st":"x";if(off.indexOf(key)>=0){hg.remove();return}
+ if(!hg.querySelector(".hx"))hg.insertAdjacentHTML("beforeend",'<b class="hx" aria-label="ausblenden" style="font-size:1.1rem;opacity:.6;padding:0 2px">✕</b>');
+ hg.onclick=e=>{const lk=e.target.closest("small");const k=hintOff();if(k.indexOf(key)<0)k.push(key);try{localStorage.setItem("bg_hintoff",JSON.stringify({d:today(),k}))}catch(x){}hg.remove();
+  if(lk){if(key==="go"){tab(3);usub("A");setTimeout(()=>$("rec").scrollIntoView({behavior:"smooth",block:"start"}),50)}else if(key==="st"){tab(3);usub("C")}}}})}
 function rec(){const fed=doneDays();if(!fed.length){$("rec").innerHTML='<p class="mu">Erst Fütterungsdaten speichern.</p>';$("fhint").innerHTML="";return}
  const last=fed.slice(-7),fac=calFac(),n=cfg.subs.length;
  const cur=cfg.subs.map((_,i)=>last.reduce((s,k)=>s+(hist[k][i]||0),0)/last.length);
@@ -748,7 +765,7 @@ function rec(){const fed=doneDays();if(!fed.length){$("rec").innerHTML='<p class
  else fh=H("g","🟢 Fütterung passt zur Anmeldung","Gasproduktion ≈ Anmeldung + Puffer · Details ›",true);
  const low=cfg.subs.map((x,i)=>{const b2=stockOf(i),u=avgUse(i);return b2==null?null:b2<0?`${x.n}: Bestand prüfen`:(u>0&&b2/u<3)?`${x.n} reicht nur noch ca. ${f(Math.floor(b2/u))} Tage`:null}).filter(Boolean);
  if(low.length)fh+=`<div class="hint" style="background:#fff3e0;color:#e65100" data-st="1"><span>📦 ${low.map(esc).join(" · ")}<small>Lager ansehen ›</small></span></div>`;
- $("fhint").innerHTML=fh;document.querySelectorAll("#fhint [data-go]").forEach(hg=>hg.onclick=()=>{tab(3);usub("A");setTimeout(()=>$("rec").scrollIntoView({behavior:"smooth",block:"start"}),50)});document.querySelectorAll("#fhint [data-st]").forEach(hg=>hg.onclick=()=>{tab(3);usub("C")});
+ $("fhint").innerHTML=fh;hintWire();
  document.querySelectorAll("#rec [data-na]").forEach(b=>b.onclick=()=>{cfg.subs[+b.dataset.na].na=true;storeCfg();rec()});
  document.querySelectorAll("#rec [data-av]").forEach(b=>b.onclick=()=>{delete cfg.subs[+b.dataset.av].na;storeCfg();rec()})}
 function prog(){if($("progh"))$("progh").textContent="Prognose für morgen, "+wd(dPlus(1));if($("annm")){const tm=dS(today(),-1);$("annml").textContent="Angemeldet für "+dlab(tm)+" (kWh)";if(document.activeElement!==$("annm"))$("annm").value=ann[tm]||""}const fed=doneDays();if(!fed.length){$("prog").innerHTML="<p class=mu>Erst Fütterungsdaten speichern.</p>";return}
@@ -998,7 +1015,7 @@ let started=false;function start(){if(started)return;started=true;status("Verbin
 if(GS){status("Verbinde …");let lk=false;
  const useP=p=>{if(p.key){pin=p.key;try{localStorage.setItem("bg_key",p.key)}catch(e){}}else if(p.pin&&!pin)pin=p.pin;start()};
  if(GAS){try{google.script.url.getLocation(l=>useP((l&&l.parameter)||{}))}catch(e){}}else{const q=new URLSearchParams(location.search);useP({key:q.get("key")||"",pin:q.get("pin")||""})}
- const verChk=()=>fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(h=>{const m=h.match(/const APPV="([^"]+)"/);if(m&&m[1]!==APPV)location.reload()}).catch(()=>{});
+ const verChk=window.verChk=()=>fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(h=>{const m=h.match(/const APPV="([^"]+)"/);if(m&&m[1]!==APPV)location.reload()}).catch(()=>{});
  if(!GAS){setTimeout(verChk,4000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)verChk()})}
  setTimeout(start,2500)}else status("Nur auf diesem Gerät gespeichert (kein Server verbunden)");
 </script></body></html>
