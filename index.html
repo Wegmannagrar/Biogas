@@ -375,7 +375,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.60";
+const APPV="3.61";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -620,13 +620,13 @@ const gsDk=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMont
 // mittlerer Gasverbrauch (m³/h) zwischen zwei Zeitpunkten laut e2m-Fahrplan; null wenn der Plan Lücken hat
 function gsPlanCons(t0,t1){const k=gsKwhM3(),vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100;let sum=0,h=0;for(let t=t0;t<t1;){const nx=Math.min(t1,Math.floor(t/9e5)*9e5+9e5),d=new Date(t),a=plan[gsDk(t)],so=a?a[d.getHours()*4+Math.floor(d.getMinutes()/15)]:null;if(so==null)return null;const dh=(nx-t)/36e5;sum+=so/vf/k*dh;h+=dh;t=nx}return h?sum/h:null}
 const gsPlanNow=()=>{const d=new Date(),a=plan[gsDk(Date.now())];return !!(a&&a[d.getHours()*4+Math.floor(d.getMinutes()/15)]!=null)};
-function gsSim(z,prodMeas,nMeas){const t0=gsTs(z);if(Date.now()-t0>12*36e5)return{err:"alt"};const k=gsKwhM3(),vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100,cap=gsCap();
+function gsSim(z,prodMeas,nMeas,F){const sc=F&&F.s||1,td=h=>F&&F.td?F.td[Math.floor(h/4)]:0;const t0=gsTs(z);if(Date.now()-t0>12*36e5)return{err:"alt"};const k=gsKwhM3(),vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100,cap=gsCap();
  const P=prodMeas!=null?prodMeas:progPd?progPd/24/k:null;if(!P)return{err:"prod"};
  let V=gsV(z),t=Math.ceil(t0/9e5)*9e5,first=(t-t0)/36e5,pts=[[t0,V]],fullAt=null,over=0,fq=0,emptyAt=null,short=0,mn=V,mnAt=t0,mx=V,mxAt=t0,n=0;
  const dk=gsDk;const _x=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
  const sol=ts=>{const a=plan[dk(ts)],d=new Date(ts);return a?a[d.getHours()*4+Math.floor(d.getMinutes()/15)]:null};
- if(first>0){const s0=sol(t0);if(s0==null)return{err:"plan"};V+=(P-s0/vf/k)*first}
- while(n<96){const so=sol(t);if(so==null)break;V+=(P-so/vf/k)/4;t+=9e5;n++;
+ if(first>0){const s0=sol(t0);if(s0==null)return{err:"plan"};V+=(P+td(new Date(t0).getHours())-sc*s0/vf/k)*first}
+ while(n<96){const so=sol(t);if(so==null)break;V+=(P+td(new Date(t).getHours())-sc*so/vf/k)/4;t+=9e5;n++;
   if(V>cap){over+=V-cap;fq++;if(!fullAt)fullAt=t;V=cap}if(V<0){short+=-V;if(!emptyAt)emptyAt=t;V=0}
   if(V<mn){mn=V;mnAt=t}if(V>mx){mx=V;mxAt=t}pts.push([t,V])}
  if(!n)return{err:"plan"};return{P,meas:prodMeas!=null,nMeas,pts,end:t,fullAt,over,fq,emptyAt,short,mn,mnAt,mx,mxAt,cap,k}}
@@ -648,15 +648,27 @@ function gsCurBind(){const hit=document.getElementById("gsHit");if(!hit||!window
   const g=document.getElementById("gsCur");g.style.display="";g.querySelector("line").setAttribute("x1",X(best[0]));g.querySelector("line").setAttribute("x2",X(best[0]));const c=g.querySelector("circle");c.setAttribute("cx",X(best[0]));c.setAttribute("cy",Y(best[1]));
   document.getElementById("gsTip").innerHTML=`<b style="color:var(--fg)">${tlab(best[0])} Uhr: ${f(best[1]/S.cap*100)} %</b> · ${f(best[1])} m³`};
  hit.addEventListener("pointerdown",show);hit.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons)show(e)});hit.addEventListener("touchmove",show,{passive:true})}
-function gsProd7(L){const lim=Date.now()-7*864e5;let sw=0,sp=0,n=0;for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],ta=gsTs(a),tb=gsTs(b),dt=(tb-ta)/36e5;if(ta<lim||dt<2||dt>14)continue;if((a.h!=null&&a.h>=99)||(b.h!=null&&b.h>=99))continue;const pc=gsPlanCons(ta,tb),c=pc!=null?pc:null;if(c==null)continue;const P=(gsV(b)-gsV(a))/dt+c;if(P<=0)continue;sp+=P*dt;sw+=dt;n++}return n>=4?{P:sp/sw,n}:null}
+// Selbstkorrektur: aus allen Ablesungen lernen, wie viel Gas wirklich entsteht (P) und ob der Verbrauch der Motoren
+// laut Fahrplan zu hoch/niedrig gerechnet ist (s). Neuere Ablesungen zählen mehr (Halbwert GSHL Stunden).
+let GSHL=48,GSRG=40,GSTD=8;
+function gsIv(L,lim){const I=[];for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],ta=gsTs(a),tb=gsTs(b),dt=(tb-ta)/36e5;if(ta<lim||dt<0.5||dt>15)continue;const c=gsPlanCons(ta,tb);if(c==null)continue;I.push({a,b,ta,tb,dt,c,y:(gsV(b)-gsV(a))/dt,ok:dt>=2&&!(a.h>=99)&&!(b.h>=99)})}return I}
+function gsFit(I,now){const O=I.filter(x=>x.ok&&x.y+x.c>0);if(O.length<2)return null;let W=0,Sc=0,Sy=0,Scc=0,Scy=0;
+ O.forEach(x=>{const w=x.dt*Math.pow(0.5,Math.max(0,now-x.tb)/36e5/GSHL);W+=w;Sc+=w*x.c;Sy+=w*x.y;Scc+=w*x.c*x.c;Scy+=w*x.c*x.y});
+ const mc=Sc/W,my=Sy/W,vc=Scc/W-mc*mc,cv=Scy/W-mc*my,n=O.length,rg=GSRG*GSRG;// y = P − s·c ; s mit Vorsicht Richtung 1 gezogen
+ let s2=n>=6?(-cv+rg*1)/(vc+rg):1;s2=Math.max(0.85,Math.min(1.15,s2));const P=my+s2*mc;if(!(P>0))return null;
+ // Tageszeit: wo die Rechnung zu bestimmten Uhrzeiten immer wieder daneben lag (z. B. nachts Teillast), je 4-Stunden-Block nachlernen
+ const tw=Array(6).fill(0),tr=Array(6).fill(0);if(GSTD)O.forEach(x=>{const w0=Math.pow(0.5,Math.max(0,now-x.tb)/36e5/GSHL),res=x.y-(P-s2*x.c);for(let t=x.ta;t<x.tb;t+=9e5){const b=Math.floor(new Date(t).getHours()/4),w=w0*Math.min(9e5,x.tb-t)/36e5;tw[b]+=w;tr[b]+=w*res}});
+ const td=GSTD?tw.map((w,b)=>tr[b]/(w+GSTD)):null;return{P,s:s2,n,td}}
+function gsTd(F,t0,t1){if(!F||!F.td)return 0;let v=0;for(let t=t0;t<t1;t+=9e5)v+=F.td[Math.floor(new Date(t).getHours()/4)]*Math.min(9e5,t1-t)/36e5;return v}
+function gsProd7(L){const now=Date.now(),F=gsFit(gsIv(L,now-7*864e5),now);return F&&F.n>=4?F:null}
 // Trefferquote: von jeder Ablesung aus die nächste vorhersagen und mit dem abgelesenen Wert vergleichen (letzte 7 Tage)
-function gsHits(L){const lim=Date.now()-7*864e5,cap=gsCap(),I=[];for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],ta=gsTs(a),tb=gsTs(b),dt=(tb-ta)/36e5;if(ta<lim||dt<0.5||dt>15)continue;const c=gsPlanCons(ta,tb);if(c==null)continue;I.push({a,b,dt,c,P:(gsV(b)-gsV(a))/dt+c,ok:dt>=2&&!(a.h>=99)&&!(b.h>=99)})}
- const E=[];I.forEach((x,j)=>{const O=I.filter((y,k)=>k!==j&&y.ok&&y.P>0);if(O.length<2)return;const P=O.reduce((s,y)=>s+y.P*y.dt,0)/O.reduce((s,y)=>s+y.dt,0);const pr=Math.max(0,Math.min(cap,gsV(x.a)+(P-x.c)*x.dt));E.push({dt:x.dt,e:Math.abs(pr-gsV(x.b))})});
+function gsHits(L){const cap=gsCap(),I=gsIv(L,Date.now()-7*864e5);
+ const E=[];I.forEach((x,j)=>{const F=gsFit(I.filter((y,k)=>k<j),x.ta);if(!F)return;const pr=Math.max(0,Math.min(cap,gsV(x.a)+(F.P-F.s*x.c)*x.dt+gsTd(F,x.ta,x.tb)));E.push({dt:x.dt,e:Math.abs(pr-gsV(x.b))})});
  if(E.length<3)return null;const m=A=>A.length?A.reduce((s,y)=>s+y.e,0)/A.length:null;return{n:E.length,all:m(E),short:m(E.filter(y=>y.dt<=6)),long:m(E.filter(y=>y.dt>6))}}
 function gsHitHtml(L){const H=gsHits(L);if(!H)return "";const pc=v=>f(v/(cfg.gsH||1310)*100);
  return `<p class="mu" style="margin:6px 0">🎯 <b style="color:var(--tx)">Trefferquote der Vorschau</b> (letzte 7 Tage, ${H.n} Vergleiche): im Schnitt ±${f(H.all)} m³ (≈ ±${pc(H.all)} % Haube)${H.short!=null&&H.long!=null?` · bis 6 h: ±${f(H.short)} m³ · länger: ±${f(H.long)} m³`:""}</p>`}
 // Gasspeicher-Korrektur für den Anmeldevorschlag: Morgenstand mit dem heutigen Fahrplan durchrechnen
-function gsAdj(z,pd){if(!gsCap())return null;const P7=gsProd7(gsSorted()),S=gsSim(z,P7?P7.P:null,P7?P7.n:0);if(!S||S.err)return null;const H=(S.end-gsTs(z))/36e5;if(H<6)return null;
+function gsAdj(z,pd){if(!gsCap())return null;const P7=gsProd7(gsSorted()),S=gsSim(z,P7?P7.P:null,P7?P7.n:0,P7);if(!S||S.err)return null;const H=(S.end-gsTs(z))/36e5;if(H<6)return null;
  const ve=S.pts[S.pts.length-1][1],net=ve-gsV(z)+S.over-S.short,k=gsKwhM3(),kwhDay=net*k*24/H;const lim=(pd||0)*0.15,c0=kwhDay*0.5,c=lim?Math.max(-lim,Math.min(lim,c0)):c0;return{S,ve,net,kwhDay,c,capd:c!==c0}}
 function gsRender(){if(!$("gsout"))return;gsNow();if($("gsmw"))$("gsmw").hidden=gsPlanNow();$("gsm1").textContent=f(cfg.mk1||0)+" kW";$("gsm2").textContent=f(cfg.mk2||0)+" kW";
  const L=gsSorted();if(gsSel==null)gsSel=L.length?(+L[L.length-1].m||0):2;document.querySelectorAll("#gsm [data-m]").forEach(b=>b.className=+b.dataset.m===gsSel?"on":"");
@@ -670,7 +682,7 @@ function gsRender(){if(!$("gsout"))return;gsNow();if($("gsmw"))$("gsmw").hidden=
    if(!SP&&Math.abs(net)>1){const hrs=net<0?V/-net:(cap-V)/net,at=new Date(gsTs(z)+hrs*36e5);
     h+=`<div class="kpi" style="grid-column:1/-1${net<0&&hrs<6?";background:#fff3e0":""}"><b${net<0&&hrs<6?' style="color:#e65100"':""}>${net<0?"leer":"voll"} in ca. ${f(hrs,1)} h</b><span>${net<0?"Speicher":"Speicher"} ${net<0?"leer":"voll"} gegen ${at.toTimeString().slice(0,5)} Uhr${at.getDate()!==new Date().getDate()?" (morgen)":""}, wenn weiter ${gsSel?f(gsKw(gsSel))+" kW":"kein Motor"} laufen · ${net<0?"−":"+"}${f(Math.abs(net))} m³/h</span></div>`}}
   else h+=`<div class="kpi"><b>–</b><span>Für die Nachlieferung: zweite Ablesung 15 min bis 8 h nach der ersten</span></div>`}
- h+="</div>";if(full(z))h+='<p class="mu" style="color:#e65100">Speicher voll – die Fackel läuft vermutlich.</p>';const P7=gsProd7(L);if(SP){h+=gsSimHtml(gsSim(z,P7?P7.P:null,P7?P7.n:0));h+=gsHitHtml(L)}
+ h+="</div>";if(full(z))h+='<p class="mu" style="color:#e65100">Speicher voll – die Fackel läuft vermutlich.</p>';const P7=gsProd7(L);if(SP){h+=gsSimHtml(gsSim(z,P7?P7.P:null,P7?P7.n:0,P7));h+=gsHitHtml(L)}
  const R=L.filter(x=>x.d>=dS(today(),1)).slice(-6).reverse();
  h+=`<details style="margin-top:8px"><summary>Letzte Ablesungen (${R.length})</summary>`+R.map(x=>`<div class="chip"><div><b>${x.d===today()?"heute":"gestern"} ${esc(x.t)}</b><div class="mu">Haube ${x.h!=null?f(x.h)+" %":"–"} · Sack ${gsSk(x)!=null?f(gsSk(x))+" %":"–"} · ${f(gsV(x))} m³</div></div><div style="display:flex;gap:6px"><button class="x" data-gse="${esc(x.id)}">✎</button><button class="x" data-gsd="${esc(x.id)}">✕</button></div></div>`).join("")+"</details>";
  const op=[...$("gsout").querySelectorAll("details")].map(d=>d.querySelector("summary").textContent.slice(0,8)+(d.open?1:0));$("gsout").innerHTML=h;$("gsout").querySelectorAll("details").forEach(d=>{if(op.indexOf(d.querySelector("summary").textContent.slice(0,8)+1)>=0)d.open=true});gsCurBind();
