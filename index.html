@@ -160,14 +160,11 @@ details[open] summary::before{transform:rotate(90deg)}
 <div class="res" id="res"></div>
 <div class="res" id="eco" style="margin-top:8px"></div>
 <p class="mu">Richtwerte: tatsächliche Erträge hängen von TS/oTS, Qualität und Verweilzeit ab.</p>
-<h3 id="tvh">Tageswerte</h3>
-<div class="row"><label for="act"><span id="actl">Erzeugt (kWh)</span><div class="mu">wie bei e2m geplant, inkl. Netzverlust</div></label><input id="act" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Ist" autocomplete="off"></div>
-<div class="row"><label for="ann"><span id="annl">Angemeldet (kWh)</span><div class="mu">eure Planung bei e2m</div></label><input id="ann" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Anmeldung" autocomplete="off"></div>
-<div class="row"><label for="annx"><span id="annxl">Angemeldet für morgen (kWh)</span><div class="mu" id="annxs"></div></label><input id="annx" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Anmeldung" autocomplete="off"></div>
+<h3>Notiz zum Tag</h3>
 <div class="row" style="margin-top:4px" hidden><label>Gas im Speicher</label></div>
 <div class="seg" id="gzs" hidden><button data-gz="-1">zu wenig</button><button data-gz="0">passt</button><button data-gz="1">zu viel</button></div>
-<div class="stack"><label for="dnote">Notiz zum Tag</label><textarea id="dnote" rows="2" placeholder="z. B. Nachgärer wieder voll"></textarea></div>
-<button class="g" id="dsave">Tageswerte speichern</button>
+<div class="stack"><textarea id="dnote" aria-label="Notiz zum Tag" rows="2" placeholder="z. B. Nachgärer wieder voll"></textarea></div>
+<button class="g" id="dsave">Notiz speichern</button>
 </div>
 </div>
 
@@ -210,6 +207,13 @@ details[open] summary::before{transform:rotate(90deg)}
 <div id="prog"></div>
 <div class="row" style="margin-top:10px"><label for="annm" id="annml">Angemeldet für morgen (kWh)</label><input id="annm" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></div>
 <button class="g" id="annms" style="margin-top:0">Anmeldung speichern</button>
+</div>
+<div class="card">
+<h2 id="tvh">⚡ Einspeisung &amp; Anmeldung</h2>
+<div class="row"><label for="kd">Tag</label><input type="date" id="kd"></div>
+<div class="row"><label for="act"><span id="actl">Erzeugt (kWh)</span><div class="mu">wie bei e2m geplant, inkl. Netzverlust</div></label><input id="act" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Ist" autocomplete="off"></div>
+<div class="row"><label for="ann"><span id="annl">Angemeldet (kWh)</span><div class="mu">eure Planung bei e2m</div></label><input id="ann" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Anmeldung" autocomplete="off"></div>
+<button class="g" id="ksave">Tageswerte speichern</button>
 </div>
 <div class="card">
 <h2>🌽 Fütterungsempfehlung</h2>
@@ -375,7 +379,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.63";
+const APPV="3.64";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -462,7 +466,7 @@ document.querySelectorAll("#params input[data-i]").forEach(e=>{if(e.dataset.k===
 $("mistV").oninput=()=>{const v=num($("mistV").value);cfg.mistV=v==null?2.5:Math.max(0,Math.min(10,v));storeCfg();table()};$("dst").oninput=()=>{cfg.dst=$("dst").value||"08:00";storeCfg();dfill()};
 lbuild();
 if(keep)keep.forEach((v,i)=>{if($("a"+i))$("a"+i).value=v||""});fill()}
-function dayVals(){gzRender();const k=$("date").value;$("tvh").textContent="Tageswerte für "+dlab(k);$("actl").textContent="Erzeugt am "+dlab(k)+" (kWh)";$("annl").textContent="Angemeldet für "+dlab(k)+" (kWh)";$("dnote").value=(cfg.nt||{})[k]||"";$("act").value=act[k]||"";$("ann").value=ann[k]!=null?ann[k]:"";const k1=dS(k,-1);$("annxl").textContent="Angemeldet für "+dlab(k1)+" (kWh)";$("annx").value=ann[k1]!=null?ann[k1]:"";annxSug();dirtyVals=false}
+function dayVals(){gzRender();const k=$("kd").value||today();$("dnote").value=(cfg.nt||{})[$("date").value]||"";$("actl").textContent="Erzeugt am "+dlab(k)+" (kWh)";$("annl").textContent="Angemeldet für "+dlab(k)+" (kWh)";$("act").value=act[k]||"";$("ann").value=ann[k]!=null?ann[k]:"";dirtyVals=false}
 let progSug=null,progPd=null;function annxSug(){if(!$("annxs"))return;const k=$("date").value;$("annxs").textContent=k===today()&&progSug>0?"Vorschlag: "+f(progSug)+" kWh":""}
 function fill(){dayVals();renderDay();render()}
 function sumA(L){const n=cfg.subs.length,o=new Array(n).fill(0);L.forEach(a=>{for(let i=0;i<n;i++)o[i]+=(a&&a[i])||0});return o}
@@ -859,7 +863,7 @@ $("fcancel").onclick=clearForm;
 $("fex").onclick=()=>exSet(!exOn);
 let dayNow=today();
 // App über Nacht offen: Datumsfelder auf den neuen Tag umstellen (außer jemand hat ein anderes Datum gewählt)
-function dayRoll(){const t=today();if(t===dayNow)return;const old=dayNow;dayNow=t;
+function dayRoll(){const t=today();if(t===dayNow)return;const old=dayNow;dayNow=t;if($("kd").value===old){$("kd").value=t;dayVals()}
  if($("date").value===old&&!editId){$("date").value=t;dayVals();renderDay();render()}if($("ld").value===old)$("ld").value=t;table()}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)dayRoll()});
 function ftAuto(){dayRoll();if(!$("ft").dataset.user&&document.activeElement!==$("ft"))$("ft").value=hhmm();dfill()}
@@ -868,10 +872,13 @@ function dfill(){const el=$("dfill");if(!el)return;const q=cfg.dmg||0,I=Math.rou
  const hm=t=>{const m=String(t||"").match(/^(\d+):(\d+)/);return m?+m[1]*60+ +m[2]:null};const S=hm(cfg.dst||"08:00")||0,N=hm($("ft").value||hhmm());if(N==null){el.hidden=true;return}
  const end=N<S?S:S+1440,st=end-1440;let n=0;for(let t=st+I;t<end;t+=I)if(t>N)n++;n++;
  el.hidden=false;el.innerHTML=`<b>${f(n*q)} kg</b><span>Füllung bis ${end>=1440?"morgen ":""}${cfg.dst||"08:00"} Uhr · ${n} Fütterung${n>1?"en":""} × ${f(q)} kg</span>`}ftAuto();setInterval(ftAuto,20000);
-$("dsave").onclick=()=>{const k=$("date").value,k1=dS(k,-1),nt=$("dnote").value.trim(),xv=parseFloat($("annx").value.replace(",","."));const x1=!isNaN(xv)?xv!==ann[k1]:ann[k1]!=null;if(x1){if(!isNaN(xv))ann[k1]=xv;else delete ann[k1]}cfg.nt=cfg.nt||{};if(nt!==(cfg.nt[k]||"")){if(nt)cfg.nt[k]=nt;else delete cfg.nt[k];storeCfg()}const av=parseFloat($("act").value.replace(",",".")),gv=parseFloat($("ann").value.replace(",","."));
- if(av>0)act[k]=av;else delete act[k];if(!isNaN(gv))ann[k]=gv;else delete ann[k];dirtyVals=false;cache();table();
- $("dsave").textContent="Gespeichert ✓";setTimeout(()=>$("dsave").textContent="Tageswerte speichern",1200);
- if(GS){status("Speichere …");const s1=()=>run("saveDayVals",k,act[k]||"",ann[k]==null?"":ann[k]);(x1?run("saveDayVals",k1,act[k1]||"",ann[k1]==null?"":ann[k1]).then(s1):s1()).then(apply).catch(fail)}};
+$("dsave").onclick=()=>{const k=$("date").value,nt=$("dnote").value.trim();cfg.nt=cfg.nt||{};if(nt!==(cfg.nt[k]||"")){if(nt)cfg.nt[k]=nt;else delete cfg.nt[k];storeCfg()}dirtyVals=false;renderDay();
+ $("dsave").textContent="Gespeichert ✓";setTimeout(()=>$("dsave").textContent="Notiz speichern",1200)};
+$("ksave").onclick=()=>{const k=$("kd").value||today(),av=num($("act").value),gv=num($("ann").value);
+ if(av>0)act[k]=av;else delete act[k];if(gv!=null)ann[k]=gv;else delete ann[k];dirtyVals=false;cache();table();prog();
+ $("ksave").textContent="Gespeichert ✓";setTimeout(()=>$("ksave").textContent="Tageswerte speichern",1200);
+ if(GS){status("Speichere …");run("saveDayVals",k,act[k]||"",ann[k]==null?"":ann[k]).then(apply).catch(fail)}};
+$("kd").value=today();$("kd").onchange=()=>{$("kd").dataset.user=$("kd").value!==today()?1:"";dayVals()};
 $("reset").onclick=()=>{if(!confirm("Alle Faktoren für alle Nutzer auf Standard zurücksetzen?"))return;cfg=JSON.parse(JSON.stringify(DEF));storeCfg();build();table()};
 $("csv").onclick=()=>{const ks=Object.keys(hist).sort();const t=["Datum;"+cfg.subs.map(s=>s.n+" kg").join(";")+";Biogas m3;kWh el;kWh th"].concat(ks.map(k=>{const r=calc(hist[k]);return k+";"+cfg.subs.map((_,i)=>hist[k][i]||0).join(";")+";"+r.bg.toFixed(0)+";"+r.el.toFixed(0)+";"+r.th.toFixed(0)})).join("\n");
 try{navigator.clipboard.writeText(t);$("csv").textContent="Kopiert ✓"}catch(e){$("csv").textContent="Kopieren nicht möglich"}setTimeout(()=>$("csv").textContent="Als CSV kopieren",1500)};
