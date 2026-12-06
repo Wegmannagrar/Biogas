@@ -375,7 +375,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.61";
+const APPV="3.63";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -432,9 +432,10 @@ function apply(d){if(!d)return;if(d.drev)drev=d.drev;if(d.same){status("🔗 "+n
  if(d.cfg&&!cfgPending){const c=fixCfg(d.cfg);if(JSON.stringify(c)!==JSON.stringify(cfg)&&!inSettings()){cfg=c;build()}}
  hist=d.days||{};act=d.act||{};ann=d.ann||{};if(d.mess)mess=d.mess;if(d.gasm)gasm=d.gasm;if(d.zw)zw=d.zw;if(d.gs)gsm=d.gs;if(d.plan)plan=d.plan;if(d.del)del=d.del;if(d.feeds)feeds=d.feeds;
  if(d.scale!==undefined&&document.activeElement!==$("wv")&&!$("wn").value&&!$("wv").dataset.user)$("wv").value=scaleParse(d.scale);
- cache();table();lrender();if(document.activeElement!==$("ll"))lbuild();
- const a=document.activeElement;if(!dirtyVals&&!(a&&(a.id==="act"||a.id==="ann")))dayVals();renderDay();render();
- status("🔗 "+now()+" · v"+APPV)}
+ let bad="";const safe=(n,fn)=>{try{fn()}catch(e){bad=bad||n;console.error(n,e)}};
+ safe("cache",cache);safe("Verlauf",table);safe("Lieferungen",lrender);if(document.activeElement!==$("ll"))safe("Lieferliste",lbuild);
+ const a=document.activeElement;if(!dirtyVals&&!(a&&(a.id==="act"||a.id==="ann")))safe("Tageswerte",dayVals);safe("Tag",renderDay);safe("Fütterung",render);
+ status("🔗 "+now()+" · v"+APPV+(bad?" · ⚠️ Anzeige-Fehler bei "+bad:""))}
 function refresh(){if(!GS||cfgPending||busy)return;rcnt++;run("getAll",rcnt%15?drev:"").then(apply).catch(fail)}
 
 const f=(v,d=0)=>v.toLocaleString("de-DE",{maximumFractionDigits:d,minimumFractionDigits:d});
@@ -490,7 +491,7 @@ function clearForm(){exSet(false);fdClear();editId=null;if($("ft")){delete $("ft
 const techK=k=>((mess[k]||[])[4])||0;
 // ---- Mist-Alter: Lieferungen der Reihe nach verbraucht (ältestes zuerst); gelagerter Mist verliert Energie
 let ageMemo=null,ageKey="";
-function ageTable(){const key=del.length+"|"+Object.keys(hist).length+"|"+(cfg.mistV??"")+"|"+doneDays().slice(-1)+"|"+JSON.stringify(cfg.subs.map(x=>x.n));if(ageMemo&&ageKey===key)return ageMemo;
+let ageTick=null;function ageTable(){if(ageTick&&ageMemo)return ageMemo;ageTick=1;queueMicrotask(()=>ageTick=null);const key=del.length+"|"+Object.keys(hist).length+"|"+(cfg.mistV??"")+"|"+doneDays().slice(-1)+"|"+JSON.stringify(cfg.subs.map(x=>x.n));if(ageMemo&&ageKey===key)return ageMemo;
  const rate=(cfg.mistV??2.5)/100,T={},stockAge={},days=Object.keys(hist).sort();
  cfg.subs.forEach((sb,i)=>{if(isNW(sb)||isGn(sb.n))return;const lots=del.filter(x=>x.a===sb.n&&x.n>0).map(x=>({d:x.d,q:x.n})).sort((a,b)=>a.d.localeCompare(b.d));if(!lots.length)return;let li=0;
   days.forEach(k=>{let q=(hist[k]||[])[i]||0;if(!q)return;let wa=0,qa=0;while(q>0&&li<lots.length&&lots[li].d<=k){const t=Math.min(q,lots[li].q);wa+=t*(new Date(k)-new Date(lots[li].d))/864e5;qa+=t;lots[li].q-=t;q-=t;if(lots[li].q<=0.5)li++}
@@ -511,7 +512,7 @@ function facOf(L){const a=L.reduce((s2,k)=>s2+act[k]+techK(k),0),b=L.reduce((s2,
 function calInfo(){const fed=Object.keys(hist).filter(k=>(hist[k]||[]).some(v=>v>0)).sort(),ok=k=>act[k]&&k<today(),cf=cfg.calFrom||"";
  const neu=fed.filter(k=>ok(k)&&(!cf||k>=cf)).slice(-60);if(neu.length>=3){const Lr=learn(neu);return{fac:Lr?Lr.fac:facOf(neu.slice(-21)),n:neu.length,mode:cf?"neu":"normal",days:neu.slice(-21),lr:Lr}}
  const alt=fed.filter(k=>ok(k)&&(!cf||k<cf)).slice(-90);return{fac:alt.length>=3?facOf(alt):1,n:alt.length,mode:cf?"warte":"normal",neu:neu.length,days:alt}}
-function calFac(){return calInfo().fac}
+let calMemo=null;function calFac(){if(!calMemo){calMemo=calInfo();queueMicrotask(()=>calMemo=null)}return calMemo.fac}
 function dS(d,o){return new Date(new Date(d+"T12:00:00")-o*864e5).toISOString().slice(0,10)}
 function prodAt(d){const L=[];for(let j=1;j<=10&&L.length<7;j++){const k=dS(d,j);if(hist[k]&&hist[k].some(v=>v>0))L.push(feedE(k))}return L.length?L.reduce((a,b)=>a+b,0)/L.length*calFac():null}
 function balAt(d,n){let b=0,c=0;for(let j=0;j<n;j++){const k=dS(d,j),p=prodAt(k),u=ann[k]||act[k];if(p&&u){b+=u-p;c++}}return c?b:null}
@@ -609,7 +610,7 @@ const gsV=x=>(x.h!=null?x.h/100*(cfg.gsH||0):0)+(gsSk(x)!=null?gsSk(x)/100*(cfg.
 const gsCap=()=>(cfg.gsH||0)+(cfg.gsS||0);
 const gsKw=m=>[0,cfg.mk1||0,cfg.mk2||0,(cfg.mk1||0)+(cfg.mk2||0)][+m||0];
 function gsCons(m){const g=gasAt(today())||{ch4:55};return gsKw(m)/(cfg.hu*cfg.eta/100)/(g.ch4/100)}
-function gsKwhM3(){const g=gasAt(today())||{ch4:55};return cfg.hu*cfg.eta/100*g.ch4/100}
+function gsKwhM3(){const a=feedAvgAt(today()),r=a?calc(a):null,ch4=r&&r.bg>0?r.ch/r.bg*100:55;return cfg.hu*cfg.eta/100*ch4/100}
 const gsTs=x=>new Date(x.d+"T"+(x.t||"00:00")+":00").getTime();
 function gsSorted(){return gsm.slice().sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t))}
 function gsMorning(){const L=gsSorted().filter(x=>x.d===today());if(!L.length)return null;const pre=L.filter(x=>x.t<="08:30");return pre.length?pre[pre.length-1]:L[L.length-1]}
@@ -808,7 +809,7 @@ function rec(){const fed=doneDays();if(!fed.length){$("rec").innerHTML='<p class
 function prog(){if($("progh"))$("progh").textContent="Prognose für morgen, "+wd(dPlus(1));if($("annm")){const tm=dS(today(),-1);$("annml").textContent="Angemeldet für "+dlab(tm)+" (kWh)";if(document.activeElement!==$("annm"))$("annm").value=ann[tm]||""}const fed=doneDays();if(!fed.length){$("prog").innerHTML="<p class=mu>Erst Fütterungsdaten speichern.</p>";return}
 const last=fed.slice(-7),base=last.reduce((s,k)=>s+feedE(k),0)/last.length;
 const age=Math.round((new Date(today())-new Date(last[last.length-1]))/864e5);
-const CI=calInfo(),fac=CI.fac,txt=CI.mode==="warte"?`Abgleich neu gestartet am ${cfg.calFrom.slice(8)}.${cfg.calFrom.slice(5,7)}. – erst ${CI.neu} von 3 neuen Tagen, bis dahin langfristiger Faktor ${f(fac,2)}.`:CI.n>=3?"Abgleich mit "+CI.n+" Tagen Einspeisung"+(CI.mode==="neu"?" seit "+cfg.calFrom.slice(8)+"."+cfg.calFrom.slice(5,7)+".":"")+": Faktor "+f(fac,2)+"."+(CI.lr?` Lernt täglich aus Einspeisung${CI.lr.sv?" und Gasspeicher":""} (Tage mit Gas im Speicher nachgeliefert/verbraucht zählen mit); Abweichung der letzten 14 Tage im Schnitt ±${f(CI.lr.err*100,1)} %.`:"")+(()=>{const A=ageTable(),L=Object.keys(A.stockAge).map(i=>`${esc(cfg.subs[i].n)} ⌀ ${f(A.stockAge[i]/7,1)} Wochen (≈ −${f(Math.min(30,Math.max(0,A.rate*100*(A.stockAge[i]/7-1))),0)} %)`);return L.length?" Mist-Alter im Lager: "+L.join(", ")+".":""})()+(()=>{const tk=(CI.days||[]).reduce((a,k)=>a+techK(k),0);return tk>0?` Darin ${f(tk)} kWh technische Minderleistung (Motor lief, aber unter der Anmeldung, z. B. Teillast/Parkregler) – zählt nicht als Gasmangel.`:""})():"Noch keine Ist-Werte, Korrekturfaktor 1,00.";
+const CI=(calFac(),calMemo),fac=CI.fac,txt=CI.mode==="warte"?`Abgleich neu gestartet am ${cfg.calFrom.slice(8)}.${cfg.calFrom.slice(5,7)}. – erst ${CI.neu} von 3 neuen Tagen, bis dahin langfristiger Faktor ${f(fac,2)}.`:CI.n>=3?"Abgleich mit "+CI.n+" Tagen Einspeisung"+(CI.mode==="neu"?" seit "+cfg.calFrom.slice(8)+"."+cfg.calFrom.slice(5,7)+".":"")+": Faktor "+f(fac,2)+"."+(CI.lr?` Lernt täglich aus Einspeisung${CI.lr.sv?" und Gasspeicher":""} (Tage mit Gas im Speicher nachgeliefert/verbraucht zählen mit); Abweichung der letzten 14 Tage im Schnitt ±${f(CI.lr.err*100,1)} %.`:"")+(()=>{const A=ageTable(),L=Object.keys(A.stockAge).map(i=>`${esc(cfg.subs[i].n)} ⌀ ${f(A.stockAge[i]/7,1)} Wochen (≈ −${f(Math.min(30,Math.max(0,A.rate*100*(A.stockAge[i]/7-1))),0)} %)`);return L.length?" Mist-Alter im Lager: "+L.join(", ")+".":""})()+(()=>{const tk=(CI.days||[]).reduce((a,k)=>a+techK(k),0);return tk>0?` Darin ${f(tk)} kWh technische Minderleistung (Motor lief, aber unter der Anmeldung, z. B. Teillast/Parkregler) – zählt nicht als Gasmangel.`:""})():"Noch keine Ist-Werte, Korrekturfaktor 1,00.";
 const tdy=today(),pd=base*fac,pchg=progPd!==pd;progPd=pd;if(pchg)setTimeout(gsRender,0);let bal=0,bn=0;for(let j=1;j<=3;j++){const k=dS(tdy,j),u=act[k]||ann[k];if(u){bal+=u-pd;bn++}}if(ann[tdy]){bal+=ann[tdy]-pd;bn++}
 const gzp=gzNow(),GM=gsMorning(),GA=GM?gsAdj(GM,pd):null,gsC=GA?GA.c:null;let corr=gsC!=null?gsC:bn&&age<=2?-bal*0.5:0;if(gzp===1&&corr<0)corr=0;if(gzp===-1&&corr>0)corr=0;if(gzp===1&&corr===0)corr=pd*0.03;if(gzp===-1&&corr===0)corr=-pd*0.03;let p=Math.max(0,pd+corr),cap="";if(cfg.pinst>0&&p>cfg.pinst*24){p=cfg.pinst*24;cap=" Begrenzt auf installierte Leistung."}
 const h=cfg.pinst>0?p/cfg.pinst:0;
@@ -954,7 +955,7 @@ $("mfile").onchange=()=>{const fl=$("mfile").files[0];if(!fl)return;const rd=new
   const L=Object.keys(Object.assign({},I,S)).sort().map(k=>{const vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100;const a=[k,nI[k]>=92?Math.round(I[k]/vf):null,nS[k]>=92?Math.round(S[k]/vf/10)*10:null];if(!med&&a[1]!=null&&a[2]!=null)a.push(Math.round((MA[k]||0)/vf),MQ[k]||0,MS[k]||"",Math.round((MT[k]||0)/vf),Math.round((MK[k]||0)/vf));return a}).filter(x=>x[1]!=null||x[2]!=null);
   if(!L.length){$("mmsg").textContent="❌ Keine Messdaten erkannt. Ist das die CSV-Datei aus dem e2m-Portal?";return}
   const li=L.filter(x=>x[1]!=null),ls=L.filter(x=>x[2]!=null),dd=k=>k.slice(8)+"."+k.slice(5,7)+".";
-  L.forEach(([k,i,s,ma,mq,ms,mt,mk])=>{if(i!=null)act[k]=i;if(s!=null)ann[k]=s;if(ma!=null)mess[k]=[ma,mq,ms,mt,mk||0]});Object.assign(plan,PQ);Object.keys(plan).forEach(k=>{if(k<dS(today(),9))delete plan[k]});cache();table();prog();gsRender();
+  L.forEach(([k,i,s,ma,mq,ms,mt,mk])=>{if(i!=null)act[k]=i;if(s!=null)ann[k]=s;if(ma!=null)mess[k]=[ma,mq,ms,mt,mk||0]});Object.assign(plan,PQ);Object.keys(plan).forEach(k=>{if(k<dS(today(),9))delete plan[k]});[cache,table,prog,gsRender].forEach(fn=>{try{fn()}catch(e){console.error(e)}});
   $("mmsg").textContent=`✓ ${L.length} Tage gelesen: Einspeisung ${li.length?dd(li[0][0])+"–"+dd(li[li.length-1][0]):"–"}, ${ls.length?"Anmeldung "+dd(ls[0][0])+"–"+dd(ls[ls.length-1][0]):"(ohne Anmeldung)"} – Speichere …`;
   if(GS)run("importMessdaten",L,Object.keys(PQ).length?PQ:null).then(d=>{apply(d);$("mmsg").textContent=$("mmsg").textContent.replace("Speichere …","gespeichert ✓")}).catch(fail);$("mfile").value=""};
  rd.readAsText(fl,"ISO-8859-1")};
