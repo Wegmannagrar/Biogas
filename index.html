@@ -380,7 +380,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.65";
+const APPV="3.66";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -628,16 +628,16 @@ const gsDk=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMont
 // mittlerer Gasverbrauch (m³/h) zwischen zwei Zeitpunkten laut e2m-Fahrplan; null wenn der Plan Lücken hat
 function gsPlanCons(t0,t1){const k=gsKwhM3(),vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100;let sum=0,h=0;for(let t=t0;t<t1;){const nx=Math.min(t1,Math.floor(t/9e5)*9e5+9e5),d=new Date(t),a=plan[gsDk(t)],so=a?a[d.getHours()*4+Math.floor(d.getMinutes()/15)]:null;if(so==null)return null;const dh=(nx-t)/36e5;sum+=so/vf/k*dh;h+=dh;t=nx}return h?sum/h:null}
 const gsPlanNow=()=>{const d=new Date(),a=plan[gsDk(Date.now())];return !!(a&&a[d.getHours()*4+Math.floor(d.getMinutes()/15)]!=null)};
-function gsSim(z,prodMeas,nMeas,F){const sc=F&&F.s||1,td=h=>F&&F.td?F.td[Math.floor(h/4)]:0;const t0=gsTs(z);if(Date.now()-t0>12*36e5)return{err:"alt"};const k=gsKwhM3(),vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100,cap=gsCap();
+function gsSim(z,prodMeas,nMeas,F){const sc=F&&F.s||1,da=F&&F.a||0,td=h=>F&&F.td?F.td[Math.floor(h/4)]:0,dr=ts=>da?da*(dosR(ts)-1):0;const t0=gsTs(z);if(Date.now()-t0>12*36e5)return{err:"alt"};const k=gsKwhM3(),vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100,cap=gsCap();
  const P=prodMeas!=null?prodMeas:progPd?progPd/24/k:null;if(!P)return{err:"prod"};
  let V=gsV(z),t=Math.ceil(t0/9e5)*9e5,first=(t-t0)/36e5,pts=[[t0,V]],fullAt=null,over=0,fq=0,emptyAt=null,short=0,mn=V,mnAt=t0,mx=V,mxAt=t0,n=0;
  const dk=gsDk;const _x=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
  const sol=ts=>{const a=plan[dk(ts)],d=new Date(ts);return a?a[d.getHours()*4+Math.floor(d.getMinutes()/15)]:null};
- if(first>0){const s0=sol(t0);if(s0==null)return{err:"plan"};V+=(P+td(new Date(t0).getHours())-sc*s0/vf/k)*first}
- while(n<96){const so=sol(t);if(so==null)break;V+=(P+td(new Date(t).getHours())-sc*so/vf/k)/4;t+=9e5;n++;
+ if(first>0){const s0=sol(t0);if(s0==null)return{err:"plan"};V+=(P+td(new Date(t0).getHours())+dr(t0)-sc*s0/vf/k)*first}
+ while(n<96){const so=sol(t);if(so==null)break;V+=(P+td(new Date(t).getHours())+dr(t)-sc*so/vf/k)/4;t+=9e5;n++;
   if(V>cap){over+=V-cap;fq++;if(!fullAt)fullAt=t;V=cap}if(V<0){short+=-V;if(!emptyAt)emptyAt=t;V=0}
   if(V<mn){mn=V;mnAt=t}if(V>mx){mx=V;mxAt=t}pts.push([t,V])}
- if(!n)return{err:"plan"};return{P,meas:prodMeas!=null,nMeas,pts,end:t,fullAt,over,fq,emptyAt,short,mn,mnAt,mx,mxAt,cap,k}}
+ if(!n)return{err:"plan"};return{P,da,meas:prodMeas!=null,nMeas,pts,end:t,fullAt,over,fq,emptyAt,short,mn,mnAt,mx,mxAt,cap,k}}
 function tlab(ts){const d=new Date(ts),td=new Date();const day=d.toDateString()===td.toDateString()?"":new Date(td.getTime()+864e5).toDateString()===d.toDateString()?"morgen ":wd(d)+" ";return day+d.toTimeString().slice(0,5)}
 function gsSimHtml(S){if(S.err)return S.err==="plan"?'<p class="mu">Für die Vorschau den e2m-Fahrplan importieren (Messdaten-CSV mit den nächsten Tagen, unter Einstellungen).</p>':S.err==="alt"?'<p class="mu">Für die Vorschau einen aktuellen Gasstand eintragen (nicht älter als 12 Stunden).</p>':"";
  const W=320,H=70,x0=S.pts[0][0],x1=S.pts[S.pts.length-1][0],X=t=>(t-x0)/(x1-x0||1)*W,Y=v=>H-v/S.cap*H;
@@ -645,6 +645,9 @@ function gsSimHtml(S){if(S.err)return S.err==="plan"?'<p class="mu">Für die Vor
  const ticks=[];for(let t=Math.ceil(x0/36e5)*36e5;t<x1;t+=36e5){const hh=new Date(t).getHours(),lab=hh%2===0;ticks.push(`<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${H}" stroke="currentColor" stroke-opacity="${lab?.16:.07}"/>`+(lab&&X(t)<W-10&&X(t)>8?`<text x="${X(t)}" y="${H+10}" font-size="8" text-anchor="middle" fill="currentColor" fill-opacity=".6">${hh}</text>`:""))}
  let h=`<h3 style="margin:12px 0 4px">Vorschau bis ${tlab(S.end)}</h3><svg viewBox="0 0 ${W} ${H+12}" style="width:100%;height:auto;display:block;color:var(--fg)" role="img" aria-label="Gasspeicher-Vorschau">${ticks.join("")}<line x1="0" x2="${W}" y1="1" y2="1" stroke="#e65100" stroke-dasharray="4 3" stroke-opacity=".6"/><polyline points="${line}" fill="none" stroke="var(--ac)" stroke-width="2.2" stroke-linejoin="round"/><g id="gsCur" style="display:none"><line y1="0" y2="${H}" stroke="currentColor" stroke-opacity=".5"/><circle r="3.5" fill="var(--ac)" stroke="#fff" stroke-width="1.5"/></g><rect width="${W}" height="${H}" fill="transparent" id="gsHit" style="cursor:crosshair;touch-action:pan-y"/></svg><p class="mu" id="gsTip" style="margin:2px 0 4px;min-height:1.2em">Auf die Kurve tippen für den Füllstand zu einer Uhrzeit.</p>`;window._gsS={S,W,H,X,Y};
  const L=[];
+ {const M=dosSim();if(M&&M.emptyAt&&S.da>0){const now=Date.now(),past=M.emptyAt<=now,refilled=M.nextFill&&M.nextFill<=now&&feeds.some(x=>Math.abs(new Date(x.d+"T"+(x.t||"00:00")).getTime()-M.nextFill)<6e4),dip=S.da*Math.max(0,1-dosR(Math.max(now,M.emptyAt+4*36e5)));
+  if(refilled)L.push(`🥣 <b>Dosierer war ca. ${tlab(M.emptyAt)}–${tlab(M.nextFill)} leer</b> (laut Fütterungen) – die Gasbildung kommt in den nächsten Stunden wieder auf normal${dip>=5?`, gerade noch ca. −${f(dip)} m³/h`:""}. Ist in der Vorschau eingerechnet.`);
+  else L.push(`🥣 <b>Dosierer ${past?"leer seit":"leer ab"} ca. ${tlab(M.emptyAt)}</b> (laut Fütterungen) – bis zur nächsten Füllung weniger Gas${M.nextFill?` (gerechnet mit Füllung ca. ${tlab(M.nextFill)})`:""}${dip>=5?`, ${past?"jetzt":"nach einigen Stunden"} ca. −${f(dip)} m³/h`:""}`)}}
  if(S.fullAt)L.push(`<b style="color:#e65100">Voll ab ca. ${tlab(S.fullAt)}</b> → Fackel ca. ${f(S.fq/4,1)} h (≈ ${f(S.over)} m³ Biogas ≈ ${f(S.over*S.k)} kWh)`);
  else L.push(`Wird nicht voll – höchstens ${f(S.mx/S.cap*100)} % (${tlab(S.mxAt)})`);
  if(S.emptyAt)L.push(`<b style="color:#d32f2f">⚠️ Leer ab ca. ${tlab(S.emptyAt)}</b> – es fehlen ≈ ${f(S.short)} m³ (≈ ${f(S.short*S.k)} kWh)`);
@@ -659,19 +662,51 @@ function gsCurBind(){const hit=document.getElementById("gsHit");if(!hit||!window
 // Selbstkorrektur: aus allen Ablesungen lernen, wie viel Gas wirklich entsteht (P) und ob der Verbrauch der Motoren
 // laut Fahrplan zu hoch/niedrig gerechnet ist (s). Neuere Ablesungen zählen mehr (Halbwert GSHL Stunden).
 let GSHL=48,GSRG=40,GSTD=8;
-function gsIv(L,lim){const I=[];for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],ta=gsTs(a),tb=gsTs(b),dt=(tb-ta)/36e5;if(ta<lim||dt<0.5||dt>15)continue;const c=gsPlanCons(ta,tb);if(c==null)continue;I.push({a,b,ta,tb,dt,c,y:(gsV(b)-gsV(a))/dt,ok:dt>=2&&!(a.h>=99)&&!(b.h>=99)})}return I}
-function gsFit(I,now){const O=I.filter(x=>x.ok&&x.y+x.c>0);if(O.length<2)return null;let W=0,Sc=0,Sy=0,Scc=0,Scy=0;
- O.forEach(x=>{const w=x.dt*Math.pow(0.5,Math.max(0,now-x.tb)/36e5/GSHL);W+=w;Sc+=w*x.c;Sy+=w*x.y;Scc+=w*x.c*x.c;Scy+=w*x.c*x.y});
- const mc=Sc/W,my=Sy/W,vc=Scc/W-mc*mc,cv=Scy/W-mc*my,n=O.length,rg=GSRG*GSRG;// y = P − s·c ; s mit Vorsicht Richtung 1 gezogen
- let s2=n>=6?(-cv+rg*1)/(vc+rg):1;s2=Math.max(0.85,Math.min(1.15,s2));const P=my+s2*mc;if(!(P>0))return null;
+// ---- Dosierer: aus Füllungen (Fütterungen mit Uhrzeit) und Einstellungen (Menge je Fütterung, Abstand, erste Fütterung)
+// ausrechnen, wann wie viel in den Fermenter ging und wann der Dosierer leer ist. Gülle geht sofort hinein.
+let GSAL=0.35,GSTAU=3,GSDEL=0.5,GSAR=6,dosMemo=null,dosKey="";
+const dosOk=()=>cfg.dmg>0&&cfg.dint>0;
+function dosSim(){if(!dosOk())return null;const key=feeds.length+"|"+feeds.map(x=>x.id+x.t+x.d).slice(-30).join()+"|"+cfg.dmg+"|"+cfg.dint+"|"+cfg.dst+"|"+Math.floor(Date.now()/9e5);if(dosMemo&&dosKey===key)return dosMemo;
+ const hm=t=>{const m=String(t||"").match(/^(\d+):(\d+)/);return m?(+m[1])*60+ +m[2]:null},S0=hm(cfg.dst||"08:00")||0,I=cfg.dint*60,q=cfg.dmg;
+ const day0=ts=>{const d=new Date(ts);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
+ const tsOf=(d,t)=>{const [y,mo,da]=d.split("-").map(Number);const m=hm(t);return new Date(y,mo-1,da,0,0).getTime()+(m==null?S0:m)*6e4};
+ const now=Date.now(),start=now-12*864e5,end=now+48*36e5,ev=[],gi=cfg.subs.map(sb=>isGn(sb.n)),perDay={};
+ feeds.forEach(x=>{const ts=tsOf(x.d,x.t);if(ts<start||ts>now+36e5)return;const a=x.a||[],gu=/^\[Gülle\]/.test(x.bem||"");
+  const aG=a.map((v,i)=>gu||gi[i]?(v||0):0),aS=a.map((v,i)=>gu||gi[i]?0:(v||0)),kS=aS.reduce((p,v)=>p+v,0);
+  if(aG.some(v=>v>0))ev.push({ts,typ:"g",e:calc(aG).el});
+  if(kS>0){ev.push({ts,typ:"f",k:kS,e:calc(aS).el});const D0=day0(ts),P0=perDay[D0]=perDay[D0]||{k:0,e:0,big:0,t:ts};P0.k+=kS;P0.e+=calc(aS).el;if(kS>P0.big){P0.big=kS;P0.t=ts}}});
+ // Übliche Füllung (Uhrzeit und Menge) aus den letzten 7 Tagen – damit die Vorschau für die nächsten Tage mit der normalen Füllung rechnet
+ const med=A=>{const B=A.slice().sort((a,b)=>a-b);return B.length?B[Math.floor(B.length/2)]:null};
+ const PD=Object.keys(perDay).map(Number).filter(d=>d<day0(now)&&d>=day0(now)-7*864e5).map(d=>perDay[d]);
+ const uT=PD.length>=3?med(PD.map(x=>x.t-day0(x.t))):null,uK=med(PD.map(x=>x.k)),uE=med(PD.map(x=>x.e)),syn=[];
+ if(uT!=null)for(let d=day0(now);d<end;d=day0(d+30*36e5)){if(perDay[d])continue;let ts=d+uT;if(ts<now+36e5&&d===day0(now))ts=now+36e5;if(ts<end)syn.push({ts,typ:"f",k:uK,e:uE,syn:1})}
+ for(let d=new Date(start);d.getTime()<end;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){const b=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();for(let m=S0;m<S0+1440-1;m+=I){const ts=b+m*6e4;if(ts>=start&&ts<end)ev.push({ts,typ:"d"})}}
+ const run=E0=>{const A=E0.slice().sort((a,b)=>a.ts-b.ts||(a.typ==="d")-(b.typ==="d"));let K=0,E=0,emptyAt=null,rest=0,lastFeed=null;const D=[];
+  A.forEach(x=>{if(x.typ==="g")D.push([x.ts,x.e]);else if(x.typ==="f"){K+=x.k;E+=x.e;emptyAt=null;lastFeed=x.ts}else{const qq=Math.min(q,K);if(qq>0.5){const e=E*qq/K;K-=qq;E-=e;D.push([x.ts,e])}else{K=0;E=0;if(!emptyAt&&lastFeed!=null)emptyAt=x.ts}}if(x.ts<=now)rest=K});return{D,emptyAt,rest}};
+ const real=run(ev),full=run(ev.concat(syn));
+ // Pause: Dosierzeiten, zu denen nichts drin ist, bis zur nächsten (echten oder üblichen) Füllung – nur melden, wenn mindestens 2 Stunden
+ const F2=ev.concat(syn).filter(x=>x.typ==="f").map(x=>x.ts).sort((a,b)=>a-b),dosed=new Set(full.D.map(d=>d[0]));let emptyAt=null,nextFill=null;
+ for(const x of ev){if(x.typ!=="d"||x.ts<now-24*36e5||x.ts>now+24*36e5||dosed.has(x.ts))continue;const nf=F2.find(t=>t>x.ts);const pf=F2.filter(t=>t<=x.ts).pop();if(pf==null)continue;if(!nf||nf-x.ts>=Math.max(2,cfg.dint)*36e5){emptyAt=x.ts;nextFill=nf||null}break}
+ const w7=full.D.filter(d=>d[0]>now-7*864e5&&d[0]<=now),Rb=w7.reduce((p,d)=>p+d[1],0)/168;
+ dosMemo={D:full.D,Rb,emptyAt,rest:real.rest,nextFill};dosKey=key;return dosMemo}
+// Wie stark wird gerade gefüttert im Vergleich zum Schnitt der letzten 7 Tage (1 = normal, 0 = seit Stunden nichts)
+function dosR(t){const M=dosSim();if(!M||!(M.Rb>0))return 1;let v=0;for(const [ts,e] of M.D){const x=(t-ts)/36e5-GSDEL;if(x<0)break;if(x<10*GSTAU)v+=e*x*Math.exp(-x/GSTAU)/(GSTAU*GSTAU)}return v/M.Rb}
+function dosRm(t0,t1){let s2=0,n=0;for(let t=t0;t<t1;t+=9e5){s2+=dosR(t);n++}return n?s2/n:1}
+function gsIv(L,lim){const I=[];for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],ta=gsTs(a),tb=gsTs(b),dt=(tb-ta)/36e5;if(ta<lim||dt<0.5||dt>15)continue;const c=gsPlanCons(ta,tb);if(c==null)continue;I.push({a,b,ta,tb,dt,c,r:dosRm(ta,tb),y:(gsV(b)-gsV(a))/dt,ok:dt>=2&&!(a.h>=99)&&!(b.h>=99)})}return I}
+function gsFit(I,now){const O=I.filter(x=>x.ok&&x.y+x.c>0);if(O.length<2)return null;const n=O.length,rg=GSRG*GSRG,wt=x=>x.dt*Math.pow(0.5,Math.max(0,now-x.tb)/36e5/GSHL),dk=dosOk()&&dosSim()&&dosSim().Rb>0;
+ // y = P − s·c + a·(r−1): P Gasbildung, s Verbrauchsfaktor, a wie stark die Gasbildung auf die Dosierer-Fütterung der letzten Stunden reagiert
+ let P=0,s2=1,a=0;for(let it=0;it<3;it++){let W=0,Sc=0,Sy=0,Scc=0,Scy=0;
+  O.forEach(x=>{const w=wt(x),y=x.y-a*((x.r||1)-1);W+=w;Sc+=w*x.c;Sy+=w*y;Scc+=w*x.c*x.c;Scy+=w*x.c*y});
+  const mc=Sc/W,my=Sy/W,vc=Scc/W-mc*mc,cv=Scy/W-mc*my;s2=n>=6?(-cv+rg*1)/(vc+rg):1;s2=Math.max(0.85,Math.min(1.15,s2));P=my+s2*mc;if(!(P>0))return null;
+  if(!dk)break;let nu=0,de=0;O.forEach(x=>{const w=wt(x),z=(x.r||1)-1;nu+=w*z*(x.y-(P-s2*x.c));de+=w*z*z});a=Math.max(0,Math.min(0.7*P,(nu+GSAR*GSAL*P)/(de+GSAR)))}
  // Tageszeit: wo die Rechnung zu bestimmten Uhrzeiten immer wieder daneben lag (z. B. nachts Teillast), je 4-Stunden-Block nachlernen
- const tw=Array(6).fill(0),tr=Array(6).fill(0);if(GSTD)O.forEach(x=>{const w0=Math.pow(0.5,Math.max(0,now-x.tb)/36e5/GSHL),res=x.y-(P-s2*x.c);for(let t=x.ta;t<x.tb;t+=9e5){const b=Math.floor(new Date(t).getHours()/4),w=w0*Math.min(9e5,x.tb-t)/36e5;tw[b]+=w;tr[b]+=w*res}});
- const td=GSTD?tw.map((w,b)=>tr[b]/(w+GSTD)):null;return{P,s:s2,n,td}}
+ const tw=Array(6).fill(0),tr=Array(6).fill(0);if(GSTD)O.forEach(x=>{const w0=Math.pow(0.5,Math.max(0,now-x.tb)/36e5/GSHL),res=x.y-(P-s2*x.c+a*((x.r||1)-1));for(let t=x.ta;t<x.tb;t+=9e5){const b=Math.floor(new Date(t).getHours()/4),w=w0*Math.min(9e5,x.tb-t)/36e5;tw[b]+=w;tr[b]+=w*res}});
+ const td=GSTD?tw.map((w,b)=>tr[b]/(w+GSTD)):null;return{P,s:s2,n,td,a:dk?a:0}}
 function gsTd(F,t0,t1){if(!F||!F.td)return 0;let v=0;for(let t=t0;t<t1;t+=9e5)v+=F.td[Math.floor(new Date(t).getHours()/4)]*Math.min(9e5,t1-t)/36e5;return v}
 function gsProd7(L){const now=Date.now(),F=gsFit(gsIv(L,now-7*864e5),now);return F&&F.n>=4?F:null}
 // Trefferquote: von jeder Ablesung aus die nächste vorhersagen und mit dem abgelesenen Wert vergleichen (letzte 7 Tage)
 function gsHits(L){const cap=gsCap(),I=gsIv(L,Date.now()-7*864e5);
- const E=[];I.forEach((x,j)=>{const F=gsFit(I.filter((y,k)=>k<j),x.ta);if(!F)return;const pr=Math.max(0,Math.min(cap,gsV(x.a)+(F.P-F.s*x.c)*x.dt+gsTd(F,x.ta,x.tb)));E.push({dt:x.dt,e:Math.abs(pr-gsV(x.b))})});
+ const E=[];I.forEach((x,j)=>{const F=gsFit(I.filter((y,k)=>k<j),x.ta);if(!F)return;const pr=Math.max(0,Math.min(cap,gsV(x.a)+(F.P-F.s*x.c+(F.a||0)*((x.r||1)-1))*x.dt+gsTd(F,x.ta,x.tb)));E.push({dt:x.dt,e:Math.abs(pr-gsV(x.b))})});
  if(E.length<3)return null;const m=A=>A.length?A.reduce((s,y)=>s+y.e,0)/A.length:null;return{n:E.length,all:m(E),short:m(E.filter(y=>y.dt<=6)),long:m(E.filter(y=>y.dt>6))}}
 function gsHitHtml(L){const H=gsHits(L);if(!H)return "";const pc=v=>f(v/(cfg.gsH||1310)*100);
  return `<p class="mu" style="margin:6px 0">🎯 <b style="color:var(--tx)">Trefferquote der Vorschau</b> (letzte 7 Tage, ${H.n} Vergleiche): im Schnitt ±${f(H.all)} m³ (≈ ±${pc(H.all)} % Haube)${H.short!=null&&H.long!=null?` · bis 6 h: ±${f(H.short)} m³ · länger: ±${f(H.long)} m³`:""}</p>`}
@@ -874,7 +909,7 @@ $("ft").oninput=()=>{$("ft").dataset.user=1;dfill()};
 function dfill(){const el=$("dfill");if(!el)return;const q=cfg.dmg||0,I=Math.round((cfg.dint||0)*60);if(!(q>0)||!(I>0)){el.hidden=true;return}
  const hm=t=>{const m=String(t||"").match(/^(\d+):(\d+)/);return m?+m[1]*60+ +m[2]:null};const S=hm(cfg.dst||"08:00")||0,N=hm($("ft").value||hhmm());if(N==null){el.hidden=true;return}
  const end=N<S?S:S+1440,st=end-1440;let n=0;for(let t=st+I;t<end;t+=I)if(t>N)n++;n++;
- el.hidden=false;el.innerHTML=`<b>${f(n*q)} kg</b><span>Füllung bis ${end>=1440?"morgen ":""}${cfg.dst||"08:00"} Uhr · ${n} Fütterung${n>1?"en":""} × ${f(q)} kg</span>`}ftAuto();setInterval(ftAuto,20000);
+ const M=dosSim(),rs=M&&M.rest>0.5?Math.round(M.rest):0;el.hidden=false;el.innerHTML=`<b>${f(n*q)} kg</b><span>Füllung bis ${end>=1440?"morgen ":""}${cfg.dst||"08:00"} Uhr · ${n} Fütterung${n>1?"en":""} × ${f(q)} kg${rs?` · laut Rechnung noch ca. ${f(rs)} kg drin${M.emptyAt?`, leer ca. ${tlab(M.emptyAt)}`:""}`:M&&M.emptyAt&&M.emptyAt<=Date.now()?` · laut Rechnung leer seit ca. ${tlab(M.emptyAt)}`:""}</span>`}ftAuto();setInterval(ftAuto,20000);
 $("dsave").onclick=()=>{const k=$("date").value,nt=$("dnote").value.trim();cfg.nt=cfg.nt||{};if(nt!==(cfg.nt[k]||"")){if(nt)cfg.nt[k]=nt;else delete cfg.nt[k];storeCfg()}dirtyVals=false;renderDay();
  $("dsave").textContent="Gespeichert ✓";setTimeout(()=>$("dsave").textContent="Notiz speichern",1200)};
 $("ksave").onclick=()=>{const k=$("kd").value||today(),av=num($("act").value),gv=num($("ann").value);
