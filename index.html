@@ -331,6 +331,7 @@ details[open] summary::before{transform:rotate(90deg)}
 <h3>Gasspeicher &amp; Motoren</h3>
 <div class="row"><label for="gsH">Gashaube (m³)</label><input id="gsH" type="text" inputmode="numeric" pattern="[0-9]*"></div>
 <div class="row"><label for="gsS">Gassack (m³)</label><input id="gsS" type="text" inputmode="numeric" pattern="[0-9]*"></div>
+<div class="row"><label for="gsSbot">Gassack-Wert vom Parkregler (S1) verwenden<div class="mu">aus = Gassack gilt als voll, solange die Haube Gas hat</div></label><input id="gsSbot" type="checkbox" style="width:auto;transform:scale(1.4)"></div>
 <div class="row" hidden><label for="gsZ">Ziel-Füllstand morgens (%)<div class="mu">darüber: mehr anmelden, darunter: weniger</div></label><input id="gsZ" type="text" inputmode="numeric" pattern="[0-9]*"></div>
 <div class="row"><label for="mk1">Motor 1 angemeldet (kW)</label><input id="mk1" type="text" inputmode="numeric" pattern="[0-9]*"></div>
 <div class="row"><label for="mk2">Motor 2 angemeldet (kW)</label><input id="mk2" type="text" inputmode="numeric" pattern="[0-9]*"></div>
@@ -380,7 +381,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.67";
+const APPV="3.68";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -459,13 +460,14 @@ const op=$("res").querySelector("details")&&$("res").querySelector("details").op
 function build(){const keep=dirty?cur():null;
 $("inputs").innerHTML=cfg.subs.map((s,i)=>`<div class="row" ${isGn(s.n)?`id="grow" hidden`:""}><label for="a${i}">${esc(s.n)}${isGn(s.n)?" (über Pumpe)":""}</label><span class="kgw"><input id="a${i}" type="text" readonly placeholder="0" autocomplete="off"><i>kg</i></span></div>`).join("");
 $("params").innerHTML=cfg.subs.map((s,i)=>`<div class="sub"><input class="nm" data-i="${i}" data-k="n" type="text" value="${esc(s.n)}"><div class="g4"><div><label>m³/t</label><input data-i="${i}" data-k="y" type="text" inputmode="decimal" value="${s.y}"></div><div><label>% CH₄</label><input data-i="${i}" data-k="m" type="text" inputmode="decimal" value="${s.m}"></div><div><label>€/t</label><input data-i="${i}" data-k="p" type="text" inputmode="decimal" value="${s.p||0}"></div><label class="nw">NaWaRo<input data-i="${i}" data-k="nw" type="checkbox" ${isNW(s)?"checked":""}></label></div></div>`).join("");
-$("wsub").innerHTML=cfg.subs.map((s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join("");$("hu").value=cfg.hu;$("mistV").value=String(cfg.mistV??2.5).replace(".",",");["gsH","gsS","gsZ","mk1","mk2"].forEach(k=>$(k).value=cfg[k]||"");$("dmg").value=cfg.dmg||"";$("dint").value=String(cfg.dint||2).replace(".",",");$("dst").value=cfg.dst||"08:00";$("kal").value=cfg.kal;$("wd").value=WD();$("prc").value=cfg.prc;$("pinst").value=cfg.pinst;if($("calst"))$("calst").textContent=cfg.calFrom?`Abgleich läuft neu seit ${cfg.calFrom.slice(8)}.${cfg.calFrom.slice(5,7)}.${cfg.calFrom.slice(0,4)} (z. B. nach Umstellungen an der Anlage).`:"Abgleich nutzt die letzten 21 Tage Einspeisung.";$("vf").value=String(cfg.vf).replace(".",",");$("eta").value=cfg.eta;$("etat").value=cfg.etat;
+$("wsub").innerHTML=cfg.subs.map((s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join("");$("hu").value=cfg.hu;$("mistV").value=String(cfg.mistV??2.5).replace(".",",");["gsH","gsS","gsZ","mk1","mk2"].forEach(k=>$(k).value=cfg[k]||"");$("gsSbot").checked=!!cfg.gsSbot;$("dmg").value=cfg.dmg||"";$("dint").value=String(cfg.dint||2).replace(".",",");$("dst").value=cfg.dst||"08:00";$("kal").value=cfg.kal;$("wd").value=WD();$("prc").value=cfg.prc;$("pinst").value=cfg.pinst;if($("calst"))$("calst").textContent=cfg.calFrom?`Abgleich läuft neu seit ${cfg.calFrom.slice(8)}.${cfg.calFrom.slice(5,7)}.${cfg.calFrom.slice(0,4)} (z. B. nach Umstellungen an der Anlage).`:"Abgleich nutzt die letzten 21 Tage Einspeisung.";$("vf").value=String(cfg.vf).replace(".",",");$("eta").value=cfg.eta;$("etat").value=cfg.etat;
 document.querySelectorAll("#inputs input").forEach(e=>{e.oninput=()=>{dirty=true;render()};e.onclick=()=>mOpen(+e.id.slice(1))});
 $("wsub").value=Math.min(+($("wsub").dataset.v||0),cfg.subs.length-1);if($("wchips")){if(!window.wrest&&wlog.length&&!cur().some(v=>v>0)){window.wrest=1;wlog.forEach(e=>{if($("a"+e.i))$("a"+e.i).value=Math.round(cur()[e.i]+e.kg)});dirty=true}window.wrest=1;wchips();wbtn();wlogRender()}
 document.querySelectorAll("#params input[data-i]").forEach(e=>{if(e.dataset.k==="nw"){e.onchange=()=>{cfg.subs[e.dataset.i].nw=e.checked;storeCfg();render();table()}}else if(e.dataset.k==="n"){e.onchange=()=>{cfg.subs[e.dataset.i].n=e.value.trim()||"Substrat";storeCfg();build();table()}}else e.oninput=()=>{cfg.subs[e.dataset.i][e.dataset.k]=num(e.value)||0;storeCfg();render();table()}});
 ["hu","kal","wd","eta","etat","prc","pinst","vf"].forEach(k=>$(k).oninput=()=>{cfg[k]=num($(k).value)||0;storeCfg();render();table()});
 ["dmg","dint"].forEach(k=>$(k).oninput=()=>{cfg[k]=num($(k).value)||0;storeCfg();dfill()});
 ["gsH","gsS","gsZ","mk1","mk2"].forEach(k=>$(k).oninput=()=>{cfg[k]=num($(k).value)||0;storeCfg();gsRender();table()});
+$("gsSbot").onchange=()=>{cfg.gsSbot=$("gsSbot").checked;storeCfg();gsRender();table()};
 $("mistV").oninput=()=>{const v=num($("mistV").value);cfg.mistV=v==null?2.5:Math.max(0,Math.min(10,v));storeCfg();table()};$("dst").oninput=()=>{cfg.dst=$("dst").value||"08:00";storeCfg();dfill()};
 lbuild();
 if(keep)keep.forEach((v,i)=>{if($("a"+i))$("a"+i).value=v||""});fill()}
@@ -612,7 +614,8 @@ function zwList(){zwNow();const L=zw.slice().sort((a,b)=>(b.d+b.t).localeCompare
  document.querySelectorAll("#zwlist [data-ze]").forEach(b=>b.onclick=()=>{const x=zw.find(y=>y.id===b.dataset.ze);if(!x)return;zEdit=x.id;$("zwd").value=x.d;$("zwt").value=x.t||"";$("zwv").value=String(Math.round(x.v));$("zwsave").textContent="Änderung speichern";$("zwcan").hidden=false});
  document.querySelectorAll("#zwlist [data-zd]").forEach(b=>b.onclick=()=>{if(!confirm("Messung löschen?"))return;const id=b.dataset.zd;zw=zw.filter(x=>x.id!==id);cache();zwList();if(GS)run("deleteZw",id).then(apply).catch(fail)})}
 // ---- Gasspeicher
-const gsSk=x=>x.s!=null?x.s:x.h!=null&&x.h>0?100:null;
+// Gassack: eigener Wert, sonst voll solange die Haube Gas hat. Werte vom Parkregler (S1) nur, wenn in den Einstellungen eingeschaltet (Weiterleitung defekt)
+const gsSk=x=>x.s!=null&&(cfg.gsSbot||!/^(auto-|live$)/.test(x.id||""))?x.s:x.h!=null&&x.h>0?100:null;
 const gsV=x=>(x.h!=null?x.h/100*(cfg.gsH||0):0)+(gsSk(x)!=null?gsSk(x)/100*(cfg.gsS||0):0);
 const gsCap=()=>(cfg.gsH||0)+(cfg.gsS||0);
 const gsKw=m=>[0,cfg.mk1||0,cfg.mk2||0,(cfg.mk1||0)+(cfg.mk2||0)][+m||0];
