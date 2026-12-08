@@ -380,7 +380,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.66";
+const APPV="3.67";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -693,7 +693,7 @@ function dosSim(){if(!dosOk())return null;const key=feeds.length+"|"+feeds.map(x
 // Wie stark wird gerade gefüttert im Vergleich zum Schnitt der letzten 7 Tage (1 = normal, 0 = seit Stunden nichts)
 function dosR(t){const M=dosSim();if(!M||!(M.Rb>0))return 1;let v=0;for(const [ts,e] of M.D){const x=(t-ts)/36e5-GSDEL;if(x<0)break;if(x<10*GSTAU)v+=e*x*Math.exp(-x/GSTAU)/(GSTAU*GSTAU)}return v/M.Rb}
 function dosRm(t0,t1){let s2=0,n=0;for(let t=t0;t<t1;t+=9e5){s2+=dosR(t);n++}return n?s2/n:1}
-function gsIv(L,lim){const I=[];for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],ta=gsTs(a),tb=gsTs(b),dt=(tb-ta)/36e5;if(ta<lim||dt<0.5||dt>15)continue;const c=gsPlanCons(ta,tb);if(c==null)continue;I.push({a,b,ta,tb,dt,c,r:dosRm(ta,tb),y:(gsV(b)-gsV(a))/dt,ok:dt>=2&&!(a.h>=99)&&!(b.h>=99)})}return I}
+function gsIv(L,lim){const I=[];for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],ta=gsTs(a),tb=gsTs(b),dt=(tb-ta)/36e5;if(ta<lim||dt<0.5||dt>15)continue;const c=gsPlanCons(ta,tb);if(c==null)continue;I.push({a,b,ta,tb,dt,c,r:dosRm(ta,tb),y:(gsV(b)-gsV(a))/dt,ok:dt>=0.9&&!(a.h>=99)&&!(b.h>=99)})}return I}
 function gsFit(I,now){const O=I.filter(x=>x.ok&&x.y+x.c>0);if(O.length<2)return null;const n=O.length,rg=GSRG*GSRG,wt=x=>x.dt*Math.pow(0.5,Math.max(0,now-x.tb)/36e5/GSHL),dk=dosOk()&&dosSim()&&dosSim().Rb>0;
  // y = P − s·c + a·(r−1): P Gasbildung, s Verbrauchsfaktor, a wie stark die Gasbildung auf die Dosierer-Fütterung der letzten Stunden reagiert
  let P=0,s2=1,a=0;for(let it=0;it<3;it++){let W=0,Sc=0,Sy=0,Scc=0,Scy=0;
@@ -717,7 +717,7 @@ function gsAdj(z,pd){if(!gsCap())return null;const P7=gsProd7(gsSorted()),S=gsSi
 function gsRender(){if(!$("gsout"))return;gsNow();if($("gsmw"))$("gsmw").hidden=gsPlanNow();$("gsm1").textContent=f(cfg.mk1||0)+" kW";$("gsm2").textContent=f(cfg.mk2||0)+" kW";
  const L=gsSorted();if(gsSel==null)gsSel=L.length?(+L[L.length-1].m||0):2;document.querySelectorAll("#gsm [data-m]").forEach(b=>b.className=+b.dataset.m===gsSel?"on":"");
  if(!L.length){$("gsout").innerHTML='<p class="mu">Noch kein Gasstand eingetragen.</p>';return}
- const z=L[L.length-1],V=gsV(z),cap=gsCap();let h=`<div class="res"><div class="kpi"><b>${f(V)} m³</b><span>Gas im Speicher (${z.t} Uhr) · ${cap?f(V/cap*100):"–"} %</span></div>`;
+ const z=L[L.length-1],V=gsV(z),cap=gsCap();let h=`<div class="res"><div class="kpi"><b>${f(V)} m³</b><span>Gas im Speicher (${z.t} Uhr${/^(auto-|live$)/.test(z.id)?", automatisch vom Parkregler":""}) · ${cap?f(V/cap*100):"–"} %</span></div>`;
  const full=x=>x.h!=null&&x.h>=99;
  let pm=null;const SP=Object.keys(plan).length>0;
  if(L.length>1){const a=L[L.length-2],dt=(gsTs(z)-gsTs(a))/36e5;
@@ -728,7 +728,7 @@ function gsRender(){if(!$("gsout"))return;gsNow();if($("gsmw"))$("gsmw").hidden=
   else h+=`<div class="kpi"><b>–</b><span>Für die Nachlieferung: zweite Ablesung 15 min bis 8 h nach der ersten</span></div>`}
  h+="</div>";if(full(z))h+='<p class="mu" style="color:#e65100">Speicher voll – die Fackel läuft vermutlich.</p>';const P7=gsProd7(L);if(SP){h+=gsSimHtml(gsSim(z,P7?P7.P:null,P7?P7.n:0,P7));h+=gsHitHtml(L)}
  const R=L.filter(x=>x.d>=dS(today(),1)).slice(-6).reverse();
- h+=`<details style="margin-top:8px"><summary>Letzte Ablesungen (${R.length})</summary>`+R.map(x=>`<div class="chip"><div><b>${x.d===today()?"heute":"gestern"} ${esc(x.t)}</b><div class="mu">Haube ${x.h!=null?f(x.h)+" %":"–"} · Sack ${gsSk(x)!=null?f(gsSk(x))+" %":"–"} · ${f(gsV(x))} m³</div></div><div style="display:flex;gap:6px"><button class="x" data-gse="${esc(x.id)}">✎</button><button class="x" data-gsd="${esc(x.id)}">✕</button></div></div>`).join("")+"</details>";
+ h+=`<details style="margin-top:8px"><summary>Letzte Ablesungen (${R.length})</summary>`+R.map(x=>{const au=/^(auto-|live$)/.test(x.id);return `<div class="chip"><div><b>${x.d===today()?"heute":"gestern"} ${esc(x.t)}${au?" 🤖":""}</b><div class="mu">Haube ${x.h!=null?f(x.h)+" %":"–"} · Sack ${gsSk(x)!=null?f(gsSk(x))+" %":"–"} · ${f(gsV(x))} m³</div></div>${au?'<span class="mu">vom Parkregler</span>':`<div style="display:flex;gap:6px"><button class="x" data-gse="${esc(x.id)}">✎</button><button class="x" data-gsd="${esc(x.id)}">✕</button></div>`}</div>`}).join("")+"</details>";
  const op=[...$("gsout").querySelectorAll("details")].map(d=>d.querySelector("summary").textContent.slice(0,8)+(d.open?1:0));$("gsout").innerHTML=h;$("gsout").querySelectorAll("details").forEach(d=>{if(op.indexOf(d.querySelector("summary").textContent.slice(0,8)+1)>=0)d.open=true});gsCurBind();
  document.querySelectorAll("#gsout [data-gse]").forEach(b=>b.onclick=()=>{const x=gsm.find(y=>y.id===b.dataset.gse);if(!x)return;gsEdit=x.id;$("gsh").value=x.h!=null?String(x.h).replace(".",","):"";$("gss").value=x.s!=null?String(x.s).replace(".",","):"";$("gss").dataset.user=1;gssLock();$("gsd").value=x.d;$("gst").value=x.t;gsSel=+x.m||0;document.querySelectorAll("#gsm [data-m]").forEach(c=>c.className=+c.dataset.m===gsSel?"on":"");$("gssave").textContent="Änderung speichern"});
  document.querySelectorAll("#gsout [data-gsd]").forEach(b=>b.onclick=()=>{if(!confirm("Gasstand löschen?"))return;const id=b.dataset.gsd;gsm=gsm.filter(x=>x.id!==id);cache();gsRender();table();if(GS)run("deleteGs",id).then(apply).catch(fail)})}
