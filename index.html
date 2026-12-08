@@ -243,6 +243,7 @@ details[open] summary::before{transform:rotate(90deg)}
 <h2>📥 Messdaten einlesen</h2>
 <p class="mu">Die Werte werden auf eure <b>Planungs-Einheit bei e2m</b> umgerechnet (Netzwert ÷ Netz-Anteil aus den Einstellungen). CSV-Datei aus dem <b>e2m-Kundenportal</b> („Messdaten …“, mit Einspeisung und Anmeldung) oder von <b>Medaco</b> (nur Einspeisung) auswählen. Die App übernimmt pro Tag die kWh.</p>
 <input type="file" id="mfile" accept=".csv,text/csv,text/plain" style="padding:10px">
+<p class="mu" id="e2ms" hidden></p>
 <p class="mu" id="mmsg"></p>
 </div>
 <div class="card wide">
@@ -379,7 +380,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.64";
+const APPV="3.65";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -432,9 +433,11 @@ function storeCfg(){cache();if(!GS)return;cfgPending=true;clearTimeout(cfgTimer)
  run("saveCfg",cfg,all).then(d=>{cfgBusy=false;cfgPending=false;if(d&&d.cfg)cfg.rev=d.cfg.rev;apply(d)}).catch(e=>{cfgBusy=false;cfgPending=false;fail(e)})},900)}
 function storeDay(k){cache();if(!GS)return;status("Speichere …");run("saveDay",k,hist[k],act[k]||"",comp(hist[k]),ann[k]==null?"":ann[k]).then(apply).catch(fail)}
 function inSettings(){const a=document.activeElement;return a&&a.closest&&a.closest("#set")}
+function e2mShow(x){const e=$("e2ms");if(!e)return;if(!x){e.hidden=true;return}e.hidden=false;const t=new Date(x.ts),w=t.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})+" "+t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}),d=k=>k&&k.length>9?k.slice(8)+"."+k.slice(5,7)+".":k;
+ e.innerHTML=x.ok?`🔄 <b style="color:var(--tx)">Automatisch von e2m geholt</b> · zuletzt ${w} Uhr · ${esc(String(x.msg||"").replace(/\d{4}-\d\d-\d\d/g,d))}`:`⚠️ <b style="color:#e65100">Automatischer Abruf klappt nicht</b> (${w} Uhr): ${esc(x.msg||"")} – bis dahin bitte von Hand einlesen.`}
 function apply(d){if(!d)return;if(d.drev)drev=d.drev;if(d.same){status("🔗 "+now()+" · v"+APPV);return}if(d.ev)evShow(d.ev);setTimeout(()=>{if(busy===0&&d.drev){try{localStorage.setItem("bg_drev",d.drev)}catch(e){}}},0);
  if(d.cfg&&!cfgPending){const c=fixCfg(d.cfg);if(JSON.stringify(c)!==JSON.stringify(cfg)&&!inSettings()){cfg=c;build()}}
- hist=d.days||{};act=d.act||{};ann=d.ann||{};if(d.mess)mess=d.mess;if(d.gasm)gasm=d.gasm;if(d.zw)zw=d.zw;if(d.gs)gsm=d.gs;if(d.plan)plan=d.plan;if(d.del)del=d.del;if(d.feeds)feeds=d.feeds;
+ hist=d.days||{};act=d.act||{};ann=d.ann||{};if(d.mess)mess=d.mess;if(d.gasm)gasm=d.gasm;if(d.zw)zw=d.zw;if(d.gs)gsm=d.gs;if(d.plan)plan=d.plan;if(d.e2m!==undefined)e2mShow(d.e2m);if(d.del)del=d.del;if(d.feeds)feeds=d.feeds;
  if(d.scale!==undefined&&document.activeElement!==$("wv")&&!$("wn").value&&!$("wv").dataset.user)$("wv").value=scaleParse(d.scale);
  let bad="";const safe=(n,fn)=>{try{fn()}catch(e){bad=bad||n;console.error(n,e)}};
  safe("cache",cache);safe("Verlauf",table);safe("Lieferungen",lrender);if(document.activeElement!==$("ll"))safe("Lieferliste",lbuild);
