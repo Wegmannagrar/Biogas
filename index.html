@@ -381,7 +381,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.69";
+const APPV="3.71";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -742,8 +742,8 @@ function gsRender(){if(!$("gsout"))return;gsNow();if($("gsmw"))$("gsmw").hidden=
  if(!L.length){$("gsout").innerHTML='<p class="mu">Noch kein Gasstand eingetragen.</p>';return}
  const z=L[L.length-1],V=gsV(z),cap=gsCap();let h=`<div class="res"><div class="kpi"><b>${f(V)} m³</b><span>Gas im Speicher (${z.t} Uhr${/^(auto-|live$)/.test(z.id)?", automatisch vom Parkregler":""}) · ${cap?f(V/cap*100):"–"} %</span></div>`;
  {const au=/^(auto-|live$)/.test(z.id),sk=gsSk(z),sAss=z.s==null||(au&&!cfg.gsSbot);
-  h+=`<div class="kpi"><b>${z.h!=null?f(z.h)+" %":"–"}</b><span>Gashaube · ${z.h!=null?f(z.h/100*(cfg.gsH||0)):"–"} von ${f(cfg.gsH||0)} m³</span></div>`;
-  h+=`<div class="kpi"><b>${sk!=null?f(sk)+" %":"–"}</b><span>Gassack · ${sk!=null?f(sk/100*(cfg.gsS||0)):"–"} von ${f(cfg.gsS||0)} m³${sAss&&sk!=null?" · angenommen (voll, solange die Haube Gas hat)":""}</span></div>`}
+  const half=(t,p,v,c,n)=>`<div style="flex:1;min-width:0"><span style="display:block">${t}</span><b>${p!=null?f(p)+" %":"–"}</b>${n?`<span style="display:block">${n}</span>`:""}</div>`;
+  h+=`<div class="kpi" style="grid-column:1/-1;display:flex;gap:12px;order:1">${half("Gashaube",z.h,z.h!=null?z.h/100*(cfg.gsH||0):null,cfg.gsH||0,"")}${half("Gassack",sk,sk!=null?sk/100*(cfg.gsS||0):null,cfg.gsS||0,sAss&&sk!=null?"angenommen voll":"")}</div>`}
  const full=x=>x.h!=null&&x.h>=99;
  let pm=null;const SP=Object.keys(plan).length>0;
  if(L.length>1){const a=L[L.length-2],dt=(gsTs(z)-gsTs(a))/36e5;
