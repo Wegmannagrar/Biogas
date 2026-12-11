@@ -170,8 +170,9 @@ details[open] summary::before{transform:rotate(90deg)}
 
 <div id="tl" class="pane" hidden>
 <div class="card">
-<h2>Neue Lieferung</h2>
+<h2 id="lh2">Neue Lieferung</h2>
 <div class="row"><label for="ld">Datum</label><input type="date" id="ld"></div>
+<div class="row" id="lzr" hidden><label for="lz">Uhrzeit</label><input type="time" id="lz"></div>
 <div class="row"><label for="ll">Lieferant</label><select id="ll"></select></div>
 <div class="row"><label for="la">Mistart</label><select id="la"></select></div>
 <div class="seg"><button id="lm1" class="on">Brutto / Tara</button><button id="lm2">Nur Menge</button></div>
@@ -184,6 +185,7 @@ details[open] summary::before{transform:rotate(90deg)}
 <div class="kpi" style="margin-bottom:10px"><b id="lnet">– kg</b><span>Nettomenge</span></div>
 <p class="mu" id="lmsg"></p>
 <button id="lsave">Lieferung speichern</button>
+<button class="g" id="lcancel" hidden>Abbrechen</button>
 </div>
 <div class="card">
 <h2>Lieferungen</h2>
@@ -381,7 +383,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.71";
+const APPV="3.72";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -993,18 +995,29 @@ $("ladd").onclick=()=>{const n=$("lnew").value.trim();if(!n)return;cfg.liefx=(cf
 $("lsave").onclick=()=>{const n=lnet(),l=$("ll").value;
  if(!l){$("lmsg").textContent="Bitte zuerst einen Lieferanten anlegen (unten).";return}
  if(n==null||n<=0){$("lmsg").textContent=lmode===1?"Brutto und Tara eintragen (Brutto muss größer sein).":"Bitte Menge eintragen.";return}
- const now=new Date(),x={id:now.getTime().toString(36)+Math.random().toString(36).slice(2,6),d:$("ld").value||today(),t:String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"),l,a:$("la").value,b:lmode===1?num($("lb").value):null,ta:lmode===1?num($("lt").value):null,n,bem:$("lbem").value.trim()};
- del.push(x);cache();lrender();
- if(GS){status("Speichere Lieferung …");run("addDelivery",x).then(apply).catch(fail)}
- ["lb","lt","ln","lbem"].forEach(k=>$(k).value="");lcalc();
- $("lmsg").textContent=`✓ ${f(n)} kg ${x.a} von ${l} gespeichert`;setTimeout(()=>$("lmsg").textContent="",4000)};
+  const now=new Date(),old=ledId?del.find(y=>y.id===ledId):null,x={id:old?old.id:now.getTime().toString(36)+Math.random().toString(36).slice(2,6),d:$("ld").value||today(),t:old?($("lz").value||old.t):String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"),l,a:$("la").value,b:lmode===1?num($("lb").value):null,ta:lmode===1?num($("lt").value):null,n,bem:$("lbem").value.trim()};
+  if(old)del=del.map(y=>y.id===old.id?x:y);else del.push(x);cache();lrender();
+  if(GS){status(old?"Speichere Änderung …":"Speichere Lieferung …");run("addDelivery",x).then(apply).catch(fail)}
+  ledEnd();["lb","lt","ln","lbem"].forEach(k=>$(k).value="");lcalc();
+  $("lmsg").textContent=`✓ ${qty(x.a,n)} ${x.a} von ${l} ${old?"geändert":"gespeichert"}`;setTimeout(()=>$("lmsg").textContent="",4000)};
+ // Lieferung ändern: Werte ins Formular oben laden
+ let ledId=null;
+ function ledStart(x){ledId=x.id;$("lh2").textContent="Lieferung ändern";$("lsave").textContent="Änderung speichern";$("lcancel").hidden=false;$("lzr").hidden=false;
+  $("ld").value=x.d;$("lz").value=x.t||"";
+  if(x.l&&![...$("ll").options].some(o=>o.value===x.l)){const o=document.createElement("option");o.textContent=x.l;$("ll").appendChild(o)}$("ll").value=x.l;
+  if(x.a&&![...$("la").options].some(o=>o.value===x.a)){const o=document.createElement("option");o.textContent=x.a;$("la").appendChild(o)}$("la").value=x.a;
+  if(x.b!=null&&x.ta!=null){setMode(1);$("lb").value=x.b;$("lt").value=x.ta;$("ln").value=""}else{setMode(2);$("lb").value="";$("lt").value="";$("ln").value=isGn(x.a)?String(Math.round(x.n/100)/10).replace(".",","):x.n}
+  $("lbem").value=x.bem||"";lcalc();$("lmsg").textContent="";$("lh2").scrollIntoView({behavior:"smooth",block:"start"})}
+ function ledEnd(){ledId=null;$("lh2").textContent="Neue Lieferung";$("lsave").textContent="Lieferung speichern";$("lcancel").hidden=true;$("lzr").hidden=true;$("ld").value=today();lbuild()}
+ $("lcancel").onclick=()=>{ledEnd();["lb","lt","ln","lbem"].forEach(k=>$(k).value="");lcalc()};
 function lrender(){stockRender();if(!$("lmon").value)$("lmon").value=today().slice(0,7);const mo=$("lmon").value;
  const L=del.filter(x=>(x.d||"").slice(0,7)===mo).sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t));
  const tot=L.reduce((s,x)=>s+x.n,0),byL={},byA={};L.forEach(x=>{byL[x.l]=(byL[x.l]||0)+x.n;byA[x.a]=(byA[x.a]||0)+x.n});
  const lst=(o,ga)=>Object.keys(o).sort((a,b)=>o[b]-o[a]).map(k=>`<div class="chip"><span>${esc(k)}</span><b>${ga?qty(k,o[k]):f(o[k])+" kg"}</b></div>`).join("");
  $("lsum").innerHTML=L.length?`<div class="res" style="margin-bottom:10px"><div class="kpi"><b>${f(tot/1000,1)} t</b><span>Gesamt im Monat</span></div><div class="kpi"><b>${L.length}</b><span>Lieferungen</span></div></div><p class="mu">Je Lieferant</p>${lst(byL)}<p class="mu">Je Mistart</p>${lst(byA,1)}<p class="mu">Einzelne Lieferungen</p>`:'<p class="mu">Keine Lieferungen in diesem Monat.</p>';
- $("ltab").innerHTML=L.length?"<tr><th>Datum</th><th style='text-align:left'>Lieferant</th><th style='text-align:left'>Art</th><th>Netto</th><th></th></tr>"+L.map(x=>`<tr><td>${x.d.slice(8)}.${x.d.slice(5,7)}. ${x.t}</td><td style="text-align:left">${esc(x.l)}</td><td style="text-align:left">${esc(x.a)}</td><td>${qty(x.a,x.n)}</td><td><button class="x" data-del="${esc(x.id)}">✕</button></td></tr>`).join(""):"";
- document.querySelectorAll("#ltab button[data-del]").forEach(b=>b.onclick=()=>{const x=del.find(y=>y.id===b.dataset.del);if(!x||!confirm(`Lieferung löschen?\n${x.d.split("-").reverse().join(".")} · ${x.l} · ${x.a} · ${qty(x.a,x.n)}`))return;del=del.filter(y=>y.id!==x.id);cache();lrender();if(GS)run("deleteDelivery",x.id).then(apply).catch(fail)})}
+ $("ltab").innerHTML=L.length?"<tr><th>Datum</th><th style='text-align:left'>Lieferant</th><th style='text-align:left'>Art</th><th>Netto</th><th></th></tr>"+L.map(x=>`<tr><td>${x.d.slice(8)}.${x.d.slice(5,7)}. ${x.t}</td><td style="text-align:left">${esc(x.l)}</td><td style="text-align:left">${esc(x.a)}</td><td>${qty(x.a,x.n)}</td><td style="white-space:nowrap"><button class="x" data-led="${esc(x.id)}">✎</button> <button class="x" data-del="${esc(x.id)}">✕</button></td></tr>`).join(""):"";
+  document.querySelectorAll("#ltab button[data-led]").forEach(b=>b.onclick=()=>{const x=del.find(y=>y.id===b.dataset.led);if(x)ledStart(x)});
+  document.querySelectorAll("#ltab button[data-del]").forEach(b=>b.onclick=()=>{const x=del.find(y=>y.id===b.dataset.del);if(!x||!confirm(`Lieferung löschen?\n${x.d.split("-").reverse().join(".")} · ${x.l} · ${x.a} · ${qty(x.a,x.n)}`))return;del=del.filter(y=>y.id!==x.id);cache();lrender();if(GS)run("deleteDelivery",x.id).then(apply).catch(fail)})}
 $("lmon").onchange=lrender;
 $("lcsv").onclick=()=>{const mo=$("lmon").value;const L=del.filter(x=>(x.d||"").slice(0,7)===mo).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));
  const t=["Datum;Uhrzeit;Lieferant;Mistart;Brutto kg;Tara kg;Netto kg;Bemerkung"].concat(L.map(x=>[x.d,x.t,x.l,x.a,x.b??"",x.ta??"",x.n,x.bem].join(";"))).join("\n");
