@@ -144,7 +144,7 @@ details[open] summary::before{transform:rotate(90deg)}
 <h2>Gasspeicher</h2>
 <div class="pair"><div><label for="gsh">Gashaube (%)</label><input id="gsh" type="text" inputmode="decimal" autocomplete="off"></div><div><label for="gss">Gassack (%)</label><input id="gss" type="text" inputmode="decimal" autocomplete="off"></div></div>
 <p class="mu" id="gssi" style="margin:-4px 0 8px"></p>
-<div id="gsmw"><label>Seit der letzten Ablesung lief</label>
+<div id="gsmw" hidden><label>Seit der letzten Ablesung lief</label>
 <div class="seg" id="gsm"><button data-m="0">keiner</button><button data-m="1" id="gsm1">180 kW</button><button data-m="2" id="gsm2">530 kW</button><button data-m="3">beide</button></div></div>
 <div class="pair"><div><label for="gsd">Datum</label><input type="date" id="gsd"></div><div><label for="gst">Uhrzeit</label><input type="time" id="gst"></div></div>
 <p class="mu" id="gsmsg"></p>
@@ -383,7 +383,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.72";
+const APPV="3.74";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -438,15 +438,17 @@ function storeDay(k){cache();if(!GS)return;status("Speichere …");run("saveDay"
 function inSettings(){const a=document.activeElement;return a&&a.closest&&a.closest("#set")}
 function e2mShow(x){const e=$("e2ms");if(!e)return;if(!x){e.hidden=true;return}e.hidden=false;const t=new Date(x.ts),w=t.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})+" "+t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}),d=k=>k&&k.length>9?k.slice(8)+"."+k.slice(5,7)+".":k;
  e.innerHTML=x.ok?`🔄 <b style="color:var(--tx)">Automatisch von e2m geholt</b> · zuletzt ${w} Uhr · ${esc(String(x.msg||"").replace(/\d{4}-\d\d-\d\d/g,d))}`:`⚠️ <b style="color:#e65100">Automatischer Abruf klappt nicht</b> (${w} Uhr): ${esc(x.msg||"")} – bis dahin bitte von Hand einlesen.`}
-function apply(d){if(!d)return;if(d.drev)drev=d.drev;if(d.same){status("🔗 "+now()+" · v"+APPV);return}if(d.ev)evShow(d.ev);setTimeout(()=>{if(busy===0&&d.drev){try{localStorage.setItem("bg_drev",d.drev)}catch(e){}}},0);
+// neuester Gasstand vom Parkregler kommt bei jeder Abfrage extra mit (auch wenn sich sonst nichts geändert hat)
+function gslMerge(v){if(v===undefined)return false;const old=JSON.stringify(gsm.find(x=>x.id==="live")||null);gsm=gsm.filter(x=>x.id!=="live");if(v){const nw=gsm.reduce((a,x)=>x.d+" "+x.t>a?x.d+" "+x.t:a,"");if(v.d+" "+v.t>nw)gsm.push(v)}return JSON.stringify(gsm.find(x=>x.id==="live")||null)!==old}
+function apply(d){if(!d)return;if(d.drev)drev=d.drev;if(d.same){if(gslMerge(d.gsl)){try{gsRender()}catch(e){}}status("🔗 "+now()+" · v"+APPV);return}if(d.ev)evShow(d.ev);setTimeout(()=>{if(busy===0&&d.drev){try{localStorage.setItem("bg_drev",d.drev)}catch(e){}}},0);
  if(d.cfg&&!cfgPending){const c=fixCfg(d.cfg);if(JSON.stringify(c)!==JSON.stringify(cfg)&&!inSettings()){cfg=c;build()}}
- hist=d.days||{};act=d.act||{};ann=d.ann||{};if(d.mess)mess=d.mess;if(d.gasm)gasm=d.gasm;if(d.zw)zw=d.zw;if(d.gs)gsm=d.gs;if(d.plan)plan=d.plan;if(d.e2m!==undefined)e2mShow(d.e2m);if(d.del)del=d.del;if(d.feeds)feeds=d.feeds;
+ hist=d.days||{};act=d.act||{};ann=d.ann||{};if(d.mess)mess=d.mess;if(d.gasm)gasm=d.gasm;if(d.zw)zw=d.zw;if(d.gs)gsm=d.gs;gslMerge(d.gsl);if(d.plan)plan=d.plan;if(d.e2m!==undefined)e2mShow(d.e2m);if(d.del)del=d.del;if(d.feeds)feeds=d.feeds;
  if(d.scale!==undefined&&document.activeElement!==$("wv")&&!$("wn").value&&!$("wv").dataset.user)$("wv").value=scaleParse(d.scale);
  let bad="";const safe=(n,fn)=>{try{fn()}catch(e){bad=bad||n;console.error(n,e)}};
  safe("cache",cache);safe("Verlauf",table);safe("Lieferungen",lrender);if(document.activeElement!==$("ll"))safe("Lieferliste",lbuild);
  const a=document.activeElement;if(!dirtyVals&&!(a&&(a.id==="act"||a.id==="ann")))safe("Tageswerte",dayVals);safe("Tag",renderDay);safe("Fütterung",render);
  status("🔗 "+now()+" · v"+APPV+(bad?" · ⚠️ Anzeige-Fehler bei "+bad:""))}
-function refresh(){if(!GS||cfgPending||busy)return;rcnt++;run("getAll",rcnt%15?drev:"").then(apply).catch(fail)}
+function refresh(){if(!GS||cfgPending||busy)return;rcnt++;run("getAll",rcnt%90?drev:"").then(apply).catch(fail)}
 
 const f=(v,d=0)=>v.toLocaleString("de-DE",{maximumFractionDigits:d,minimumFractionDigits:d});
 function isNW(s){return s.nw!=null?s.nw:/mais|pferd|zucker|rübe/i.test(s.n)}
@@ -739,7 +741,7 @@ function gsHitHtml(L){const H=gsHits(L);if(!H)return "";const pc=v=>f(v/(cfg.gsH
 // Gasspeicher-Korrektur für den Anmeldevorschlag: Morgenstand mit dem heutigen Fahrplan durchrechnen
 function gsAdj(z,pd){if(!gsCap())return null;const P7=gsProd7(gsSorted()),S=gsSim(z,P7?P7.P:null,P7?P7.n:0,P7);if(!S||S.err)return null;const H=(S.end-gsTs(z))/36e5;if(H<6)return null;
  const ve=S.pts[S.pts.length-1][1],net=ve-gsV(z)+S.over-S.short,k=gsKwhM3(),kwhDay=net*k*24/H;const lim=(pd||0)*0.15,c0=kwhDay*0.5,c=lim?Math.max(-lim,Math.min(lim,c0)):c0;return{S,ve,net,kwhDay,c,capd:c!==c0}}
-function gsRender(){if(!$("gsout"))return;gsNow();if($("gsmw"))$("gsmw").hidden=gsPlanNow();$("gsm1").textContent=f(cfg.mk1||0)+" kW";$("gsm2").textContent=f(cfg.mk2||0)+" kW";
+function gsRender(){if(!$("gsout"))return;gsNow();if($("gsmw"))$("gsmw").hidden=true;$("gsm1").textContent=f(cfg.mk1||0)+" kW";$("gsm2").textContent=f(cfg.mk2||0)+" kW";
  const L=gsSorted();if(gsSel==null)gsSel=L.length?(+L[L.length-1].m||0):2;document.querySelectorAll("#gsm [data-m]").forEach(b=>b.className=+b.dataset.m===gsSel?"on":"");
  if(!L.length){$("gsout").innerHTML='<p class="mu">Noch kein Gasstand eingetragen.</p>';return}
  const z=L[L.length-1],V=gsV(z),cap=gsCap();let h=`<div class="res"><div class="kpi"><b>${f(V)} m³</b><span>Gas im Speicher (${z.t} Uhr${/^(auto-|live$)/.test(z.id)?", automatisch vom Parkregler":""}) · ${cap?f(V/cap*100):"–"} %</span></div>`;
@@ -1134,7 +1136,9 @@ window.fdReady=1;
 try{const tb=+localStorage.getItem("bg_tab");if(tb>1&&tb<6)tab(tb)}catch(e){}
 let started=false;function start(){if(started)return;started=true;status("Verbinde …");run("getAll",drev).then(d=>{if(pin)run("meinLink").then(u=>{appUrl=u}).catch(()=>{});if(!d){setTimeout(refresh,800);return}if(d.same){apply(d);return}if(pin&&pin.length<20)callRaw("registerDevice",[pin,devName()]).then(r=>setKey(r.key,r.url)).catch(()=>{});if(!d.cfg){run("saveCfg",cfg,{}).then(apply).catch(fail)}else apply(d)}).catch(fail);
  setInterval(()=>{if(!document.hidden)refresh()},20000);
- document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+ // beim Öffnen / Zurückholen der App gleich nachsehen, ob es Neues gibt
+ let lastR=0;const onOpen=()=>{if(document.hidden||Date.now()-lastR<3000)return;lastR=Date.now();refresh()};
+ document.addEventListener("visibilitychange",onOpen);window.addEventListener("focus",onOpen);window.addEventListener("pageshow",onOpen);
 }
 if(GS){status("Verbinde …");let lk=false;
  const useP=p=>{if(p.key){pin=p.key;try{localStorage.setItem("bg_key",p.key)}catch(e){}}else if(p.pin&&!pin)pin=p.pin;start()};
