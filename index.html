@@ -189,7 +189,9 @@ details[open] summary::before{transform:rotate(90deg)}
 </div>
 <div class="card">
 <h2>Lieferungen</h2>
-<div class="row"><label for="lmon">Monat</label><input type="month" id="lmon"></div>
+<div class="seg" id="lper"><button data-p="m" class="on">Monat</button><button data-p="y">Jahr</button></div>
+<div class="row" id="lmr"><label for="lmon">Monat</label><input type="month" id="lmon"></div>
+<div class="row" id="lyr" hidden><label for="lyear">Jahr</label><select id="lyear"></select></div>
 <div id="lsum"></div>
 <div class="sc"><table id="ltab"></table></div>
 <button class="g" id="lcsv">Als CSV kopieren</button>
@@ -383,7 +385,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.74";
+const APPV="3.77";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -1012,16 +1014,27 @@ $("lsave").onclick=()=>{const n=lnet(),l=$("ll").value;
   $("lbem").value=x.bem||"";lcalc();$("lmsg").textContent="";$("lh2").scrollIntoView({behavior:"smooth",block:"start"})}
  function ledEnd(){ledId=null;$("lh2").textContent="Neue Lieferung";$("lsave").textContent="Lieferung speichern";$("lcancel").hidden=true;$("lzr").hidden=true;$("ld").value=today();lbuild()}
  $("lcancel").onclick=()=>{ledEnd();["lb","lt","ln","lbem"].forEach(k=>$(k).value="");lcalc()};
-function lrender(){stockRender();if(!$("lmon").value)$("lmon").value=today().slice(0,7);const mo=$("lmon").value;
- const L=del.filter(x=>(x.d||"").slice(0,7)===mo).sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t));
+let lPer="m";
+const qT=(a,kg)=>isGn(a)||kg<100000&&lPer!=="y"?qty(a,kg):f(kg/1000,1)+" t";
+function lSel(){const yr=$("lyear"),ys=[...new Set(del.map(x=>(x.d||"").slice(0,4)).filter(Boolean).concat([today().slice(0,4)]))].sort().reverse(),cur=yr.value||today().slice(0,4);
+ if(yr.options.length!==ys.length||[...yr.options].some((o,i)=>o.value!==ys[i]))yr.innerHTML=ys.map(y=>`<option>${y}</option>`).join("");yr.value=ys.indexOf(cur)>=0?cur:ys[0];
+ if(!$("lmon").value)$("lmon").value=today().slice(0,7);$("lmr").hidden=lPer!=="m";$("lyr").hidden=lPer!=="y";document.querySelectorAll("#lper button").forEach(b=>b.className=b.dataset.p===lPer?"on":"");
+ return lPer==="y"?{key:$("lyear").value,len:4,name:"Jahr"}:{key:$("lmon").value,len:7,name:"Monat"}}
+function lrender(){stockRender();const P=lSel(),mo=P.key;
+ const L=del.filter(x=>(x.d||"").slice(0,P.len)===mo).sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t));
  const tot=L.reduce((s,x)=>s+x.n,0),byL={},byA={};L.forEach(x=>{byL[x.l]=(byL[x.l]||0)+x.n;byA[x.a]=(byA[x.a]||0)+x.n});
- const lst=(o,ga)=>Object.keys(o).sort((a,b)=>o[b]-o[a]).map(k=>`<div class="chip"><span>${esc(k)}</span><b>${ga?qty(k,o[k]):f(o[k])+" kg"}</b></div>`).join("");
- $("lsum").innerHTML=L.length?`<div class="res" style="margin-bottom:10px"><div class="kpi"><b>${f(tot/1000,1)} t</b><span>Gesamt im Monat</span></div><div class="kpi"><b>${L.length}</b><span>Lieferungen</span></div></div><p class="mu">Je Lieferant</p>${lst(byL)}<p class="mu">Je Mistart</p>${lst(byA,1)}<p class="mu">Einzelne Lieferungen</p>`:'<p class="mu">Keine Lieferungen in diesem Monat.</p>';
+ const lst=(o,ga)=>Object.keys(o).sort((a,b)=>o[b]-o[a]).map(k=>`<div class="chip"><span>${esc(k)}</span><b>${ga?qT(k,o[k]):o[k]>=100000?f(o[k]/1000,1)+" t":f(o[k])+" kg"}</b></div>`).join("");
+ $("lsum").innerHTML=L.length?`<div class="res" style="margin-bottom:10px"><div class="kpi"><b>${f(tot/1000,1)} t</b><span>Gesamt im ${P.name}</span></div><div class="kpi"><b>${L.length}</b><span>Lieferungen</span></div></div><p class="mu">Je Lieferant</p>${lst(byL)}<p class="mu">Je Mistart</p>${lst(byA,1)}${lPer==="y"?lMon(L):""}<p class="mu">Einzelne Lieferungen</p>`:`<p class="mu">Keine Lieferungen in diesem ${P.name}.</p>`;
  $("ltab").innerHTML=L.length?"<tr><th>Datum</th><th style='text-align:left'>Lieferant</th><th style='text-align:left'>Art</th><th>Netto</th><th></th></tr>"+L.map(x=>`<tr><td>${x.d.slice(8)}.${x.d.slice(5,7)}. ${x.t}</td><td style="text-align:left">${esc(x.l)}</td><td style="text-align:left">${esc(x.a)}</td><td>${qty(x.a,x.n)}</td><td style="white-space:nowrap"><button class="x" data-led="${esc(x.id)}">✎</button> <button class="x" data-del="${esc(x.id)}">✕</button></td></tr>`).join(""):"";
   document.querySelectorAll("#ltab button[data-led]").forEach(b=>b.onclick=()=>{const x=del.find(y=>y.id===b.dataset.led);if(x)ledStart(x)});
   document.querySelectorAll("#ltab button[data-del]").forEach(b=>b.onclick=()=>{const x=del.find(y=>y.id===b.dataset.del);if(!x||!confirm(`Lieferung löschen?\n${x.d.split("-").reverse().join(".")} · ${x.l} · ${x.a} · ${qty(x.a,x.n)}`))return;del=del.filter(y=>y.id!==x.id);cache();lrender();if(GS)run("deleteDelivery",x.id).then(apply).catch(fail)})}
-$("lmon").onchange=lrender;
-$("lcsv").onclick=()=>{const mo=$("lmon").value;const L=del.filter(x=>(x.d||"").slice(0,7)===mo).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));
+// Jahresübersicht: Menge je Monat (und je Mistart)
+function lMon(L){const arts=[...new Set(L.map(x=>x.a))].sort(),M={};L.forEach(x=>{const m=x.d.slice(5,7);(M[m]=M[m]||{n:0,c:0,a:{}});M[m].n+=x.n;M[m].c++;M[m].a[x.a]=(M[m].a[x.a]||0)+x.n});
+ const mn=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+ return `<p class="mu">Je Monat</p><div class="sc"><table><tr><th style="text-align:left">Monat</th><th>Lief.</th>${arts.map(a=>`<th>${esc(a.replace(/ \(.*\)/,""))}</th>`).join("")}<th>Gesamt</th></tr>${Object.keys(M).sort().map(m=>`<tr><td style="text-align:left">${mn[+m-1]}</td><td>${M[m].c}</td>${arts.map(a=>`<td>${M[m].a[a]?qT(a,M[m].a[a]):"–"}</td>`).join("")}<td><b>${f(M[m].n/1000,1)} t</b></td></tr>`).join("")}</table></div>`}
+$("lmon").onchange=lrender;$("lyear").onchange=lrender;
+document.querySelectorAll("#lper button").forEach(b=>b.onclick=()=>{lPer=b.dataset.p;lrender()});
+$("lcsv").onclick=()=>{const P=lSel(),mo=P.key;const L=del.filter(x=>(x.d||"").slice(0,P.len)===mo).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));
  const t=["Datum;Uhrzeit;Lieferant;Mistart;Brutto kg;Tara kg;Netto kg;Bemerkung"].concat(L.map(x=>[x.d,x.t,x.l,x.a,x.b??"",x.ta??"",x.n,x.bem].join(";"))).join("\n");
  try{navigator.clipboard.writeText(t);$("lcsv").textContent="Kopiert ✓"}catch(e){$("lcsv").textContent="Kopieren nicht möglich"}setTimeout(()=>$("lcsv").textContent="Als CSV kopieren",1500)};
 $("ld").value=today();
