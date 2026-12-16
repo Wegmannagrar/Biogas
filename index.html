@@ -335,7 +335,6 @@ details[open] summary::before{transform:rotate(90deg)}
 <h3>Gasspeicher &amp; Motoren</h3>
 <div class="row"><label for="gsH">Gashaube (m³)</label><input id="gsH" type="text" inputmode="numeric" pattern="[0-9]*"></div>
 <div class="row"><label for="gsS">Gassack (m³)</label><input id="gsS" type="text" inputmode="numeric" pattern="[0-9]*"></div>
-<div class="row"><label for="gsSbot">Gassack-Wert vom Parkregler (S1) verwenden<div class="mu">aus = Gassack gilt als voll, solange die Haube Gas hat</div></label><input id="gsSbot" type="checkbox" style="width:auto;transform:scale(1.4)"></div>
 <div class="row" hidden><label for="gsZ">Ziel-Füllstand morgens (%)<div class="mu">darüber: mehr anmelden, darunter: weniger</div></label><input id="gsZ" type="text" inputmode="numeric" pattern="[0-9]*"></div>
 <div class="row"><label for="mk1">Motor 1 angemeldet (kW)</label><input id="mk1" type="text" inputmode="numeric" pattern="[0-9]*"></div>
 <div class="row"><label for="mk2">Motor 2 angemeldet (kW)</label><input id="mk2" type="text" inputmode="numeric" pattern="[0-9]*"></div>
@@ -385,7 +384,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.77";
+const APPV="3.80";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -466,14 +465,13 @@ const op=$("res").querySelector("details")&&$("res").querySelector("details").op
 function build(){const keep=dirty?cur():null;
 $("inputs").innerHTML=cfg.subs.map((s,i)=>`<div class="row" ${isGn(s.n)?`id="grow" hidden`:""}><label for="a${i}">${esc(s.n)}${isGn(s.n)?" (über Pumpe)":""}</label><span class="kgw"><input id="a${i}" type="text" readonly placeholder="0" autocomplete="off"><i>kg</i></span></div>`).join("");
 $("params").innerHTML=cfg.subs.map((s,i)=>`<div class="sub"><input class="nm" data-i="${i}" data-k="n" type="text" value="${esc(s.n)}"><div class="g4"><div><label>m³/t</label><input data-i="${i}" data-k="y" type="text" inputmode="decimal" value="${s.y}"></div><div><label>% CH₄</label><input data-i="${i}" data-k="m" type="text" inputmode="decimal" value="${s.m}"></div><div><label>€/t</label><input data-i="${i}" data-k="p" type="text" inputmode="decimal" value="${s.p||0}"></div><label class="nw">NaWaRo<input data-i="${i}" data-k="nw" type="checkbox" ${isNW(s)?"checked":""}></label></div></div>`).join("");
-$("wsub").innerHTML=cfg.subs.map((s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join("");$("hu").value=cfg.hu;$("mistV").value=String(cfg.mistV??2.5).replace(".",",");["gsH","gsS","gsZ","mk1","mk2"].forEach(k=>$(k).value=cfg[k]||"");$("gsSbot").checked=!!cfg.gsSbot;$("dmg").value=cfg.dmg||"";$("dint").value=String(cfg.dint||2).replace(".",",");$("dst").value=cfg.dst||"08:00";$("kal").value=cfg.kal;$("wd").value=WD();$("prc").value=cfg.prc;$("pinst").value=cfg.pinst;if($("calst"))$("calst").textContent=cfg.calFrom?`Abgleich läuft neu seit ${cfg.calFrom.slice(8)}.${cfg.calFrom.slice(5,7)}.${cfg.calFrom.slice(0,4)} (z. B. nach Umstellungen an der Anlage).`:"Abgleich nutzt die letzten 21 Tage Einspeisung.";$("vf").value=String(cfg.vf).replace(".",",");$("eta").value=cfg.eta;$("etat").value=cfg.etat;
+$("wsub").innerHTML=cfg.subs.map((s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join("");$("hu").value=cfg.hu;$("mistV").value=String(cfg.mistV??2.5).replace(".",",");["gsH","gsS","gsZ","mk1","mk2"].forEach(k=>$(k).value=cfg[k]||"");$("dmg").value=cfg.dmg||"";$("dint").value=String(cfg.dint||2).replace(".",",");$("dst").value=cfg.dst||"08:00";$("kal").value=cfg.kal;$("wd").value=WD();$("prc").value=cfg.prc;$("pinst").value=cfg.pinst;if($("calst"))$("calst").textContent=cfg.calFrom?`Abgleich läuft neu seit ${cfg.calFrom.slice(8)}.${cfg.calFrom.slice(5,7)}.${cfg.calFrom.slice(0,4)} (z. B. nach Umstellungen an der Anlage).`:"Abgleich nutzt die letzten 21 Tage Einspeisung.";$("vf").value=String(cfg.vf).replace(".",",");$("eta").value=cfg.eta;$("etat").value=cfg.etat;
 document.querySelectorAll("#inputs input").forEach(e=>{e.oninput=()=>{dirty=true;render()};e.onclick=()=>mOpen(+e.id.slice(1))});
 $("wsub").value=Math.min(+($("wsub").dataset.v||0),cfg.subs.length-1);if($("wchips")){if(!window.wrest&&wlog.length&&!cur().some(v=>v>0)){window.wrest=1;wlog.forEach(e=>{if($("a"+e.i))$("a"+e.i).value=Math.round(cur()[e.i]+e.kg)});dirty=true}window.wrest=1;wchips();wbtn();wlogRender()}
 document.querySelectorAll("#params input[data-i]").forEach(e=>{if(e.dataset.k==="nw"){e.onchange=()=>{cfg.subs[e.dataset.i].nw=e.checked;storeCfg();render();table()}}else if(e.dataset.k==="n"){e.onchange=()=>{cfg.subs[e.dataset.i].n=e.value.trim()||"Substrat";storeCfg();build();table()}}else e.oninput=()=>{cfg.subs[e.dataset.i][e.dataset.k]=num(e.value)||0;storeCfg();render();table()}});
 ["hu","kal","wd","eta","etat","prc","pinst","vf"].forEach(k=>$(k).oninput=()=>{cfg[k]=num($(k).value)||0;storeCfg();render();table()});
 ["dmg","dint"].forEach(k=>$(k).oninput=()=>{cfg[k]=num($(k).value)||0;storeCfg();dfill()});
 ["gsH","gsS","gsZ","mk1","mk2"].forEach(k=>$(k).oninput=()=>{cfg[k]=num($(k).value)||0;storeCfg();gsRender();table()});
-$("gsSbot").onchange=()=>{cfg.gsSbot=$("gsSbot").checked;storeCfg();gsRender();table()};
 $("mistV").oninput=()=>{const v=num($("mistV").value);cfg.mistV=v==null?2.5:Math.max(0,Math.min(10,v));storeCfg();table()};$("dst").oninput=()=>{cfg.dst=$("dst").value||"08:00";storeCfg();dfill()};
 lbuild();
 if(keep)keep.forEach((v,i)=>{if($("a"+i))$("a"+i).value=v||""});fill()}
@@ -621,7 +619,13 @@ function zwList(){zwNow();const L=zw.slice().sort((a,b)=>(b.d+b.t).localeCompare
  document.querySelectorAll("#zwlist [data-zd]").forEach(b=>b.onclick=()=>{if(!confirm("Messung löschen?"))return;const id=b.dataset.zd;zw=zw.filter(x=>x.id!==id);cache();zwList();if(GS)run("deleteZw",id).then(apply).catch(fail)})}
 // ---- Gasspeicher
 // Gassack: eigener Wert, sonst voll solange die Haube Gas hat. Werte vom Parkregler (S1) nur, wenn in den Einstellungen eingeschaltet (Weiterleitung defekt)
-const gsSk=x=>x.s!=null&&(cfg.gsSbot||!/^(auto-|live$)/.test(x.id||""))?x.s:x.h!=null&&x.h>0?100:null;
+// Gassack gemessen? Eigener Wert immer; Wert vom Parkregler nur, wenn eingeschaltet und ab dem Zeitpunkt des Einschaltens
+// Gassack-Messung am Parkregler funktioniert seit 16.12.2026 18 Uhr; ältere automatische Werte (fest 10 %) nicht verwenden
+const GS_SACK_OK=new Date("2026-12-16T18:00:00").getTime();
+const gsSkMeas=x=>x.s!=null&&(!/^(auto-|live$)/.test(x.id||"")||gsTs(x)>=GS_SACK_OK);
+const gsSk=x=>gsSkMeas(x)?x.s:x.h!=null&&x.h>0?100:null;
+// Für Vorschau/Reserve: Haube + Gassack nur wenn gemessen (sonst steckt der Sack in der gelernten Reserve)
+const gsVs=x=>(x.h||0)/100*(cfg.gsH||0)+(gsSkMeas(x)?x.s/100*(cfg.gsS||0):0);
 const gsV=x=>(x.h!=null?x.h/100*(cfg.gsH||0):0)+(gsSk(x)!=null?gsSk(x)/100*(cfg.gsS||0):0);
 const gsCap=()=>(cfg.gsH||0)+(cfg.gsS||0);
 const gsKw=m=>[0,cfg.mk1||0,cfg.mk2||0,(cfg.mk1||0)+(cfg.mk2||0)][+m||0];
@@ -637,16 +641,35 @@ const gsDk=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMont
 // mittlerer Gasverbrauch (m³/h) zwischen zwei Zeitpunkten laut e2m-Fahrplan; null wenn der Plan Lücken hat
 function gsPlanCons(t0,t1){const k=gsKwhM3(),vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100;let sum=0,h=0;for(let t=t0;t<t1;){const nx=Math.min(t1,Math.floor(t/9e5)*9e5+9e5),d=new Date(t),a=plan[gsDk(t)],so=a?a[d.getHours()*4+Math.floor(d.getMinutes()/15)]:null;if(so==null)return null;const dh=(nx-t)/36e5;sum+=so/vf/k*dh;h+=dh;t=nx}return h?sum/h:null}
 const gsPlanNow=()=>{const d=new Date(),a=plan[gsDk(Date.now())];return !!(a&&a[d.getHours()*4+Math.floor(d.getMinutes()/15)]!=null)};
-function gsSim(z,prodMeas,nMeas,F){const sc=F&&F.s||1,da=F&&F.a||0,td=h=>F&&F.td?F.td[Math.floor(h/4)]:0,dr=ts=>da?da*(dosR(ts)-1):0;const t0=gsTs(z);if(Date.now()-t0>12*36e5)return{err:"alt"};const k=gsKwhM3(),vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100,cap=gsCap();
+// Nach leerer Haube zeigt die Anzeige erst wieder etwas, wenn eine gewisse Gasmenge nachgekommen ist
+// (Gassack ohne Messung, unterer Bereich der Haube). Diese Menge aus den Leerständen der letzten Tage lernen.
+function gsFlowFn(F){if(!F)return null;const k=gsKwhM3(),vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100,sc=F.s||1,da=F.a||0;
+ return t=>{const a=plan[gsDk(t)],d=new Date(t),so=a?a[d.getHours()*4+Math.floor(d.getMinutes()/15)]:null;if(so==null)return null;return F.P+(F.td?F.td[Math.floor(d.getHours()/4)]:0)+(da?da*(dosR(t)-1):0)-sc*so/vf/k}}
+function gsCum(fl,t0,t1,V0){let c=V0,mn=Math.min(0,V0);for(let t=t0;t<t1;t+=9e5){const v=fl(t);if(v==null)return null;c+=v*Math.min(9e5,t1-t)/36e5;if(c<mn)mn=c}return{c,mn}}
+let gsResMemo=null;
+function gsReserve(){const key=gsm.length+"|"+(gsm[gsm.length-1]||{}).t+"|"+Object.keys(plan).length;if(gsResMemo&&gsResMemo.key===key)return gsResMemo;
+ const L=gsSorted(),F=gsProd7(L),fl=gsFlowFn(F),H=cfg.gsH||0,R=[];
+ if(fl)for(let i=1;i<L.length;i++){if((L[i].h||0)>0||(L[i-1].h||0)===0)continue;let j=i;while(j<L.length&&(L[j].h||0)===0)j++;if(j>=L.length)break;
+  const a=L[i-1],b=L[j],ta=gsTs(a),tb=gsTs(b);if(tb-ta>36*36e5){i=j;continue}const C=gsCum(fl,ta,tb,gsVs(a));
+  if(C){const ro=C.c-C.mn-gsVs(b);if(ro>-200&&ro<2000)R.push(Math.max(0,ro))}i=j}
+ let def=400;try{const v=+localStorage.getItem("bg_gsres");if(v>0)def=v}catch(e){}
+ const v=R.length?R.reduce((x,y)=>x+y,0)/R.length:def;if(R.length){try{localStorage.setItem("bg_gsres",String(Math.round(v)))}catch(e){}}
+ gsResMemo={key,v,n:R.length};return gsResMemo}
+// Wie viel der Reserve ist bei leerer Haube schon wieder aufgefüllt?
+function gsResLeft(z,F){const Rv=gsReserve().v;if((z.h||0)>0)return 0;const L=gsSorted(),i=L.findIndex(x=>x===z||(x.d===z.d&&x.t===z.t));let k=i;while(k>0&&(L[k].h||0)===0)k--;
+ if(k<0||(L[k].h||0)===0)return Rv;const fl=gsFlowFn(F);if(!fl)return Rv;const C=gsCum(fl,gsTs(L[k]),gsTs(z),gsVs(L[k]));if(!C)return Rv;return Math.max(0,Math.min(Rv,Rv-(C.c-C.mn)))}
+function gsSim(z,prodMeas,nMeas,F){const sc=F&&F.s||1,da=F&&F.a||0,td=h=>F&&F.td?F.td[Math.floor(h/4)]:0,dr=ts=>da?da*(dosR(ts)-1):0;const t0=gsTs(z);if(Date.now()-t0>12*36e5)return{err:"alt"};const k=gsKwhM3(),vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100,cap=gsSkMeas(z)?gsCap():(cfg.gsH||gsCap());
  const P=prodMeas!=null?prodMeas:progPd?progPd/24/k:null;if(!P)return{err:"prod"};
- let V=gsV(z),t=Math.ceil(t0/9e5)*9e5,first=(t-t0)/36e5,pts=[[t0,V]],fullAt=null,over=0,fq=0,emptyAt=null,short=0,mn=V,mnAt=t0,mx=V,mxAt=t0,n=0;
+ let V=gsVs(z),t=Math.ceil(t0/9e5)*9e5,first=(t-t0)/36e5,pts=[[t0,V]],fullAt=null,over=0,fq=0,emptyAt=null,short=0,mn=V,mnAt=t0,mx=V,mxAt=t0,n=0;
+ const RS=gsReserve().v;let need=(z.h||0)>0?0:gsResLeft(z,F),riseAt=null,wasNeed=need>0,resAt=need>0?t0:null;
+ const step=(fl,dh,ts)=>{let q=fl*dh;if(need>0&&q>0){const u=Math.min(need,q);need-=u;q-=u;if(need<=0&&wasNeed&&!riseAt)riseAt=ts}V+=q;if(V<0&&need<=0&&RS>0){need=RS;wasNeed=true;if(!resAt)resAt=ts}};
  const dk=gsDk;const _x=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
  const sol=ts=>{const a=plan[dk(ts)],d=new Date(ts);return a?a[d.getHours()*4+Math.floor(d.getMinutes()/15)]:null};
- if(first>0){const s0=sol(t0);if(s0==null)return{err:"plan"};V+=(P+td(new Date(t0).getHours())+dr(t0)-sc*s0/vf/k)*first}
- while(n<96){const so=sol(t);if(so==null)break;V+=(P+td(new Date(t).getHours())+dr(t)-sc*so/vf/k)/4;t+=9e5;n++;
+ if(first>0){const s0=sol(t0);if(s0==null)return{err:"plan"};step(P+td(new Date(t0).getHours())+dr(t0)-sc*s0/vf/k,first,t0)}
+ while(n<96){const so=sol(t);if(so==null)break;step(P+td(new Date(t).getHours())+dr(t)-sc*so/vf/k,0.25,t);t+=9e5;n++;
   if(V>cap){over+=V-cap;fq++;if(!fullAt)fullAt=t;V=cap}if(V<0){short+=-V;if(!emptyAt)emptyAt=t;V=0}
   if(V<mn){mn=V;mnAt=t}if(V>mx){mx=V;mxAt=t}pts.push([t,V])}
- if(!n)return{err:"plan"};return{P,da,meas:prodMeas!=null,nMeas,pts,end:t,fullAt,over,fq,emptyAt,short,mn,mnAt,mx,mxAt,cap,k}}
+ if(!n)return{err:"plan"};return{P,da,riseAt,resAt,resN:gsReserve().n,RS,needEnd:need,meas:prodMeas!=null,nMeas,pts,end:t,fullAt,over,fq,emptyAt,short,mn,mnAt,mx,mxAt,cap,k}}
 function tlab(ts){const d=new Date(ts),td=new Date();const day=d.toDateString()===td.toDateString()?"":new Date(td.getTime()+864e5).toDateString()===d.toDateString()?"morgen ":wd(d)+" ";return day+d.toTimeString().slice(0,5)}
 function gsSimHtml(S){if(S.err)return S.err==="plan"?'<p class="mu">Für die Vorschau den e2m-Fahrplan importieren (Messdaten-CSV mit den nächsten Tagen, unter Einstellungen).</p>':S.err==="alt"?'<p class="mu">Für die Vorschau einen aktuellen Gasstand eintragen (nicht älter als 12 Stunden).</p>':"";
  const W=320,H=70,x0=S.pts[0][0],x1=S.pts[S.pts.length-1][0],X=t=>(t-x0)/(x1-x0||1)*W,Y=v=>H-v/S.cap*H;
@@ -658,6 +681,7 @@ function gsSimHtml(S){if(S.err)return S.err==="plan"?'<p class="mu">Für die Vor
  else L.push(`Wird nicht voll – höchstens ${f(S.mx/S.cap*100)} % (${tlab(S.mxAt)})`);
  if(S.emptyAt)L.push(`<b style="color:#d32f2f">⚠️ Leer ab ca. ${tlab(S.emptyAt)}</b> – es fehlen ≈ ${f(S.short)} m³ (≈ ${f(S.short*S.k)} kWh)`);
  else L.push(`Am leersten: ${tlab(S.mnAt)} mit ca. ${f(S.mn)} m³ (${f(S.mn/S.cap*100)} %)`);
+ if(S.resAt)L.push(S.riseAt?`Nach leerer Haube zeigt die Anzeige erst wieder etwas, wenn ca. ${f(S.RS)} m³ nachgekommen sind${S.resN?` (gelernt aus ${S.resN} Leerstand${S.resN>1?"en":""})`:""} → <b>Haube steigt wieder ab ca. ${tlab(S.riseAt)}</b>`:`Nach leerer Haube braucht es ca. ${f(S.RS)} m³, bis die Anzeige wieder steigt – im Vorschau-Zeitraum noch nicht erreicht (es fehlen ca. ${f(S.needEnd)} m³)`);
  const HR=S.pts.filter(p=>new Date(p[0]).getMinutes()===0);
  h+=L.map(x=>`<p class="mu" style="margin:4px 0;color:var(--fg)">${x}</p>`).join("")+`<details style="margin:6px 0"><summary>Stunde für Stunde</summary><table style="width:100%;margin-top:4px"><tr><th style="text-align:left">Uhrzeit</th><th>Gas</th><th>Füllstand</th><th>Motoren lt. Plan</th></tr>${HR.map(p=>{const d=new Date(p[0]),a=plan[gsDk(p[0])],so=a?a[d.getHours()*4]:null;return `<tr${p[1]<=0?' style="color:#d32f2f"':p[1]>=S.cap?' style="color:#e65100"':""}><td style="text-align:left">${tlab(p[0])}</td><td>${f(p[1])} m³</td><td>${f(p[1]/S.cap*100)} %</td><td>${so!=null?f(so)+" kW":"–"}</td></tr>`}).join("")}</table></details><p class="mu">Gerechnet mit ${f(S.P)} m³/h Gasnachlieferung (${S.meas?"Durchschnitt aus "+S.nMeas+" Ablesungs-Abschnitten der letzten 7 Tage":"aus der Fütterung – sobald genug Ablesungen da sind, aus euren Gasständen"}) und dem e2m-Fahrplan. Wenn die Motoren anders laufen als geplant, stimmt die Vorschau nicht mehr.</p>`;return h}
 // Verlauf: Gashaube und Gassack in % über die letzten Stunden/Tage
@@ -722,7 +746,7 @@ function dosSim(){if(!dosOk())return null;const key=feeds.length+"|"+feeds.map(x
 // Wie stark wird gerade gefüttert im Vergleich zum Schnitt der letzten 7 Tage (1 = normal, 0 = seit Stunden nichts)
 function dosR(t){const M=dosSim();if(!M||!(M.Rb>0))return 1;let v=0;for(const [ts,e] of M.D){const x=(t-ts)/36e5-GSDEL;if(x<0)break;if(x<10*GSTAU)v+=e*x*Math.exp(-x/GSTAU)/(GSTAU*GSTAU)}return v/M.Rb}
 function dosRm(t0,t1){let s2=0,n=0;for(let t=t0;t<t1;t+=9e5){s2+=dosR(t);n++}return n?s2/n:1}
-function gsIv(L,lim){const I=[];for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],ta=gsTs(a),tb=gsTs(b),dt=(tb-ta)/36e5;if(ta<lim||dt<0.5||dt>15)continue;const c=gsPlanCons(ta,tb);if(c==null)continue;I.push({a,b,ta,tb,dt,c,r:dosRm(ta,tb),y:(gsV(b)-gsV(a))/dt,ok:dt>=0.9&&!(a.h>=99)&&!(b.h>=99)})}return I}
+function gsIv(L,lim){const I=[];for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],ta=gsTs(a),tb=gsTs(b),dt=(tb-ta)/36e5;if(ta<lim||dt<0.5||dt>15)continue;const c=gsPlanCons(ta,tb);if(c==null)continue;I.push({a,b,ta,tb,dt,c,r:dosRm(ta,tb),y:(gsV(b)-gsV(a))/dt,ok:dt>=0.9&&!(a.h>=99)&&!(b.h>=99)&&(a.h||0)>0&&(b.h||0)>0})}return I}
 function gsFit(I,now){const O=I.filter(x=>x.ok&&x.y+x.c>0);if(O.length<2)return null;const n=O.length,rg=GSRG*GSRG,wt=x=>x.dt*Math.pow(0.5,Math.max(0,now-x.tb)/36e5/GSHL),dk=dosOk()&&dosSim()&&dosSim().Rb>0;
  // y = P − s·c + a·(r−1): P Gasbildung, s Verbrauchsfaktor, a wie stark die Gasbildung auf die Dosierer-Fütterung der letzten Stunden reagiert
  let P=0,s2=1,a=0;for(let it=0;it<3;it++){let W=0,Sc=0,Sy=0,Scc=0,Scy=0;
@@ -747,7 +771,7 @@ function gsRender(){if(!$("gsout"))return;gsNow();if($("gsmw"))$("gsmw").hidden=
  const L=gsSorted();if(gsSel==null)gsSel=L.length?(+L[L.length-1].m||0):2;document.querySelectorAll("#gsm [data-m]").forEach(b=>b.className=+b.dataset.m===gsSel?"on":"");
  if(!L.length){$("gsout").innerHTML='<p class="mu">Noch kein Gasstand eingetragen.</p>';return}
  const z=L[L.length-1],V=gsV(z),cap=gsCap();let h=`<div class="res"><div class="kpi"><b>${f(V)} m³</b><span>Gas im Speicher (${z.t} Uhr${/^(auto-|live$)/.test(z.id)?", automatisch vom Parkregler":""}) · ${cap?f(V/cap*100):"–"} %</span></div>`;
- {const au=/^(auto-|live$)/.test(z.id),sk=gsSk(z),sAss=z.s==null||(au&&!cfg.gsSbot);
+ {const au=/^(auto-|live$)/.test(z.id),sk=gsSk(z),sAss=!gsSkMeas(z);
   const half=(t,p,v,c,n)=>`<div style="flex:1;min-width:0"><span style="display:block">${t}</span><b>${p!=null?f(p)+" %":"–"}</b>${n?`<span style="display:block">${n}</span>`:""}</div>`;
   h+=`<div class="kpi" style="grid-column:1/-1;display:flex;gap:12px;order:1">${half("Gashaube",z.h,z.h!=null?z.h/100*(cfg.gsH||0):null,cfg.gsH||0,"")}${half("Gassack",sk,sk!=null?sk/100*(cfg.gsS||0):null,cfg.gsS||0,sAss&&sk!=null?"angenommen voll":"")}</div>`}
  const full=x=>x.h!=null&&x.h>=99;
