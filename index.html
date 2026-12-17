@@ -51,6 +51,9 @@ tr[data-d]{cursor:pointer}
 .seg{display:flex;gap:4px;margin-bottom:12px;background:var(--bg);border-radius:12px;padding:4px}
 .seg button{background:transparent;color:var(--tx);min-height:40px;padding:8px 4px;font-weight:600;white-space:nowrap;font-size:.92rem}
 .seg button.on{background:var(--card);color:var(--ac);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+#bsub{position:sticky;top:0;z-index:15;box-shadow:0 2px 6px var(--bg)}
+#bsub button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:.74rem;padding:5px 2px;min-height:48px}
+#bsub button i{font-style:normal;font-size:1.15rem;line-height:1.15}
 .x{background:transparent;color:var(--mu);border:0;padding:8px 10px;width:auto;min-height:44px;min-width:44px;font-weight:400;font-size:1.1rem}
 .chip{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding:8px 0;gap:8px}
 .box{background:var(--ac2);border-radius:12px;padding:12px;margin-bottom:12px}
@@ -103,6 +106,7 @@ details[open] summary::before{transform:rotate(90deg)}
 <div id="ptr" aria-hidden="true" style="position:fixed;top:0;left:50%;transform:translate(-50%,-60px);z-index:70;background:var(--card);color:var(--ac);border:1px solid var(--bd);border-radius:20px;padding:8px 16px;font-weight:600;font-size:.9rem;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .15s;pointer-events:none">↓ Zum Aktualisieren ziehen</div>
 <div id="evb" hidden role="alert" style="position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;z-index:80;background:var(--card);color:var(--tx);border:2px solid var(--ac);border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25)"></div><main>
 <header><h1>🌽 Biogas Wegmann</h1><p class="mu" id="sync">Verbinde …</p></header>
+<div class="seg" id="bsub"><button id="t1" class="on"><i>🌽</i>Fütterung</button><button id="t5"><i>🧪</i>Gas</button><button id="t2"><i>🚜</i>Anlieferung</button><button id="t3"><i>📈</i>Übersicht</button></div>
 
 <div id="tf" class="pane">
 <div id="fhint"></div>
@@ -355,6 +359,17 @@ details[open] summary::before{transform:rotate(90deg)}
 <p class="mu" style="text-align:center;margin-top:14px">App-Version 3.31 · 03.11.2026</p>
 </div>
 </div>
+<div id="te" class="pane" hidden>
+<div class="card">
+<div class="seg" id="esub"><button data-es="A" class="on">⚡ Jetzt</button><button data-es="B">📅 Verbrauch</button><button data-es="C">📉 Verlauf</button></div>
+<div id="eA"></div><div id="eB" hidden></div><div id="eC" hidden></div>
+<p class="mu" id="emst"></p>
+</div>
+<details class="card"><summary style="font-weight:600;cursor:pointer">🏷️ Messstellen zuordnen</summary><div id="emset" style="margin-top:10px"></div></details>
+</div>
+<div id="tw" class="pane" hidden>
+<div class="card"><h2>🔧 Wartung</h2><p class="mu">Hier kommen bald die Wartungsaufgaben hin – zum Beispiel Rührwerke abschmieren, Prüfungen und Termine mit Erinnerung.</p></div>
+</div>
 </main>
 <div id="mdl" class="mdl" hidden><div class="mdlb">
 <h2 id="mt">Menge</h2><p class="mu" id="mcur"></p>
@@ -366,7 +381,7 @@ details[open] summary::before{transform:rotate(90deg)}
 <button id="mok">Übernehmen / Fertig</button><button class="g" id="mno">Schließen</button>
 </div></div>
 <div id="bar" hidden><div><span id="bartxt">Nicht gespeichert</span><button id="barsave">Speichern</button></div></div>
-<nav><button id="t1" class="on"><i>🌽</i>Fütterung</button><button id="t5"><i>🧪</i>Gas</button><button id="t2"><i>🚜</i>Anlieferung</button><button id="t3"><i>📈</i>Übersicht</button><button id="t4"><i>⚙️</i>Einstellungen</button></nav>
+<nav><button id="t0" class="on"><i>🌽</i>Biogas</button><button id="t6"><i>⚡</i>Energie</button><button id="t7"><i>🔧</i>Wartung</button><button id="t4"><i>⚙️</i>Einstellungen</button></nav>
 <script>
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const num=v=>{const x=parseFloat(String(v==null?"":v).replace(",","."));return isNaN(x)?null:x};
@@ -384,7 +399,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.81";
+const APPV="3.83";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -1002,9 +1017,106 @@ try{$("wv").value=scaleParse(localStorage.getItem("bg_w")||"")}catch(e){}
 $("addsub").onclick=()=>{cfg.subs.push({n:"Neues Substrat",y:50,m:55});storeCfg();build();table();const p=document.querySelectorAll("#params input[data-k=n]");const l=p[p.length-1];if(l){l.focus();l.select()}};
 
 /* ---------- Anlieferung ---------- */
+/* ---------- Energie-Monitoring (Shelly 3EM und Emonio P3, kommen alle 15 Minuten über den Parkregler-Boten) ---------- */
+// Vorgaben aus dem früheren Stromfee-Dashboard. "×3" = eine Phase gemessen, Motor läuft 3-phasig.
+const EMDEF={"485519D6F09B:0":{n:"Feststoffdosierer",c:"Fütterung",f:3},"485519D6F09B:1":{n:"Pumpe Substratverteilung",c:"Fütterung",f:3},"485519D6F09B:2":{n:"Fermenter Rührwerk 1",c:"Rührwerke",f:3},
+ "485519DBE34D:0":{n:"Fermenter Rührwerk 2",c:"Rührwerke",f:3},"485519DBE34D:1":{n:"Nachgärer Rührwerk",c:"Rührwerke",f:3},"485519DBE34D:2":{n:"Lager Rührwerk 1",c:"Rührwerke",f:3},
+ "485519DB6E22:0":{n:"Lager Rührwerk 2",c:"Rührwerke",f:3},"485519DB6E22:1":{n:"Stützluftgebläse",c:"Sonstiges",f:3},
+ "485519D7460D:0":{n:"Trockner",c:"Sonstiges",f:3},"485519D7460D:1":{n:"Rotocut",c:"Fütterung",f:3},
+ "485519D6BF49:0":{n:"BHKW Raumlüfter",c:"BHKW-Eigenstrom",f:3},
+ "485519DBE920:*":{n:"Eigenstrom BHKW 180 kW",c:"BHKW-Eigenstrom",f:1},"485519D69726:*":{n:"Eigenstrom BHKW 550 kW",c:"BHKW-Eigenstrom",f:1},
+ "B48A0A2F932C:0":{n:"BHKW 180 kW",c:"Erzeugung",f:1},"B48A0A65D76C:0":{n:"BHKW 550 kW",c:"Erzeugung",f:1},"B48A0A2F88C0:0":{n:"PV-Anlage",c:"Erzeugung",f:1},
+ "B48A0A2ECD64:0":{n:"BGA Gesamt",c:"Gesamtverbrauch",f:1}};
+const EMCAT=["BHKW-Eigenstrom","Fütterung","Rührwerke","Sonstiges"],EMCATX=["Erzeugung","Gesamtverbrauch"].concat(EMCAT);
+let em=null,emCfg=null,emBusy=0,emAt=0,emSub="A",emHr=24,emPer="7",emSel="*",emEdit=null;
+try{em=JSON.parse(localStorage.getItem("bg_em")||"null");emSub=localStorage.getItem("bg_esub")||"A"}catch(e){}
+function emC(){return emCfg||(em&&em.cfg)||{}}
+function emMacs(){const S=new Set();if(em&&em.live&&em.live.s)Object.keys(em.live.s).forEach(m=>S.add(m));if(em&&em.tage)em.tage.slice(-7).forEach(x=>Object.keys(x[1]||{}).forEach(m=>S.add(m)));return[...S].sort()}
+function emNch(m){const v=em&&em.live&&em.live.s&&em.live.s[m];if(v)return v.length;const T=(em&&em.tage)||[];for(let i=T.length-1;i>=0;i--){const x=T[i][1]&&T[i][1][m];if(x)return x.length}return 3}
+function emSum(m,c){c=c||emC();if(emNch(m)<2)return false;if(c.sum&&c.sum[m]!=null)return!!c.sum[m];return!!EMDEF[m+":*"]}
+function emList(c){c=c||emC();const K=c.k||{},L=[];emMacs().forEach(m=>{const n=emNch(m),nm=(n<2?"Messgerät …":"Shelly …")+m.slice(-4),add=(k,ch,dn)=>{const d=EMDEF[k]||{},o=K[k]||{};let cc=o.c||d.c||"Sonstiges";if(cc==="BHKW")cc="BHKW-Eigenstrom";L.push({k,m,n:o.n||d.n||dn,c:cc,f:+(o.f||d.f||1),x:!!o.x,known:!!(d.n||o.n),ch})};
+ if(n<2)add(m+":0",[0],nm);else if(emSum(m,c))add(m+":*",[0,1,2],nm+" (3 Phasen)");else[0,1,2].forEach(i=>add(m+":"+i,[i],nm+" Kanal "+(i+1)))});return L}
+// Rollen: Erzeugung, Gesamtverbrauch (ganze Anlage) und einzelne Verbraucher
+function emRoles(L){return{G:L.filter(s=>s.c==="Erzeugung"),T:L.filter(s=>s.c==="Gesamtverbrauch"),C:L.filter(s=>s.c!=="Erzeugung"&&s.c!=="Gesamtverbrauch")}}
+function emCats(C){return EMCAT.concat([...new Set(C.map(s=>s.c))].filter(c=>!EMCAT.includes(c)))}
+function emP(s,snap){const v=snap&&snap[s.m];if(!v)return null;let w=0;s.ch.forEach(i=>{const c=v[i];if(c!=null)w+=Math.abs(Array.isArray(c)?c[0]:c)});return w*s.f/1000}
+function emE(s,day){const v=day&&day[s.m];if(!v)return 0;let e=0;s.ch.forEach(i=>{const c=v[i];if(c)e+=(c[0]||0)+(c[1]||0)});return e*s.f}
+function emAge(){return em&&em.live?(Date.now()-em.live.ts)/6e4:1e9}
+function emVis(L){const T=(em&&em.tage)||[],live=em&&em.live&&em.live.s;return L.filter(s=>!s.x&&(s.known||(emP(s,live)||0)>.005||T.slice(-7).some(d=>emE(s,d[1])>.05)))}
+function emLoad(force){if(!GS||emBusy||!pin&&!GAS)return;const h=emSub==="C"?emHr:0;if(!force&&Date.now()-emAt<6e4&&(!h||em&&em.vh===h))return;emBusy=1;$("emst").textContent="Lade Stromwerte …";
+ callRaw("stromDaten",[pin,h]).then(r=>{emBusy=0;emAt=Date.now();$("emst").textContent="";if(!r)return;r.vh=h;em=r;try{const c=Object.assign({},r);delete c.verlauf;delete c.vh;localStorage.setItem("bg_em",JSON.stringify(c))}catch(e){}emRender()}).catch(e=>{emBusy=0;$("emst").textContent="⚠️ Stromwerte nicht geladen: "+(e&&e.message||e)})}
+function emOpen(){emSubSet(emSub,1);emRender();emLoad()}
+function emSubSet(x,quiet){emSub=x;["A","B","C"].forEach(k=>$("e"+k).hidden=k!==x);document.querySelectorAll("#esub [data-es]").forEach(b=>b.className=b.dataset.es===x?"on":"");try{localStorage.setItem("bg_esub",x)}catch(e){}if(!quiet){emRender();emLoad(x==="C")}}
+const kW=v=>v==null?"–":v<1?f(v,2):f(v,1);
+function emRender(){if(!$("te"))return;try{emRA();emRB();emRC();emRS()}catch(e){console.error(e)}}
+function emStand(){if(!em||!em.live)return'<p class="mu">Noch keine Stromwerte. Sobald der Parkregler-Bote auf dem Anlagen-PC aktualisiert ist, kommen hier alle 15 Minuten die Werte der Shellys an.</p>';
+ const a=emAge(),t=new Date(em.live.ts).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});return a>40?`<p class="mu" style="color:#e65100">⚠️ Letzte Stromwerte von ${new Date(em.live.ts).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})} ${t} Uhr – der Bote meldet gerade nichts.</p>`:`<p class="mu">🤖 Stand ${t} Uhr · kommt alle 15 Minuten von Shellys und Emonios</p>`}
+function emToday(){const T=(em&&em.tage)||[],k=new Date().toLocaleDateString("sv-SE");const x=T.find(d=>d[0]===k);return x?x[1]:null}
+function emRA(){const L=emVis(emList()),live=em&&em.live&&em.live.s;let h=emStand();if(!L.length){$("eA").innerHTML=h;return}
+ const{G,T,C}=emRoles(L),pw=A=>A.map(s=>({s,p:emP(s,live)})),PG=pw(G),PT=pw(T),PC=pw(C),sm=P=>P.reduce((a,x)=>a+(x.p||0),0);
+ const bk=em&&em.bhkw&&Date.now()-em.bhkw.ts<40*6e4?em.bhkw:null,b=bk?bk.m1+bk.m2:null;
+ // solange am BHKW 550 noch kein Emonio hängt: dessen Leistung vom Parkregler
+ if(PG.length&&bk&&!emMacs().includes("B48A0A65D76C"))PG.push({s:{n:"BHKW 550 kW (Parkregler)",k:"pr550"},p:bk.m2||0});
+ const sc=sm(PC),gT=PT.length?sm(PT):null,eig=gT!=null?gT:sc,gen=PG.length?sm(PG):b;
+ const td=emToday(),et=td?(T.length?T:C).reduce((a,s)=>a+emE(s,td),0):null;
+ h+=`<div class="res" style="margin-bottom:6px"><div class="kpi"><b>${gen==null?"–":f(gen)+" kW"}</b><span>Erzeugung${PG.length?"":" (Parkregler)"}</span></div><div class="kpi"><b>${kW(eig)} kW</b><span>Eigenbedarf${gT!=null?" (BGA Gesamt)":" gemessen"}</span></div>${gen?`<div class="kpi"><b>${f(eig/gen*100,1)} %</b><span>Eigenbedarf von der Erzeugung</span></div>`:""}${et!=null?`<div class="kpi"><b>${f(et)} kWh</b><span>Eigenbedarf heute bisher</span></div>`:""}</div>`;
+ const mx=Math.max(.001,...PC.map(x=>x.p||0)),row=(n,p,bar)=>`<div class="chip" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span>${n}</span><b>${kW(p)} kW</b></div>${bar==null?"":`<div style="height:6px;border-radius:3px;background:var(--ac2);margin-top:5px"><div style="height:6px;border-radius:3px;background:var(--ac);width:${Math.round(Math.min(1,bar)*100)}%"></div></div>`}</div>`;
+ if(PG.length)h+=`<h3 style="display:flex;justify-content:space-between"><span>⚡ Erzeugung</span><span>${kW(sm(PG))} kW</span></h3>`+PG.map(x=>row(esc(x.s.n),x.p)).join("");
+ emCats(C).forEach(c=>{const G2=PC.filter(x=>x.s.c===c);if(!G2.length)return;h+=`<h3 style="display:flex;justify-content:space-between"><span>${esc(c)}</span><span>${kW(sm(G2))} kW</span></h3>`+G2.sort((a,b)=>(b.p||0)-(a.p||0)).map(x=>row(esc(x.s.n),x.p,(x.p||0)/mx)).join("")});
+ if(gT!=null){const r=gT-sc;h+=`<h3 style="display:flex;justify-content:space-between"><span>Nicht einzeln gemessen</span><span>${kW(Math.max(0,r))} kW</span></h3><p class="mu">BGA Gesamt ${kW(gT)} kW minus Summe der Shellys ${kW(sc)} kW${r<0?" – die Shellys zeigen gerade mehr als der Gesamtzähler (×3-Schätzung bei ungleich belasteten Phasen)":""}.</p>`}
+ h+=`<p class="mu" style="margin-top:10px">Motoren: eine Phase gemessen und ×3 gerechnet (wie früher bei Stromfee). Generator, PV und BGA Gesamt kommen von den Emonio-Zählern.</p>`;$("eA").innerHTML=h}
+function emDays(){const T=(em&&em.tage)||[],now=new Date(),k=d=>d.toLocaleDateString("sv-SE"),today=k(now),y=new Date(now);y.setDate(y.getDate()-1);
+ if(emPer==="h")return T.filter(d=>d[0]===today);if(emPer==="g")return T.filter(d=>d[0]===k(y));if(emPer==="j")return T.filter(d=>d[0].slice(0,4)===today.slice(0,4));if(/^\d{4}-\d\d$/.test(emPer))return T.filter(d=>d[0].slice(0,7)===emPer);
+ const s=new Date(now);s.setDate(s.getDate()-(+emPer-1));const sk=k(s);return T.filter(d=>d[0]>=sk)}
+function emRB(){const T=(em&&em.tage)||[];const mons=[...new Set(T.map(d=>d[0].slice(0,7)))].sort().reverse();
+ let h=`<div class="seg">${[["h","Heute"],["g","Gestern"],["7","7 Tage"],["30","30 Tage"],["j","Jahr"]].map(([v,t])=>`<button data-ep="${v}" class="${emPer===v?"on":""}" style="font-size:.8rem;padding:8px 2px">${t}</button>`).join("")}</div>`;
+ if(mons.length>1)h+=`<div class="row"><label for="emmon">Monat</label><select id="emmon"><option value="">–</option>${mons.map(m=>`<option value="${m}"${emPer===m?" selected":""}>${new Date(m+"-15").toLocaleDateString("de-DE",{month:"long",year:"numeric"})}</option>`).join("")}</select></div>`;
+ const D=emDays(),L=emVis(emList());if(!T.length){$("eB").innerHTML=h+emStand();emBindB();return}
+ if(!D.length){$("eB").innerHTML=h+'<p class="mu">Für diesen Zeitraum gibt es noch keine Werte.</p>';emBindB();return}
+ const{G,T:TT,C}=emRoles(L),ex=A=>A.map(s=>({s,e:D.reduce((a,d)=>a+emE(s,d[1]),0)})),EG=ex(G),ET=ex(TT),EC=ex(C),sm=E=>E.reduce((a,x)=>a+x.e,0);
+ const sc=sm(EC),gT=ET.length?sm(ET):null,tot=gT!=null?gT:sc,gen=EG.length?sm(EG):null,base=TT.length?TT:C,dt=D.map(d=>[d[0],base.reduce((a,s)=>a+emE(s,d[1]),0)]);
+ h+=`<div class="res" style="margin-bottom:8px">${gen!=null?`<div class="kpi"><b>${f(gen)} kWh</b><span>Erzeugung</span></div>`:""}<div class="kpi"><b>${f(tot)} kWh</b><span>Eigenbedarf${gT!=null?" (BGA Gesamt)":" gemessen"}</span></div>${gen?`<div class="kpi"><b>${f(tot/gen*100,1)} %</b><span>Eigenbedarf von der Erzeugung</span></div>`:""}<div class="kpi"><b>${f(tot/D.length)} kWh</b><span>Eigenbedarf Ø pro Tag (${D.length} ${D.length===1?"Tag":"Tage"})</span></div></div>`;
+ if(dt.length>1){const W=320,H=70,n=dt.length,mx=Math.max(1,...dt.map(x=>x[1])),bw=W/n;h+=`<svg viewBox="0 0 ${W} ${H+12}" style="width:100%;height:auto;display:block;margin-bottom:6px" role="img" aria-label="Eigenbedarf je Tag">${dt.map((x,i)=>{const bh=x[1]/mx*H,d=new Date(x[0]+"T12:00");return`<rect x="${(i*bw+bw*.12).toFixed(1)}" y="${(H-bh).toFixed(1)}" width="${(bw*.76).toFixed(1)}" height="${bh.toFixed(1)}" rx="1.5" fill="var(--ac)"><title>${d.toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"})}: ${f(x[1])} kWh</title></rect>`+((n<=10||d.getDate()===1||i%Math.ceil(n/8)===0)?`<text x="${(i*bw+bw/2).toFixed(1)}" y="${H+10}" font-size="8" text-anchor="middle" fill="currentColor" fill-opacity=".6">${n<=10?d.toLocaleDateString("de-DE",{weekday:"short"}):d.getDate()+"."}</text>`:"")}).join("")}</svg><p class="mu" style="margin:0 0 6px">Balken: Eigenbedarf je Tag</p>`}
+ const li=(n,e,p)=>`<div class="chip"><span>${n}</span><span><b>${f(e,e<10?1:0)} kWh</b>${p==null?"":` <span class="mu">${f(p)} %</span>`}</span></div>`;
+ if(EG.length)h+=`<h3 style="display:flex;justify-content:space-between"><span>⚡ Erzeugung</span><span>${f(gen)} kWh</span></h3>`+EG.map(x=>li(esc(x.s.n),x.e)).join("");
+ emCats(C).forEach(c=>{const G2=EC.filter(x=>x.s.c===c);if(!G2.length)return;const gs=sm(G2);
+  h+=`<h3 style="display:flex;justify-content:space-between"><span>${esc(c)}</span><span>${f(gs)} kWh · ${tot?f(gs/tot*100):0} %</span></h3>`+G2.sort((a,b)=>b.e-a.e).map(x=>li(esc(x.s.n),x.e,tot?x.e/tot*100:0)).join("")});
+ if(gT!=null)h+=`<h3 style="display:flex;justify-content:space-between"><span>Nicht einzeln gemessen</span><span>${f(Math.max(0,gT-sc))} kWh · ${gT?f(Math.max(0,gT-sc)/gT*100):0} %</span></h3>`;
+ const f0=T[0][0];h+=`<p class="mu" style="margin-top:10px">Aus den Zählerständen der Shellys und Emonios. Werte ab ${f0.slice(8)}.${f0.slice(5,7)}.${f0.slice(0,4)}.</p>`;$("eB").innerHTML=h;emBindB()}
+function emBindB(){document.querySelectorAll("#eB [data-ep]").forEach(b=>b.onclick=()=>{emPer=b.dataset.ep;emRB()});const m=$("emmon");if(m)m.onchange=()=>{if(m.value){emPer=m.value;emRB()}}}
+function emRC(){const L=emVis(emList());const ch=[24,48,168].map(v=>`<button data-eh="${v}" class="${v===emHr?"on":""}">${v===168?"7 Tage":v+" h"}</button>`).join("");
+ let h=`<div class="seg">${ch}</div><div class="row"><label for="emsel">Messstelle</label><select id="emsel"><option value="*">Eigenbedarf gesamt</option>${L.some(s=>s.c==="Erzeugung")?`<option value="c:Erzeugung"${emSel==="c:Erzeugung"?" selected":""}>Erzeugung gesamt</option>`:""}${EMCAT.map(c=>L.some(s=>s.c===c)?`<option value="c:${esc(c)}"${emSel==="c:"+c?" selected":""}>Bereich ${esc(c)}</option>`:"").join("")}${L.map(s=>`<option value="${esc(s.k)}"${emSel===s.k?" selected":""}>${esc(s.n)}</option>`).join("")}</select></div>`;
+ const V=em&&em.vh===emHr&&em.verlauf;if(!V){$("eC").innerHTML=h+'<p class="mu">Lade Verlauf …</p>';emBindC();return}
+ const RL=emRoles(L),S=emSel==="*"?(RL.T.length?RL.T:RL.C):emSel.slice(0,2)==="c:"?L.filter(s=>s.c===emSel.slice(2)):L.filter(s=>s.k===emSel);
+ const P=V.map(x=>[x[0],S.reduce((a,s)=>a+(emP(s,x[1])||0),0)]).sort((a,b)=>a[0]-b[0]);if(P.length<2){$("eC").innerHTML=h+'<p class="mu">Noch zu wenige Werte in diesem Zeitraum.</p>';emBindC();return}
+ const now=Date.now(),x0=now-emHr*36e5,W=320,H=90,mx=Math.max(.1,...P.map(p=>p[1]))*1.12,X=t=>Math.max(0,Math.min(W,(t-x0)/(now-x0)*W)),Y=v=>H-v/mx*H;
+ const st=[.1,.2,.5,1,2,5,10,20,50,100,200].find(s=>mx/s<=4)||500,ti=[],step=emHr<=24?3:emHr<=48?6:24;
+ for(let t=Math.ceil(x0/36e5)*36e5;t<now;t+=36e5){const d=new Date(t),hh=d.getHours();if(hh%step)continue;ti.push(`<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${H}" stroke="currentColor" stroke-opacity="${hh===0?.2:.08}"/>`+(X(t)>8&&X(t)<W-8?`<text x="${X(t)}" y="${H+10}" font-size="8" text-anchor="middle" fill="currentColor" fill-opacity=".6">${emHr>48?d.toLocaleDateString("de-DE",{weekday:"short"}):hh}</text>`:""))}
+ for(let v=st;v<mx;v+=st)ti.push(`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".06"/><text x="2" y="${Y(v)-2}" font-size="7" fill="currentColor" fill-opacity=".45">${f(v,v<1?1:0)} kW</text>`);
+ const pts=P.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ");
+ h+=`<svg viewBox="0 0 ${W} ${H+12}" style="width:100%;height:auto;display:block" role="img" aria-label="Verlauf Stromverbrauch">${ti.join("")}<polygon points="${X(P[0][0]).toFixed(1)},${H} ${pts} ${X(P[P.length-1][0]).toFixed(1)},${H}" fill="var(--ac)" fill-opacity=".12"/><polyline points="${pts}" fill="none" stroke="var(--ac)" stroke-width="2" stroke-linejoin="round"/><g id="ehCur" style="display:none"><line y1="0" y2="${H}" stroke="currentColor" stroke-opacity=".5"/></g><rect width="${W}" height="${H}" fill="transparent" id="ehHit" style="cursor:crosshair;touch-action:pan-y"/></svg>
+ <p class="mu" id="ehTip" style="margin:2px 0 4px;min-height:1.2em">Ø ${kW(P.reduce((a,p)=>a+p[1],0)/P.length)} kW · höchster Wert ${kW(Math.max(...P.map(p=>p[1])))} kW · Auf die Kurve tippen für einen Wert.</p>`;
+ $("eC").innerHTML=h;emBindC();const hit=$("ehHit");if(hit){const sh=ev=>{const r=hit.getBoundingClientRect(),xx=(ev.clientX-r.left)/r.width*W;let b=P[0];P.forEach(p=>{if(Math.abs(X(p[0])-xx)<Math.abs(X(b[0])-xx))b=p});const g=$("ehCur");g.style.display="";g.firstChild.setAttribute("x1",X(b[0]));g.firstChild.setAttribute("x2",X(b[0]));const d=new Date(b[0]);$("ehTip").innerHTML=`<b>${d.toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"})} ${d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}</b> · ${kW(b[1])} kW`};hit.addEventListener("pointerdown",sh);hit.addEventListener("pointermove",ev=>{if(ev.buttons||ev.pointerType==="mouse")sh(ev)})}}
+function emBindC(){document.querySelectorAll("#eC [data-eh]").forEach(b=>b.onclick=()=>{emHr=+b.dataset.eh;emRC();emLoad(1)});const s=$("emsel");if(s)s.onchange=()=>{emSel=s.value;emRC()}}
+// Messstellen: Namen, Bereich, Faktor, ausblenden
+function emRS(){const box=$("emset");if(!box||box.contains(document.activeElement)&&emEdit)return;const c=emEdit||JSON.parse(JSON.stringify(emC())),L=emList(c),live=em&&em.live&&em.live.s;
+ if(!L.length){box.innerHTML='<p class="mu">Erscheint, sobald die ersten Stromwerte da sind.</p>';return}
+ let h='<p class="mu">Welches Messgerät was misst. Die aktuelle Leistung hilft beim Zuordnen.</p>';
+ [...new Set(L.map(s=>s.m))].forEach(m=>{const v=live&&live[m],one=emNch(m)<2;h+=`<div class="sub"><b>${one?"Emonio":"Shelly"} …${m.slice(-6)}</b><div class="mu" style="margin:2px 0 8px">Jetzt: ${v?v.map((x,i)=>(one?"":"K"+(i+1)+" ")+f(Math.abs(x[0]))+" W").join(" · "):"keine Werte"}</div>
+  ${one?"":`<select data-emsum="${m}" aria-label="Kanäle"><option value="0"${emSum(m,c)?"":" selected"}>3 Kanäle einzeln</option><option value="1"${emSum(m,c)?" selected":""}>3 Kanäle zusammen</option></select>`}`+
+  L.filter(s=>s.m===m).map(s=>`<div style="border-top:1px solid var(--bd);padding-top:8px;margin-top:6px"><input data-emn="${esc(s.k)}" value="${esc(s.n)}" aria-label="Name" style="text-align:left;margin-bottom:6px"><div class="pair" style="margin-bottom:4px"><select data-emc="${esc(s.k)}" aria-label="Bereich">${EMCATX.map(x=>`<option${x===s.c?" selected":""}>${x}</option>`).join("")}</select><select data-emf="${esc(s.k)}" aria-label="Faktor"><option value="1"${s.f===1?" selected":""}>×1</option><option value="3"${s.f===3?" selected":""}>×3 (1 Phase)</option></select></div><label style="display:flex;align-items:center;gap:8px;font-size:.9rem;min-height:36px"><input type="checkbox" data-emx="${esc(s.k)}"${s.x?" checked":""} style="width:24px;flex:none"> ausblenden</label></div>`).join("")+`</div>`});
+ h+=`<button id="emsave">Messstellen speichern</button><p class="mu" id="emsmsg"></p>`;box.innerHTML=h;
+ const ed=()=>{if(!emEdit)emEdit=c;return emEdit},kk=(o,k)=>{o.k=o.k||{};return o.k[k]=o.k[k]||{}};
+ box.querySelectorAll("[data-emsum]").forEach(e=>e.onchange=()=>{const o=ed();o.sum=o.sum||{};o.sum[e.dataset.emsum]=e.value==="1";emRSforce()});
+ box.querySelectorAll("[data-emn]").forEach(e=>e.oninput=()=>{kk(ed(),e.dataset.emn).n=e.value.trim().slice(0,40)});
+ box.querySelectorAll("[data-emc]").forEach(e=>e.onchange=()=>{kk(ed(),e.dataset.emc).c=e.value});
+ box.querySelectorAll("[data-emf]").forEach(e=>e.onchange=()=>{kk(ed(),e.dataset.emf).f=+e.value});
+ box.querySelectorAll("[data-emx]").forEach(e=>e.onchange=()=>{kk(ed(),e.dataset.emx).x=e.checked});
+ $("emsave").onclick=()=>{const o=emEdit||c;$("emsmsg").textContent="Speichere …";callRaw("saveEmCfg",[pin,o]).then(()=>{emCfg=o;if(em)em.cfg=o;emEdit=null;try{const x=JSON.parse(localStorage.getItem("bg_em")||"null");if(x){x.cfg=o;localStorage.setItem("bg_em",JSON.stringify(x))}}catch(e){}emRender();const m=$("emsmsg");if(m)m.textContent="✅ Gespeichert"}).catch(e=>{$("emsmsg").textContent="⚠️ "+(e&&e.message||e)})}}
+function emRSforce(){const a=document.activeElement;if(a&&a.blur)a.blur();emRS()}
 function usub(x){["A","B","C"].forEach(k=>{$("tu"+k).hidden=k!==x});document.querySelectorAll("#usub [data-us]").forEach(b=>b.className=b.dataset.us===x?"on":"");try{localStorage.setItem("bg_usub",x)}catch(e){}}
-function tab(n){["tf","tl","tu","ts","tg"].forEach((id,j)=>{$(id).hidden=n!==j+1;$("t"+(j+1)).className=n===j+1?"on":""});try{localStorage.setItem("bg_tab",n)}catch(e){}if(n===2)lrender();if(n===5)gas();render();scrollTo(0,0)}
-[1,2,3,4,5].forEach(n=>$("t"+n).onclick=()=>tab(n));$("barsave").onclick=()=>$("save").click();
+function tab(n){["tf","tl","tu","ts","tg","te","tw"].forEach((id,j)=>{$(id).hidden=n!==j+1;$("t"+(j+1)).className=n===j+1?"on":""});const bio=[1,2,3,5].includes(n);$("bsub").hidden=!bio;$("t0").className=bio?"on":"";try{localStorage.setItem("bg_tab",n);if(bio)localStorage.setItem("bg_btab",n)}catch(e){}if(n===2)lrender();if(n===5)gas();if(n===6)emOpen();render();scrollTo(0,0)}
+[1,2,3,4,5,6,7].forEach(n=>$("t"+n).onclick=()=>tab(n));$("t0").onclick=()=>{let b=1;try{b=+localStorage.getItem("bg_btab")||1}catch(e){}tab([1,2,3,5].includes(b)?b:1)};document.querySelectorAll("#esub [data-es]").forEach(b=>b.onclick=()=>emSubSet(b.dataset.es));setInterval(()=>{if(!document.hidden&&!$("te").hidden)emLoad()},30000);$("barsave").onclick=()=>$("save").click();
 function setMode(m){lmode=m;$("lm1").className=m===1?"on":"";$("lm2").className=m===2?"on":"";$("lbt").hidden=m!==1;$("lnr").hidden=m!==2;lcalc()}
 $("lm1").onclick=()=>setMode(1);$("lm2").onclick=()=>setMode(2);
 function lnet(){if(lmode===1){const b=num($("lb").value),t=num($("lt").value);return b!=null&&t!=null?b-t:null}const v=num($("ln").value);return v==null?null:isGn($("la").value)?Math.round(v*1000):v}
@@ -1170,7 +1282,7 @@ try{const D=JSON.parse(localStorage.getItem("bg_fd")||"null");if(D&&D.d===today(
  if(D.wv!=null&&D.wv!==""){$("wv").value=D.wv;$("wv").dataset.user=1}if(D.wn)$("wn").value=D.wn;wbtn();
  if(D.m&&cfg.subs[D.m.i]){mOpen(D.m.i);if(D.m.mode)mSet(D.m.mode);$("mv").value=D.m.v||"";$("mn").value=D.m.n||"";$("mx").value=D.m.x||"";mCalc()}render();renderDay()}}catch(e){}
 window.fdReady=1;
-try{const tb=+localStorage.getItem("bg_tab");if(tb>1&&tb<6)tab(tb)}catch(e){}
+try{const tb=+localStorage.getItem("bg_tab");if(tb>1&&tb<8)tab(tb)}catch(e){}
 let started=false;function start(){if(started)return;started=true;status("Verbinde …");run("getAll",drev).then(d=>{if(pin)run("meinLink").then(u=>{appUrl=u}).catch(()=>{});if(!d){setTimeout(refresh,800);return}if(d.same){apply(d);return}if(pin&&pin.length<20)callRaw("registerDevice",[pin,devName()]).then(r=>setKey(r.key,r.url)).catch(()=>{});if(!d.cfg){run("saveCfg",cfg,{}).then(apply).catch(fail)}else apply(d)}).catch(fail);
  setInterval(()=>{if(!document.hidden)refresh()},20000);
  // beim Öffnen / Zurückholen der App gleich nachsehen, ob es Neues gibt
