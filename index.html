@@ -51,9 +51,12 @@ tr[data-d]{cursor:pointer}
 .seg{display:flex;gap:4px;margin-bottom:12px;background:var(--bg);border-radius:12px;padding:4px}
 .seg button{background:transparent;color:var(--tx);min-height:40px;padding:8px 4px;font-weight:600;white-space:nowrap;font-size:.92rem}
 .seg button.on{background:var(--card);color:var(--ac);box-shadow:0 1px 3px rgba(0,0,0,.15)}
-#bsub{position:sticky;top:0;z-index:15;box-shadow:0 2px 6px var(--bg)}
+#bsub{position:sticky;top:0;z-index:15;box-shadow:0 0 0 10px var(--bg),0 8px 10px 4px var(--bg)}
 #bsub button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:.74rem;padding:5px 2px;min-height:48px}
-#bsub button i{font-style:normal;font-size:1.15rem;line-height:1.15}
+#bsub button .ic{width:21px;height:21px}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ics{width:17px;height:17px;vertical-align:-3px;margin-right:4px}
+.seg button .ics{stroke-width:2}
 .x{background:transparent;color:var(--mu);border:0;padding:8px 10px;width:auto;min-height:44px;min-width:44px;font-weight:400;font-size:1.1rem}
 .chip{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding:8px 0;gap:8px}
 .box{background:var(--ac2);border-radius:12px;padding:12px;margin-bottom:12px}
@@ -65,8 +68,32 @@ tr[data-d]{cursor:pointer}
 .sub .nw{display:flex;flex-direction:column;align-items:center;font-size:.75rem;color:var(--mu);gap:6px;padding-bottom:10px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--nav);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--bd);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
 nav button{flex:1;background:transparent;color:var(--mu);border-radius:10px;padding:6px 2px;min-height:54px;font-size:.72rem;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
-nav button i{font-style:normal;font-size:1.35rem;line-height:1.2}
-nav button.on{color:var(--ac);background:var(--ac2)}
+nav button .pi{display:flex;align-items:center;justify-content:center;width:58px;height:32px;border-radius:16px;transition:background .2s,transform .2s}
+nav button:active .pi{transform:scale(.92)}
+nav button.on{color:var(--ac);background:transparent}
+nav button.on .pi{background:var(--ac2)}
+nav button.on .ic{stroke-width:2.2}
+/* Symbole: tagsüber Emblem (Gold auf grünen Medaillons), nachts Neon */
+.md{position:relative;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#2f7a45,#0b2e17 75%);box-shadow:0 4px 10px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.18);transform:scale(.86);opacity:.72;transition:transform .2s,opacity .2s,box-shadow .2s}
+.md::after{content:"";position:absolute;inset:2.5px;border-radius:50%;border:1.3px solid #d8b157;pointer-events:none}
+.i2{width:23px;height:23px;position:relative;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.i2 .p,.i2 .a{fill:url(#gold)}.i2 .a{opacity:.9}.i2 .a2{fill:#0d3a1d}.i2 .k{fill:#0d3a1d}.i2 .kl{fill:none;stroke:#0d3a1d;stroke-width:1;stroke-linecap:round}.i2 .sa{fill:none;stroke:url(#gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.on>.md{transform:scale(1.06);opacity:1;box-shadow:0 0 0 2px #f1c75b,0 0 16px rgba(241,199,91,.55),0 5px 12px rgba(0,0,0,.32)}
+nav{background:linear-gradient(180deg,#14452a,#0a2614);border-top:1px solid #0a2614}
+nav button{color:#c9bb8a;gap:3px}nav button.on{color:#f6dc8c;background:transparent}
+#bsub{background:#ebe6d7}#bsub button{color:#6b6040;gap:3px;background:transparent;box-shadow:none}#bsub button.on{color:#2a2410;background:transparent;box-shadow:none}#bsub .md{width:36px;height:36px}#bsub .i2{width:20px;height:20px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .md{background:none;box-shadow:none;width:auto;height:30px;transform:none;opacity:1}
+:root:not([data-theme="light"]) .md::after{display:none}
+:root:not([data-theme="light"]) .i2{width:26px;height:26px;filter:none}
+:root:not([data-theme="light"]) .i2 *{fill:none!important;stroke:#5f7a68!important;stroke-width:1.15!important;stroke-linejoin:round;stroke-linecap:round;opacity:1}
+:root:not([data-theme="light"]) .on .i2 *{stroke:#7dffb3!important;stroke-width:1.35!important}
+:root:not([data-theme="light"]) .on .i2{filter:drop-shadow(0 0 3px #3dff95) drop-shadow(0 0 8px rgba(61,255,149,.55))}
+:root:not([data-theme="light"]) .on>.md{background:radial-gradient(ellipse at center,rgba(61,255,149,.14),transparent 70%);box-shadow:none}
+:root:not([data-theme="light"]) nav{background:#0e1511;border-top:1px solid #1d2a21}
+:root:not([data-theme="light"]) nav button{color:#5f7a68}:root:not([data-theme="light"]) nav button.on{color:#7dffb3}
+:root:not([data-theme="light"]) #bsub{background:#111a14}:root:not([data-theme="light"]) #bsub button{color:#5f7a68}:root:not([data-theme="light"]) #bsub button.on{color:#7dffb3}
+:root:not([data-theme="light"]) #bsub .i2{width:23px;height:23px}}
+
 #bar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:19;padding:0 12px 8px}
 #bar div{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:10px;background:var(--warn);color:#fff;border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-weight:600;font-size:.95rem}
 #bar span{flex:1}
@@ -104,9 +131,9 @@ details[open] summary::before{transform:rotate(90deg)}
 @media(min-width:1500px){#tl:not([hidden]),#tg:not([hidden]),#ts:not([hidden]){column-count:3}}
 </style></head><body>
 <div id="ptr" aria-hidden="true" style="position:fixed;top:0;left:50%;transform:translate(-50%,-60px);z-index:70;background:var(--card);color:var(--ac);border:1px solid var(--bd);border-radius:20px;padding:8px 16px;font-weight:600;font-size:.9rem;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .15s;pointer-events:none">↓ Zum Aktualisieren ziehen</div>
-<div id="evb" hidden role="alert" style="position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;z-index:80;background:var(--card);color:var(--tx);border:2px solid var(--ac);border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25)"></div><main>
+<div id="evb" hidden role="alert" style="position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;z-index:80;background:var(--card);color:var(--tx);border:2px solid var(--ac);border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25)"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#f1c75b"/><stop offset="1" stop-color="#b7862a"/></linearGradient></defs></svg><main>
 <header><h1>🌽 Biogas Wegmann</h1><p class="mu" id="sync">Verbinde …</p></header>
-<div class="seg" id="bsub"><button id="t1" class="on"><i>🌽</i>Fütterung</button><button id="t5"><i>🧪</i>Gas</button><button id="t2"><i>🚜</i>Anlieferung</button><button id="t3"><i>📈</i>Übersicht</button></div>
+<div class="seg" id="bsub"><button id="t1" class="on"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M12 22.4c-.9-4-3.8-6.9-8-7.7.2 4.3 3.4 7.7 8 7.7zM12 22.4c.9-4 3.8-6.9 8-7.7-.2 4.3-3.4 7.7-8 7.7z"/><path class="p" d="M12 1.8c2.4 0 3.9 3 3.9 8.3s-1.5 8.9-3.9 8.9-3.9-3.6-3.9-8.9S9.6 1.8 12 1.8z"/><path class="kl" d="M8.9 6.2h6.2M8.4 9.7h7.2M8.5 13.2h7M9.2 16.5h5.6M12 2.4v16"/></svg></span>Fütterung</button><button id="t5"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M12 22.4c4.2 0 7.4-3.1 7.4-7.3 0-3.8-2.5-5.9-3.9-9.2-1 1.9-2.1 2.8-3.4 3.1.2-2.8-.8-5.5-3.2-7.9.2 4.2-4.4 7.4-4.4 14 0 4.2 3.3 7.3 7.5 7.3z"/><path class="a2" d="M12 21.6c-1.9 0-3.4-1.4-3.4-3.4 0-2.2 1.7-3.4 3.4-5.8 1.7 2.4 3.4 3.5 3.4 5.8 0 2-1.5 3.4-3.4 3.4z"/></svg></span>Gas</button><button id="t2"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M1 9.4c.8-2 2.6-2.8 4.1-1.7 1.3-1.3 3.2-.9 4 1.7z"/><rect class="p" x="1" y="9.4" width="8.1" height="5.9" rx=".4"/><circle class="p" cx="5" cy="17.4" r="1.9"/><circle class="k" cx="5" cy="17.4" r=".7"/><rect class="p" x="8.9" y="13.6" width="2" height="1.2"/><path class="p" d="M10.6 15.6V5.9h6v6.3h6v3.4z"/><rect class="k" x="12.3" y="7.6" width="2.6" height="3.1" rx=".3"/><rect class="p" x="19.4" y="9" width="1.3" height="3.4"/><circle class="p" cx="13.8" cy="17.1" r="3.8"/><circle class="k" cx="13.8" cy="17.1" r="1.5"/><circle class="p" cx="20.6" cy="18.5" r="2.1"/><circle class="k" cx="20.6" cy="18.5" r=".8"/></svg></span>Anlieferung</button><button id="t3"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><rect class="p" x="3.4" y="13.2" width="4" height="7.6" rx=".8"/><rect class="p" x="10" y="9.6" width="4" height="11.2" rx=".8"/><rect class="p" x="16.6" y="11.6" width="4" height="9.2" rx=".8"/><path class="sa" d="M5.4 8.2 12 4l6.6 3.2"/><circle class="a" cx="5.4" cy="8.2" r="1.6"/><circle class="a" cx="12" cy="4" r="1.6"/><circle class="a" cx="18.6" cy="7.2" r="1.6"/></svg></span>Übersicht</button></div>
 
 <div id="tf" class="pane">
 <div id="fhint"></div>
@@ -208,7 +235,7 @@ details[open] summary::before{transform:rotate(90deg)}
 </div>
 
 <div id="tu" class="pane" hidden>
-<div class="seg" id="usub"><button data-us="A" class="on">📈 Prognose</button><button data-us="B">📋 Verlauf</button><button data-us="C">📦 Lager</button></div>
+<div class="seg" id="usub"><button data-us="A" class="on"><svg class="ic ics" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Prognose</button><button data-us="B"><svg class="ic ics" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3.5 6h.01"/><path d="M3.5 12h.01"/><path d="M3.5 18h.01"/></svg>Verlauf</button><button data-us="C"><svg class="ic ics" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v9l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v9"/></svg>Lager</button></div>
 <div id="tuA">
 <div class="card">
 <h2 id="progh">Prognose für morgen</h2>
@@ -361,7 +388,7 @@ details[open] summary::before{transform:rotate(90deg)}
 </div>
 <div id="te" class="pane" hidden>
 <div class="card">
-<div class="seg" id="esub"><button data-es="A" class="on">⚡ Jetzt</button><button data-es="B">📅 Verbrauch</button><button data-es="C">📉 Verlauf</button></div>
+<div class="seg" id="esub"><button data-es="A" class="on"><svg class="ic ics" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></svg>Jetzt</button><button data-es="B"><svg class="ic ics" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17"/><path d="M8 2.5v4"/><path d="M16 2.5v4"/></svg>Verbrauch</button><button data-es="C"><svg class="ic ics" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c3-6 5-9 8-5s5 4 10-6"/><path d="M3 21h18"/></svg>Verlauf</button></div>
 <div id="eA"></div><div id="eB" hidden></div><div id="eC" hidden></div>
 <p class="mu" id="emst"></p>
 </div>
@@ -381,7 +408,7 @@ details[open] summary::before{transform:rotate(90deg)}
 <button id="mok">Übernehmen / Fertig</button><button class="g" id="mno">Schließen</button>
 </div></div>
 <div id="bar" hidden><div><span id="bartxt">Nicht gespeichert</span><button id="barsave">Speichern</button></div></div>
-<nav><button id="t0" class="on"><i>🌽</i>Biogas</button><button id="t6"><i>⚡</i>Energie</button><button id="t7"><i>🔧</i>Wartung</button><button id="t4"><i>⚙️</i>Einstellungen</button></nav>
+<nav><button id="t0" class="on"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M1.6 16.2c0-5.3 3.4-9 7.7-9s7.7 3.7 7.7 9z"/><path class="p" d="M14.6 16.2c0-3.6 2.2-6 5-6 .8 0 1.6.2 2.2.6v5.4z"/><rect class="p" x="20.9" y="3.4" width="1.3" height="12.8"/><rect class="a" x=".8" y="16.6" width="22.4" height="1.5" rx=".3"/></svg></span>Biogas</button><button id="t6"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M13.8 1.6 4.4 13.8h6.8L10 22.4l9.6-12.6h-6.9l1.1-8.2z"/></svg></span>Energie</button><button id="t7"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M15.6 2.3a5.2 5.2 0 0 0-6.6 6.6l-6.5 6.5a2.3 2.3 0 0 0 3.3 3.3l6.5-6.5a5.2 5.2 0 0 0 6.6-6.6L15.8 8.7l-2.7-.6-.6-2.7 3.1-3.1z"/><circle class="k" cx="4.3" cy="17.1" r="1"/></svg></span>Wartung</button><button id="t4"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path class="p" fill-rule="evenodd" d="M10.60 2.50 L13.40 2.50 L13.65 5.40 L15.49 6.17 L17.72 4.29 L19.71 6.28 L17.83 8.51 L18.60 10.35 L21.50 10.60 L21.50 13.40 L18.60 13.65 L17.83 15.49 L19.71 17.72 L17.72 19.71 L15.49 17.83 L13.65 18.60 L13.40 21.50 L10.60 21.50 L10.35 18.60 L8.51 17.83 L6.28 19.71 L4.29 17.72 L6.17 15.49 L5.40 13.65 L2.50 13.40 L2.50 10.60 L5.40 10.35 L6.17 8.51 L4.29 6.28 L6.28 4.29 L8.51 6.17 L10.35 5.40Z M15.2 12 a3.2 3.2 0 1 0 -6.4 0 a3.2 3.2 0 1 0 6.4 0Z"/></svg></span>Einstellungen</button></nav>
 <script>
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const num=v=>{const x=parseFloat(String(v==null?"":v).replace(",","."));return isNaN(x)?null:x};
@@ -399,7 +426,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.83";
+const APPV="3.86";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
