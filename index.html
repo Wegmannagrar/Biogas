@@ -426,7 +426,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.86";
+const APPV="3.87";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -1076,7 +1076,9 @@ function emOpen(){emSubSet(emSub,1);emRender();emLoad()}
 function emSubSet(x,quiet){emSub=x;["A","B","C"].forEach(k=>$("e"+k).hidden=k!==x);document.querySelectorAll("#esub [data-es]").forEach(b=>b.className=b.dataset.es===x?"on":"");try{localStorage.setItem("bg_esub",x)}catch(e){}if(!quiet){emRender();emLoad(x==="C")}}
 const kW=v=>v==null?"–":v<1?f(v,2):f(v,1);
 function emRender(){if(!$("te"))return;try{emRA();emRB();emRC();emRS()}catch(e){console.error(e)}}
-function emStand(){if(!em||!em.live)return'<p class="mu">Noch keine Stromwerte. Sobald der Parkregler-Bote auf dem Anlagen-PC aktualisiert ist, kommen hier alle 15 Minuten die Werte der Shellys an.</p>';
+function emBot(){const b=em&&em.bot;if(!b)return'<p class="mu">Vom Boten ist noch kein Stromwert angekommen.</p>';const t=new Date(b.ts),w=t.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})+" "+t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});return b.ok?`<p class="mu">🤖 Bote zuletzt ${w} Uhr · ${b.n} Geräte übertragen</p>`:`<p class="mu" style="color:#e65100">⚠️ Bote ${w} Uhr: ${esc(b.e||"Fehler")}${b.probe?`<br><span style="font-size:.72rem;word-break:break-all;opacity:.8">${esc(b.probe)}</span>`:""}</p>`}
+function emStand(){if(!em||!em.live)return'<p class="mu">Noch keine Stromwerte.</p>'+emBot();if(em.bot&&!em.bot.ok&&em.bot.ts>em.live.ts)return emBot()+emStandL();return emStandL()}
+function emStandL(){
  const a=emAge(),t=new Date(em.live.ts).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});return a>40?`<p class="mu" style="color:#e65100">⚠️ Letzte Stromwerte von ${new Date(em.live.ts).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})} ${t} Uhr – der Bote meldet gerade nichts.</p>`:`<p class="mu">🤖 Stand ${t} Uhr · kommt alle 15 Minuten von Shellys und Emonios</p>`}
 function emToday(){const T=(em&&em.tage)||[],k=new Date().toLocaleDateString("sv-SE");const x=T.find(d=>d[0]===k);return x?x[1]:null}
 function emRA(){const L=emVis(emList()),live=em&&em.live&&em.live.s;let h=emStand();if(!L.length){$("eA").innerHTML=h;return}
