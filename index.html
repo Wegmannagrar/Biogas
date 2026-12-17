@@ -426,7 +426,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="3.87";
+const APPV="3.88";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -665,7 +665,7 @@ function zwList(){zwNow();const L=zw.slice().sort((a,b)=>(b.d+b.t).localeCompare
 // Gassack-Messung am Parkregler funktioniert seit 16.12.2026 18 Uhr; ältere automatische Werte (fest 10 %) nicht verwenden
 const GS_SACK_OK=new Date("2026-12-16T18:00:00").getTime();
 const gsSkMeas=x=>x.s!=null&&(!/^(auto-|live$)/.test(x.id||"")||gsTs(x)>=GS_SACK_OK);
-const gsSk=x=>gsSkMeas(x)?x.s:x.h!=null&&x.h>0?100:null;
+const gsSk=x=>gsSkMeas(x)?x.s:x.h!=null&&x.h>0&&gsTs(x)<GS_SACK_OK?100:null;
 // Für Vorschau/Reserve: Haube + Gassack nur wenn gemessen (sonst steckt der Sack in der gelernten Reserve)
 const gsVs=x=>(x.h||0)/100*(cfg.gsH||0)+(gsSkMeas(x)?x.s/100*(cfg.gsS||0):0);
 const gsV=x=>(x.h!=null?x.h/100*(cfg.gsH||0):0)+(gsSk(x)!=null?gsSk(x)/100*(cfg.gsS||0):0);
@@ -677,7 +677,7 @@ const gsTs=x=>new Date(x.d+"T"+(x.t||"00:00")+":00").getTime();
 function gsSorted(){return gsm.slice().sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t))}
 function gsMorning(){const L=gsSorted().filter(x=>x.d===today());if(!L.length)return null;const pre=L.filter(x=>x.t<="08:30");return pre.length?pre[pre.length-1]:L[L.length-1]}
 let gsSel=null,gsEdit=null;
-function gsNow(){if(gsEdit)return;if(!$("gsd").dataset.user)$("gsd").value=today();if(!$("gst").dataset.user&&document.activeElement!==$("gst"))$("gst").value=hhmm()}
+function gsNow(){if(gsEdit)return;if(!$("gsd").dataset.user)$("gsd").value=today();if(!$("gst").dataset.user&&document.activeElement!==$("gst"))$("gst").value=hhmm();if(document.activeElement!==$("gss"))gssLock()}
 // Vorschau: Speicher Viertelstunde für Viertelstunde nach e2m-Fahrplan
 const gsDk=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 // mittlerer Gasverbrauch (m³/h) zwischen zwei Zeitpunkten laut e2m-Fahrplan; null wenn der Plan Lücken hat
@@ -1289,13 +1289,15 @@ $("zwsave").onclick=()=>{let v=num($("zwv").value);if(v!=null)v=Math.round(v);if
  zw=zw.filter(y=>y.id!==x.id);zw.push(x);cache();zwReset();zwList();$("zwmsg").textContent=ed?"✓ Änderung gespeichert":"✓ Gespeichert";setTimeout(()=>$("zwmsg").textContent="",3000);
  if(GS)run("addZw",x).then(apply).catch(fail)};
 ["gsd","gst"].forEach(k=>$(k).addEventListener("input",()=>{$(k).dataset.user=1}));
-function gssLock(){const h=num($("gsh").value),on=h!=null&&h>0;if(!$("gss").dataset.user){if(on)$("gss").value="100";else if($("gss").dataset.auto)$("gss").value="";$("gss").dataset.auto=on?1:""}$("gssi").textContent=on&&!$("gss").dataset.user?"Gassack auf 100 % gesetzt, weil Gas in der Haube ist – bei Bedarf ändern.":""}
+// Vorschlag für den Gassack: zuletzt gemessener Wert vom Parkregler (nicht älter als 3 Stunden)
+function gsSkLast(){const L=(gsm||[]).filter(x=>x.s!=null&&gsSkMeas(x)&&/^(auto-|live$)/.test(x.id||"")&&Date.now()-gsTs(x)<3*36e5).sort((a,b)=>gsTs(b)-gsTs(a));return L[0]||null}
+function gssLock(){const z=gsSkLast();if(!$("gss").dataset.user){if(z)$("gss").value=String(z.s).replace(".",",");else if($("gss").dataset.auto)$("gss").value="";$("gss").dataset.auto=z?1:""}$("gssi").textContent=z&&!$("gss").dataset.user?`Gassack ${f(z.s)} % vom Parkregler (${z.t} Uhr) – bei Bedarf ändern.`:""}
 $("gss").addEventListener("input",()=>{$("gss").dataset.user=1;$("gssi").textContent=""});
 $("gsh").addEventListener("input",gssLock);setInterval(()=>{if(!gsEdit)gsNow()},20000);
 document.querySelectorAll("#gsm [data-m]").forEach(b=>b.onclick=()=>{gsSel=+b.dataset.m;document.querySelectorAll("#gsm [data-m]").forEach(c=>c.className=c===b?"on":"")});
 $("gssave").onclick=()=>{const h=num($("gsh").value),sk=num($("gss").value);if(h==null&&sk==null){$("gsmsg").textContent="Bitte mindestens einen Wert in % eintragen.";return}
  if((h!=null&&(h<0||h>100))||(sk!=null&&(sk<0||sk>100))){$("gsmsg").textContent="Werte bitte zwischen 0 und 100 %.";return}
- const ed=gsEdit,x={id:ed||Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:$("gsd").value||today(),t:$("gst").value||hhmm(),h,s:sk!=null?sk:h!=null&&h>0?100:null,m:String(gsSel||0)};
+ const ed=gsEdit,x={id:ed||Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:$("gsd").value||today(),t:$("gst").value||hhmm(),h,s:sk!=null?sk:(gsSkLast()||{}).s??null,m:String(gsSel||0)};
  gsm=gsm.filter(y=>y.id!==x.id);gsm.push(x);cache();gsEdit=null;$("gsh").value="";$("gss").value="";delete $("gss").dataset.user;delete $("gss").dataset.auto;gssLock();delete $("gsd").dataset.user;delete $("gst").dataset.user;$("gssave").textContent="Gasstand speichern";gsRender();table();
  $("gsmsg").textContent=`✓ ${f(gsV(x))} m³ gespeichert`;setTimeout(()=>$("gsmsg").textContent="",3000);
  if(GS)run("addGs",x).then(apply).catch(fail)};
