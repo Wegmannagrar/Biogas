@@ -432,7 +432,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="4.11";
+const APPV="4.15";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -743,11 +743,11 @@ function gsHistHtml(L){const now=Date.now(),x0=now-gsHr*36e5,P=L.filter(x=>gsTs(
  const chips=[24,48,168,504].map(v=>`<button data-gshr="${v}" class="${v===gsHr?"on":""}">${v===168?"7 Tage":v===504?"3 Wochen":v+" h"}</button>`).join("");
  let h=`<details open style="margin-top:8px"><summary>Verlauf Gasstand</summary><div class="seg" style="margin:6px 0">${chips}</div>`;
  if(P.length<2)return h+'<p class="mu">Noch zu wenige Gasstände in diesem Zeitraum.</p></details>';
- const W=320,H=80,X=t=>Math.max(0,Math.min(W,(t-x0)/(now-x0)*W)),Y=v=>H-Math.max(0,Math.min(100,v))/100*H;
+ const W=320,H=80,X=t=>Math.max(0,Math.min(W,(t-x0)/(now-x0)*W)),Y=v=>H-Math.max(0,Math.min(100,v))/100*(H-7);
  const ln=g=>{let pr=null;return P.map(x=>({t:gsTs(x),v:g(x)})).filter(p=>p.v!=null).map(p=>{const m=pr==null||p.t-pr>100*6e4?"M":"L";pr=p.t;return m+X(p.t).toFixed(1)+","+Y(p.v).toFixed(1)}).join("")};
  const gaps=[];for(let i=1;i<P.length;i++){const a=gsTs(P[i-1]),b=gsTs(P[i]);if(b-a>100*6e4)gaps.push([a,b])}
  const ticks=gsTicks(x0,now,X,H);
- [25,50,75].forEach(v=>ticks.push(`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".06"/><text x="2" y="${Y(v)-2}" font-size="7" fill="currentColor" fill-opacity=".45">${v}%</text>`));
+ [25,50,75,100].forEach(v=>ticks.push(`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity="${v===100?.15:.06}"/><text x="2" y="${Y(v)-2}" font-size="7" fill="currentColor" fill-opacity=".45">${v}%</text>`));
  const man=P.filter(x=>!/^(auto-|live$)/.test(x.id)).map(x=>`<circle cx="${X(gsTs(x))}" cy="${Y(x.h)}" r="2.5" fill="var(--ac)" stroke="#fff" stroke-width="1"/>`).join("");
  h+=`<svg viewBox="0 0 ${W} ${H+12}" style="width:100%;height:auto;display:block;color:var(--fg)" role="img" aria-label="Verlauf Gasstand">${ticks.join("")}${gaps.map(g=>`<rect x="${X(g[0])}" y="0" width="${Math.max(1,X(g[1])-X(g[0]))}" height="${H}" fill="currentColor" fill-opacity=".05"/>`).join("")}<path d="${ln(gsSk)}" fill="none" stroke="#8d6e63" stroke-width=".8" stroke-dasharray="3 2" stroke-linejoin="round"/><path d="${ln(x=>x.h)}" fill="none" stroke="var(--ac)" stroke-width=".9" stroke-linejoin="round"/>${man}<g id="ghCur" style="display:none"><line y1="0" y2="${H}" stroke="currentColor" stroke-opacity=".5"/></g><rect width="${W}" height="${H}" fill="transparent" id="ghHit" style="cursor:crosshair;touch-action:pan-y"/></svg>
  <p class="mu" id="ghTip" style="margin:2px 0 4px;min-height:1.2em"><span style="color:var(--ac)">━</span> Gashaube · <span style="color:#8d6e63">┅</span> Gassack · ● von Hand · Auf die Kurve tippen für einen Wert.${gaps.length?` · Graue Flächen: ${gaps.length}× kein Wert vom Parkregler`:""}</p></details>`;
@@ -789,8 +789,8 @@ function gsFlows(x0,now){if(gsWx&&gsWx._f&&gsWx._f.k===x0+"|"+gsm.length)return 
  for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],ta=gsTs(a),tb=gsTs(b),dt=(tb-ta)/36e5;if(dt<.4||dt>3)continue;let c=null,src="";
   if(K){let sw=0,sd=0;K.forEach(p=>{if(p[0]>ta&&p[0]<=tb+3e5){const d=Math.min(p[2],p[0]-ta);sw+=p[1]*d;sd+=d}});if(sd>=.6*(tb-ta)){c=sw/sd/k;src="m"}}
   if(c==null){const pc=gsPlanCons(ta,tb);if(pc!=null){c=pc;src="p"}}if(c==null)continue;
-  const sOk=gsSkMeas(a)&&gsSkMeas(b),z=sOk?c+(b.s-a.s)/100*(cfg.gsS||0)/dt:null,hOk=sOk&&a.h>0&&b.h>0&&a.h<99&&b.h<99,pr=hOk?z+(b.h-a.h)/100*(cfg.gsH||0)/dt:null;
-  F.push({t:(ta+tb)/2,c,z,p:pr,src,full:sOk&&(a.s>=99||b.s>=99)})}
+  const sOk=gsSkMeas(a)&&gsSkMeas(b),z=sOk?c+(b.s-a.s)/100*(cfg.gsS||0)/dt:null,hOk=sOk&&!(a.h>=100&&b.h>=100),pr=hOk?z+(b.h-a.h)/100*(cfg.gsH||0)/dt:null;
+  F.push({t:(ta+tb)/2,c,z,p:pr,src,full:sOk&&(a.s>=99||b.s>=99),h0:a.h===0&&b.h===0,hf:a.h>=99||b.h>=99})}
  // leicht glätten (3 Abschnitte), weil die Prozentwerte nur ganzzahlig kommen
  const sm=key=>F.map((x,i)=>{if(x[key]==null)return null;const N=[F[i-1],x,F[i+1]].filter(y=>y&&y[key]!=null&&Math.abs(y.t-x.t)<=3.5*36e5);return N.reduce((s,y)=>s+y[key],0)/N.length});
  const Z=sm("z"),P=sm("p");F.forEach((x,i)=>{x.zs=Z[i];x.ps=P[i]});if(gsWx)gsWx._f={k:x0+"|"+gsm.length,v:F};return F}
@@ -800,6 +800,11 @@ function gsEvHtml(E){const nS=gsWx&&gsWx.soll?Object.keys(gsWx.soll).length:0,C=
  else{const B=[["unter 5 °C",-99,5],["5–10 °C",5,10],["über 10 °C",10,99]],R=E.filter(e=>e.k!=="g"&&e.temp!=null);if(R.length>=3)h+=`<p class="mu">Wegen Gasmangel nach Außentemperatur: ${B.map(b=>`${b[0]}: <b>${R.filter(e=>e.temp>=b[1]&&e.temp<b[2]).length}×</b>`).join(" · ")}</p>`;
   h+=E.slice().reverse().map(e=>`<div class="chip" style="align-items:flex-start"><div><b><span style="color:${C[e.k]}">●</span> ${tlab(e.t0)}–${new Date(e.t1).toTimeString().slice(0,5)} Uhr</b><div class="mu">${esc(e.mot)} ${f(e.okw)} → ${f(e.mkw)} kW · ${T[e.k]}<br>Sack ${e.s!=null?f(e.s)+" %":"–"} · Haube ${e.h!=null?f(e.h)+" %":"–"}${e.temp!=null?" · "+f(e.temp,1)+" °C":""}</div></div></div>`).join("")}
  return h+`<p class="mu" style="font-size:.72rem">Rot: Gas wäre in der Haube, kommt aber nicht rüber · Orange: Gas wirklich knapp · Grau: Sack war nicht leer.</p></details>`}
+// Gashaube = Kugelkappe (Höhe 1/3 des Durchmessers), Füllstand über ein Seil auf der Folie gemessen:
+// der Seilweg wächst anfangs kaum und oben stark – deshalb Anzeige-% in Volumen-% umrechnen (Tabelle 0…100 %)
+const GS_CAP=(()=>{const H=2/3,cap=h=>Math.PI*h*(3+h*h)/6,arc=h=>{if(h<1e-9)return 2;const R=(1+h*h)/(2*h);return 2*R*Math.asin(1/R)},Vf=cap(H),dA=arc(H)-2,N=4000,P=[],V=[],T=[];
+ for(let i=0;i<=N;i++){const h=H*i/N;P.push((arc(h)-2)/dA*100);V.push(cap(h)/Vf*100)}let j=0;for(let p=0;p<=100;p++){while(j<N-1&&P[j+1]<p)j++;const f=P[j+1]>P[j]?Math.max(0,Math.min(1,(p-P[j])/(P[j+1]-P[j]))):0;T.push(V[j]+(V[j+1]-V[j])*f)}T[100]=100;return T})();
+const gsHv=p=>{p=Math.max(0,Math.min(100,+p||0));const i=Math.min(99,Math.floor(p)),f=p-i;return GS_CAP[i]+(GS_CAP[i+1]-GS_CAP[i])*f};
 function gsNice(v){const e=Math.pow(10,Math.floor(Math.log10(Math.max(1e-9,v)))),m=v/e;return(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*e}
 function gsFlowHtml(x0,now,W,X){return `<details open style="margin-top:8px"><summary>Gasfluss &amp; Wetter</summary><div id="gsflow">${gsFlowInner(x0,now,W,X)}</div></details>`}
 function gsFlowPaint(){const el=document.getElementById("gsflow");if(!el||!window._gsH)return;const now=Date.now(),x0=now-gsHr*36e5,W=320,X=t=>Math.max(0,Math.min(W,(t-x0)/(now-x0)*W));el.innerHTML=gsFlowInner(x0,now,W,X);gsFlowBind()}
@@ -824,13 +829,13 @@ function gsFlowInner(x0,now,W,X){if(!gsWx)return '<p class="mu">Lade Motorleistu
  else h+=`<p class="mu">${wx&&wx.err?"⚠️ "+esc(wx.err):gsWx.err?"⚠️ Nicht geladen: "+esc(gsWx.err):"Keine Wetterdaten für diesen Zeitraum."}</p>`;
  h+=`<p class="mu" id="gfTip" style="min-height:1.2em;margin:2px 0 4px;color:var(--fg)"></p>`+gsEvHtml(window._gsE||[]);
  const nP=F.filter(x=>x.src==="p").length;
- h+=`<details style="margin:4px 0"><summary>So liest man das</summary><p class="mu">Der <b>Verbrauch</b> kommt aus der gemessenen Leistung beider BHKW (inkl. Eigenstrom) geteilt durch ${f(gsKwhM3(),2)} kWh je m³ Gas${nP?` – für ${nP} Abschnitt(e) ohne Strommessung aus dem e2m-Fahrplan`:""}. Der <b>Zufluss zum Gassack</b> ist Verbrauch plus Änderung im Sack, die <b>Gasproduktion</b> zusätzlich plus Änderung in der Haube (nur wenn die Haube zwischen 1 und 98 % steht).</p><p class="mu">Fällt der Zufluss unter den Verbrauch, während die Produktion gleich bleibt, ist das Gas zwar da, kommt aber nicht schnell genug aus der Haube zum Sack. Fällt auch die Produktion, entsteht weniger Gas.</p>${wx&&wx.st?`<p class="mu">Wetter: DWD-Station ${esc(wx.st.n)}${wx.st.km!=null?" ("+f(wx.st.km,1)+" km entfernt)":""}, über Bright Sky. Standort unter Einstellungen → Gasspeicher änderbar.</p>`:""}</details>`;
+ h+=`<details style="margin:4px 0"><summary>So liest man das</summary><p class="mu">Der <b>Verbrauch</b> kommt aus der gemessenen Leistung beider BHKW (inkl. Eigenstrom) geteilt durch ${f(gsKwhM3(),2)} kWh je m³ Gas${nP?` – für ${nP} Abschnitt(e) ohne Strommessung aus dem e2m-Fahrplan`:""}. Der <b>Zufluss zum Gassack</b> ist Verbrauch plus Änderung im Sack, die <b>Gasproduktion</b> zusätzlich plus Änderung in der Haube (nicht, wenn die Haube die ganze Stunde bei 100 % stand). Steht die Haube bei 0 %, kann unter der Folie noch etwas Restgas sein, das nicht gemessen wird; ist der Speicher voll, läuft Gas evtl. über die Fackel – an diesen Stellen ist die Produktion etwas unsicherer, das steht dann beim Antippen dabei.</p><p class="mu">Fällt der Zufluss unter den Verbrauch, während die Produktion gleich bleibt, ist das Gas zwar da, kommt aber nicht schnell genug aus der Haube zum Sack. Fällt auch die Produktion, entsteht weniger Gas.</p>${wx&&wx.st?`<p class="mu">Wetter: DWD-Station ${esc(wx.st.n)}${wx.st.km!=null?" ("+f(wx.st.km,1)+" km entfernt)":""}, über Bright Sky. Standort unter Einstellungen → Gasspeicher änderbar.</p>`:""}</details>`;
  window._gsF={F,WP,X,x0,now};return h}
 function gsFlowBind(){document.querySelectorAll("#gsflow .gfhit").forEach(hit=>{const svg=hit.ownerSVGElement;
  const show=e=>{const G=window._gsF;if(!G)return;const b=svg.getBoundingClientRect(),cx=((e.touches?e.touches[0].clientX:e.clientX)-b.left)/b.width*320,t=G.x0+cx/320*(G.now-G.x0);
   const nb=(A,fn)=>{let best=null,bd=1e18;A.forEach(x=>{const d=Math.abs(fn(x)-t);if(d<bd){bd=d;best=x}});return bd<=2*36e5?best:null};const a=nb(G.F,x=>x.t),w=nb(G.WP,p=>p[0]);
   document.querySelectorAll("#gsflow .gfcur").forEach(g=>{g.style.display="";const l=g.querySelector("line");l.setAttribute("x1",G.X(t));l.setAttribute("x2",G.X(t))});
-  const P=[];if(a){P.push("Motoren "+f(a.c)+" m³/h");if(a.zs!=null)P.push("Zufluss Sack "+f(a.zs)+" m³/h"+(a.full?" (Sack voll)":""));if(a.ps!=null)P.push("Produktion "+f(a.ps)+" m³/h")}if(w){if(w[1]!=null)P.push(f(w[1],1)+" °C");if(w[2]!=null)P.push(f(w[2])+" hPa")}const ev=(window._gsE||[]).find(e=>t>=e.t0-3e5&&t<=e.t1+3e5);if(ev)P.push(`⚠️ ${esc(ev.mot)} unter Plan`);
+  const P=[];if(a){P.push("Motoren "+f(a.c)+" m³/h");if(a.zs!=null)P.push("Zufluss Sack "+f(a.zs)+" m³/h"+(a.full?" (Sack voll)":""));if(a.ps!=null)P.push("Produktion "+f(a.ps)+" m³/h"+(a.h0?" (Haube 0 % – Restgas unter der Folie nicht messbar)":a.hf?" (Speicher voll – Gas über die Fackel nicht gemessen)":""))}if(w){if(w[1]!=null)P.push(f(w[1],1)+" °C");if(w[2]!=null)P.push(f(w[2])+" hPa")}const ev=(window._gsE||[]).find(e=>t>=e.t0-3e5&&t<=e.t1+3e5);if(ev)P.push(`⚠️ ${esc(ev.mot)} unter Plan`);
   document.getElementById("gfTip").innerHTML=`<b>${tlab(t)} Uhr</b>${P.length?" · "+P.join(" · "):""}`};
  hit.addEventListener("pointerdown",show);hit.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons)show(e)});hit.addEventListener("touchmove",show,{passive:true})})}
 function gsCurBind(){const hit=document.getElementById("gsHit");if(!hit||!window._gsS)return;const {S,W,X,Y}=window._gsS,svg=hit.ownerSVGElement;
