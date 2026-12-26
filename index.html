@@ -447,7 +447,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="4.27";
+const APPV="4.28";
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -1265,10 +1265,14 @@ function emRA(){const L=emVis(emList()),live=em&&em.live&&em.live.s;let h=emStan
  if(gT!=null){const r=anl-oth;h+=`<h3 style="display:flex;justify-content:space-between"><span>Nicht einzeln gemessen</span><span>${kW(Math.max(0,r))} kW</span></h3><p class="mu">Verbrauch der Anlage ${kW(anl)} kW minus Shellys der Anlage ${kW(oth)} kW (ohne BHKW-Eigenstrom)${r<0?" – die Shellys zeigen gerade mehr als der Gesamtzähler (Hochrechnung bei ungleich belasteten Phasen)":""}.</p>`}
  h+=`<p class="mu" style="margin-top:6px">Zum Aufklappen der 24-Stunden-Kurve auf eine Zeile tippen.</p><p class="mu" style="margin-top:10px">Motoren: eine Phase gemessen und hochgerechnet (meist ×3, Trockner und Rotocut ×9 wie bei Stromfee; änderbar unter „Messstellen zuordnen“). Generator, PV und BGA Gesamt kommen von den Emonio-Zählern. Die PV hängt auf der Bezugsseite.</p>`;$("eA").innerHTML=h;emBindRows()}
 function emDays(){const T=(em&&em.tage)||[],now=new Date(),k=d=>d.toLocaleDateString("sv-SE"),today=k(now),y=new Date(now);y.setDate(y.getDate()-1);
- if(emPer==="h")return T.filter(d=>d[0]===today);if(emPer==="g")return T.filter(d=>d[0]===k(y));if(emPer==="j")return T.filter(d=>d[0].slice(0,4)===today.slice(0,4));if(/^\d{4}-\d\d$/.test(emPer))return T.filter(d=>d[0].slice(0,7)===emPer);
+ if(emPer==="h")return T.filter(d=>d[0]===today);if(emPer==="g")return T.filter(d=>d[0]===k(y));if(emPer==="j")return T.filter(d=>d[0].slice(0,4)===today.slice(0,4));if(/^\d{4}-\d\d$/.test(emPer))return T.filter(d=>d[0].slice(0,7)===emPer);if(/^d:/.test(emPer)){const[a,b]=emPer.slice(2).split("|");return T.filter(d=>d[0]>=a&&d[0]<=(b||a))}
  const s=new Date(now);s.setDate(s.getDate()-(+emPer-1));const sk=k(s);return T.filter(d=>d[0]>=sk)}
 function emRB(){const T=(em&&em.tage)||[];const mons=[...new Set(T.map(d=>d[0].slice(0,7)))].sort().reverse();
  let h=`<div class="seg">${[["h","Heute"],["g","Gestern"],["7","7 Tage"],["30","30 Tage"],["j","Jahr"]].map(([v,t])=>`<button data-ep="${v}" class="${emPer===v?"on":""}" style="font-size:.8rem;padding:8px 2px">${t}</button>`).join("")}</div>`;
+ {const[dd,db]=/^d:/.test(emPer)?emPer.slice(2).split("|"):["",""],mn=T.length?T.map(d=>d[0]).sort()[0]:"",lim=`${mn?` min="${mn}"`:""} max="${today()}"`;
+ const bs='style="flex:0 0 44px;width:44px;padding:8px 0;margin:0"',is='style="flex:1;min-width:0;width:auto;margin:0;padding:8px"';
+ h+=`<div style="margin:10px 0 4px"><div class="mu" style="margin-bottom:4px">Tag oder Zeitraum wählen</div><div style="display:flex;gap:6px;align-items:center"><button class="g" data-emd="-1" ${bs} aria-label="Tag zurück">‹</button><input id="emday" type="date" aria-label="von" value="${dd||""}"${lim} ${is}><span class="mu">bis</span><input id="emday2" type="date" aria-label="bis" value="${db||""}"${lim} ${is}><button class="g" data-emd="1" ${bs} aria-label="Tag vor">›</button></div>${db?'<button class="g" id="emday2x" style="width:auto;padding:4px 10px;margin:6px 0 0;font-size:.8rem">nur einen Tag</button>':'<div class="mu" style="font-size:.72rem;margin-top:3px">„bis“ leer lassen = nur dieser eine Tag</div>'}</div>`}
+
  if(mons.length>1)h+=`<div class="row"><label for="emmon">Monat</label><select id="emmon"><option value="">–</option>${mons.map(m=>`<option value="${m}"${emPer===m?" selected":""}>${new Date(m+"-15").toLocaleDateString("de-DE",{month:"long",year:"numeric"})}</option>`).join("")}</select></div>`;
  const D=emDays(),L=emVis(emList());if(!T.length){$("eB").innerHTML=h+emStand();emBindB();return}
  if(!D.length){$("eB").innerHTML=h+'<p class="mu">Für diesen Zeitraum gibt es noch keine Werte.</p>';emBindB();return}
@@ -1285,7 +1289,10 @@ function emRB(){const T=(em&&em.tage)||[];const mons=[...new Set(T.map(d=>d[0].s
   h+=`<h3 style="display:flex;justify-content:space-between"><span>${esc(c)}</span><span>${f(gs)} kWh${emEx(c)?" · nicht im Eigenbedarf":" · "+(tot?f(gs/tot*100):0)+" %"}</span></h3>`+G2.sort((a,b)=>b.e-a.e).map(x=>li(esc(x.s.n),x.e,emEx(c)?null:tot?x.e/tot*100:0)).join("")});
  if(gT!=null)h+=`<h3 style="display:flex;justify-content:space-between"><span>Nicht einzeln gemessen</span><span>${f(Math.max(0,anl-oth))} kWh · ${tot?f(Math.max(0,anl-oth)/tot*100):0} %</span></h3>`;
  const f0=T[0][0];h+=`<p class="mu" style="margin-top:10px">Aus den Zählerständen der Shellys und Emonios. Werte ab ${f0.slice(8)}.${f0.slice(5,7)}.${f0.slice(0,4)}.</p>`;$("eB").innerHTML=h;emBindB()}
-function emBindB(){document.querySelectorAll("#eB [data-ep]").forEach(b=>b.onclick=()=>{emPer=b.dataset.ep;emRB()});const m=$("emmon");if(m)m.onchange=()=>{if(m.value){emPer=m.value;emRB()}}}
+function emBindB(){document.querySelectorAll("#eB [data-ep]").forEach(b=>b.onclick=()=>{emPer=b.dataset.ep;emRB()});
+ const dy=$("emday"),d2=$("emday2"),setR=()=>{let a=dy.value,b=d2.value;if(!a&&b){a=b;b=""}if(!a)return;if(b&&b<a){const t=a;a=b;b=t}emPer="d:"+a+(b&&b!==a?"|"+b:"");emRB()};
+ if(dy){dy.onchange=setR;d2.onchange=setR;if($("emday2x"))$("emday2x").onclick=()=>{d2.value="";setR()};
+  document.querySelectorAll("#eB [data-emd]").forEach(b=>b.onclick=()=>{const cur=/^d:/.test(emPer)?emPer.slice(2).split("|")[0]:emPer==="g"?dS(today(),1):today();const nx=dS(cur,-(+b.dataset.emd));if(nx>today())return;emPer="d:"+nx;emRB()})}const m=$("emmon");if(m)m.onchange=()=>{if(m.value){emPer=m.value;emRB()}}}
 function emRC(){const L=emVis(emList());const ch=[24,48,168].map(v=>`<button data-eh="${v}" class="${v===emHr?"on":""}">${v===168?"7 Tage":v+" h"}</button>`).join("");
  let h=`<div class="seg">${ch}</div><div class="row"><label for="emsel">Messstelle</label><select id="emsel"><option value="*">Eigenbedarf gesamt</option>${L.some(s=>s.c==="Erzeugung")?`<option value="c:Erzeugung"${emSel==="c:Erzeugung"?" selected":""}>Erzeugung gesamt (BHKW + PV)</option>`:""}${EMCAT.map(c=>L.some(s=>s.c===c)?`<option value="c:${esc(c)}"${emSel==="c:"+c?" selected":""}>Bereich ${esc(c)}</option>`:"").join("")}${L.map(s=>`<option value="${esc(s.k)}"${emSel===s.k?" selected":""}>${esc(s.n)}</option>`).join("")}</select></div>`;
  const V=em&&em.vh===emHr&&em.verlauf;if(!V){$("eC").innerHTML=h+'<p class="mu">Lade Verlauf …</p>';emBindC();return}
