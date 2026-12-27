@@ -73,6 +73,12 @@ nav button:active .pi{transform:scale(.92)}
 nav button.on{color:var(--ac);background:transparent}
 nav button.on .pi{background:var(--ac2)}
 nav button.on .ic{stroke-width:2.2}
+
+/* Einstellungen: kompakte Felder nebeneinander */
+#set .sh{font-size:1.05rem;margin:0 0 8px}#set details>summary.sh{cursor:pointer;font-weight:700;color:var(--tx)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:4px 0 10px;align-items:end}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}.fld label{font-size:.86rem;font-weight:600;display:flex;flex-direction:column;gap:1px}
+.fld label .mu{font-size:.72rem;font-weight:400}.fld input{width:100%;margin:0;box-sizing:border-box}
 /* Kopf: Zeichen (Zahnrad, Flamme, 2009) links, Name rechts – tagsüber und nachts gleich */
 .brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 4px}
 .brand h1{font-size:1.55rem;letter-spacing:.01em;margin:0;white-space:nowrap}
@@ -315,6 +321,8 @@ details.emrow>summary{list-style:none;cursor:pointer;display:block;color:inherit
 <h3 style="margin-top:14px">Bilanz: geliefert ↔ verfüttert</h3>
 <div class="row"><label for="bilv">seit</label><input type="date" id="bilv"></div>
 <div id="bil"></div>
+<h3 style="margin-top:16px">Gülle-Bilanz aus der Füllhöhe</h3>
+<div id="gbil"></div>
 </div>
 </div>
 </div>
@@ -370,39 +378,45 @@ details.emrow>summary{list-style:none;cursor:pointer;display:block;color:inherit
 <div id="devlist"><p class="mu">Wird geladen …</p></div>
 <button class="g" id="devall">Alle Geräte abmelden</button>
 </div>
-<div class="card" id="set">
-<h2>Substrate</h2>
+<div id="set">
+<details class="card" open><summary class="sh">🌾 Substrate</summary>
 <p class="mu">Biogasertrag in m³ pro t Frischmasse, Methangehalt in %, Preis in € pro t. Bitte mit euren Laborwerten anpassen.</p>
 <div id="params"></div>
 <button class="g" id="addsub">＋ Weiteres Substrat hinzufügen</button>
-<h3>Anlage &amp; Preise</h3>
-<div class="row"><label for="prc">Strompreis (ct/kWh)</label><input id="prc" type="text" inputmode="decimal"></div>
-<div class="row"><label for="vf">Netz-Anteil der e2m-Planung (%)<div class="mu">Planung (Erzeugung) → Netzanschluss, bei euch ca. 97,33 %</div></label><input id="vf" type="text" inputmode="decimal"></div>
-<div class="row"><label for="pinst">Installierte Leistung (kW)</label><input id="pinst" type="text" inputmode="decimal"></div>
-<div class="row"><label for="wd">Mindestanteil Wirtschaftsdünger (%)</label><input id="wd" type="text" inputmode="decimal"></div>
-<h3>Gasspeicher &amp; Motoren</h3>
-<div class="row"><label for="gsH">Gashaube (m³)</label><input id="gsH" type="text" inputmode="numeric" pattern="[0-9]*"></div>
-<div class="row"><label for="gsS">Gassack (m³)</label><input id="gsS" type="text" inputmode="numeric" pattern="[0-9]*"></div>
-<div class="row"><label for="wxOrt">Wetter-Standort (Breite; Länge)<div class="mu">für Außentemperatur &amp; Luftdruck im Gasfluss – leer = Möhnesee</div></label><input id="wxOrt" type="text" inputmode="decimal" autocomplete="off" placeholder="51,497; 8,128"></div>
-<button class="g" id="wxGps" type="button">📍 Hier bin ich – Standort vom Handy übernehmen</button><p class="mu" id="wxMsg" style="margin:4px 0 8px"></p>
-<div class="row" hidden><label for="gsZ">Ziel-Füllstand morgens (%)<div class="mu">darüber: mehr anmelden, darunter: weniger</div></label><input id="gsZ" type="text" inputmode="numeric" pattern="[0-9]*"></div>
-<div class="row"><label for="mk1">Motor 1 angemeldet (kW)</label><input id="mk1" type="text" inputmode="numeric" pattern="[0-9]*"></div>
-<div class="row"><label for="mk2">Motor 2 angemeldet (kW)</label><input id="mk2" type="text" inputmode="numeric" pattern="[0-9]*"></div>
-<h3>Mist-Lagerung</h3>
-<div class="row"><label for="mistV">Energieverlust gelagerter Mist (% pro Woche)<div class="mu">ab der 2. Woche, höchstens 30 %; 0 = aus. Gilt für Mist mit erfassten Lieferungen.</div></label><input id="mistV" type="text" inputmode="decimal"></div>
-<h3>Dosierer</h3>
-<div class="row"><label for="dmg">Menge pro Fütterung (kg)<div class="mu">leer = keine Füllmenge anzeigen</div></label><input id="dmg" type="text" inputmode="numeric" pattern="[0-9]*"></div>
-<div class="row"><label for="dint">Intervall (Stunden)</label><input id="dint" type="text" inputmode="decimal"></div>
-<div class="row"><label for="dst">Erste Fütterung am Tag</label><input id="dst" type="time"></div>
-<h3>Berechnung</h3>
+</details>
+<div class="card"><h2 class="sh">⚡ Anlage &amp; Preise</h2><div class="g2">
+<div class="fld"><label for="prc">Strompreis<span class='mu'>ct/kWh</span></label><input id="prc" type="text" inputmode="decimal"></div>
+<div class="fld"><label for="pinst">Installierte Leistung<span class='mu'>kW</span></label><input id="pinst" type="text" inputmode="decimal"></div>
+<div class="fld"><label for="vf">Netz-Anteil e2m-Planung<span class='mu'>% · bei euch ca. 97,33</span></label><input id="vf" type="text" inputmode="decimal"></div>
+<div class="fld"><label for="wd">Mindestanteil Wirtschaftsdünger<span class='mu'>%</span></label><input id="wd" type="text" inputmode="decimal"></div>
+</div></div>
+<div class="card"><h2 class="sh">🔥 Gasspeicher &amp; Motoren</h2><div class="g2">
+<div class="fld"><label for="gsH">Gashaube<span class='mu'>m³ netto</span></label><input id="gsH" type="text" inputmode="numeric" pattern="[0-9]*"></div>
+<div class="fld"><label for="gsS">Gassack<span class='mu'>m³</span></label><input id="gsS" type="text" inputmode="numeric" pattern="[0-9]*"></div>
+<div class="fld"><label for="mk1">Motor 1 angemeldet<span class='mu'>kW</span></label><input id="mk1" type="text" inputmode="numeric" pattern="[0-9]*"></div>
+<div class="fld"><label for="mk2">Motor 2 angemeldet<span class='mu'>kW</span></label><input id="mk2" type="text" inputmode="numeric" pattern="[0-9]*"></div>
+</div>
+<div class="row" hidden><label for="gsZ">Ziel-Füllstand morgens (%)</label><input id="gsZ" type="text" inputmode="numeric" pattern="[0-9]*"></div>
+<div class="fld" style="margin-top:4px"><label for="wxOrt">Wetter-Standort<span class="mu">Breite; Länge – leer = Möhnesee</span></label><div style="display:flex;gap:8px"><input id="wxOrt" type="text" inputmode="decimal" autocomplete="off" placeholder="51,497; 8,128" style="flex:1;min-width:0"><button class="g" id="wxGps" type="button" style="flex:0 0 auto;width:auto;margin:0;padding:8px 12px">📍 Hier</button></div></div><p class="mu" id="wxMsg" style="margin:4px 0 0"></p>
+</div>
+<div class="card"><h2 class="sh">🌽 Dosierer &amp; Mist</h2><div class="g2">
+<div class="fld"><label for="dmg">Menge pro Fütterung<span class='mu'>kg · leer = aus</span></label><input id="dmg" type="text" inputmode="numeric" pattern="[0-9]*"></div>
+<div class="fld"><label for="dint">Intervall<span class='mu'>Stunden</span></label><input id="dint" type="text" inputmode="decimal"></div>
+<div class="fld"><label for="dst">Erste Fütterung<span class='mu'>Uhrzeit</span></label><input id="dst" type="time"></div>
+<div class="fld"><label for="mistV">Verlust gelagerter Mist<span class='mu'>% pro Woche · 0 = aus</span></label><input id="mistV" type="text" inputmode="decimal"></div>
+</div></div>
+<details class="card"><summary class="sh">🧮 Berechnung</summary>
 <p class="mu" id="calst"></p>
 <button class="g" id="calnew" style="margin:0 0 10px">↻ Abgleich ab heute neu starten</button>
-<div class="row"><label for="kal">Kalibrierfaktor</label><input id="kal" type="text" inputmode="decimal"></div>
-<div class="row"><label for="hu">Methan-Heizwert (kWh/m³)</label><input id="hu" type="text" inputmode="decimal"></div>
-<div class="row"><label for="eta">Wirkungsgrad el. (%)</label><input id="eta" type="text" inputmode="decimal"></div>
-<div class="row"><label for="etat">Wirkungsgrad th. (%)</label><input id="etat" type="text" inputmode="decimal"></div>
+<div class="g2">
+<div class="fld"><label for="kal">Kalibrierfaktor<span class='mu'>1 = Standard</span></label><input id="kal" type="text" inputmode="decimal"></div>
+<div class="fld"><label for="hu">Methan-Heizwert<span class='mu'>kWh/m³</span></label><input id="hu" type="text" inputmode="decimal"></div>
+<div class="fld"><label for="eta">Wirkungsgrad el.<span class='mu'>%</span></label><input id="eta" type="text" inputmode="decimal"></div>
+<div class="fld"><label for="etat">Wirkungsgrad th.<span class='mu'>%</span></label><input id="etat" type="text" inputmode="decimal"></div>
+</div>
 <button class="g" id="reset">Auf Standard zurücksetzen</button>
-<p class="mu" style="text-align:center;margin-top:14px">App-Version 3.31 · 03.11.2026</p>
+</details>
+<p class="mu" id="setver" style="text-align:center;margin:6px 0 14px"></p>
 </div>
 </div>
 <div id="te" class="pane" hidden>
@@ -447,7 +461,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="4.25";
+const APPV="4.32";setTimeout(()=>{try{document.getElementById("setver").textContent="App-Version "+APPV}catch(e){}},0);
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -622,7 +636,38 @@ const qt=(n,kg)=>isGn(n)?f(kg/1000,1)+" m³":f(kg/1000,1)+" t";
 function bilRender(){if(!$("bil"))return;if(!$("bilv").value){let v="";try{v=localStorage.getItem("bg_bilv")||""}catch(e){}$("bilv").value=v||today().slice(0,8)+"01"}const v0=$("bilv").value;
  const rows=cfg.subs.map((s,i)=>{const fed=Object.keys(hist).filter(k=>k>=v0).reduce((a,k)=>a+((hist[k]||[])[i]||0),0),dl=del.filter(x=>x.a===s.n&&x.d>=v0).reduce((a,x)=>a+(x.n||0),0);return {s,fed,dl}}).filter(x=>x.fed>0||x.dl>0);
  $("bil").innerHTML=rows.length?`<table style="width:100%"><tr><th style="text-align:left">Substrat</th><th>geliefert</th><th>verfüttert</th><th>Differenz</th></tr>${rows.map(x=>{const d=x.dl-x.fed;return `<tr><td style="text-align:left">${esc(x.s.n.replace(/ \(.*\)/,""))}</td><td>${x.dl?qt(x.s.n,x.dl):"–"}</td><td>${qt(x.s.n,x.fed)}</td><td style="color:${!x.dl?"var(--mu)":d<0?"#e65100":"var(--ac)"}">${x.dl?(d>=0?"+":"−")+qt(x.s.n,Math.abs(d)):"keine Lieferung"}</td></tr>`}).join("")}</table><p class="mu">Plus: mehr geliefert als verfüttert, das Lager wächst. Minus: mehr verfüttert als geliefert, das Lager schrumpft – oder eine Lieferung fehlt.</p>`:'<p class="mu">Seit diesem Datum nichts geliefert oder verfüttert.</p>'}
-function stockRender(){if(!$("stock"))return;bilRender();
+// Gülle: einmal im Jahr Füllhöhe messen → Bestand in m³; zwischen zwei Messungen: Anfang + Lieferungen − Ende = tatsächlich verbraucht
+function gbVol(m){const B=cfg.gb||{H:6,V:400},h=m.top?B.H-m.h:m.h;return Math.max(0,Math.min(B.H,h))*B.V/B.H}
+function gbRender(){const el=$("gbil");if(!el)return;const gi=gI();if(gi<0){el.innerHTML='<p class="mu">Kein Substrat „Gülle“ in den Einstellungen.</p>';return}
+ cfg.gb=cfg.gb||{H:6,V:400};const B=cfg.gb,M=(cfg.gm||[]).slice().sort((a,b)=>a.d.localeCompare(b.d)),gn=cfg.subs[gi].n;
+ const lief=(a,b)=>del.filter(x=>x.a===gn&&x.d>=a&&x.d<b).reduce((s,x)=>s+(x.n||0),0)/1000,
+  pump=(a,b)=>Object.keys(hist).filter(k=>k>=a&&k<b).reduce((s,k)=>s+((hist[k]||[])[gi]||0),0)/1000;
+ let h=`<p class="mu">Runder Behälter: ${f(B.H,1)} m hoch${B.D?`, ${f(B.D,1)} m Durchmesser`:""}, ${f(B.V)} m³ Inhalt → 1 m Füllhöhe ≈ ${f(B.V/B.H,1)} m³. <a href="#" id="gbcfg">ändern</a></p>`;
+ h+=`<div class="row"><label for="gbd">Messung am</label><input type="date" id="gbd" value="${today()}"></div>
+ <div class="row"><label for="gbh">Füllhöhe (m)</label><input id="gbh" type="text" inputmode="decimal" placeholder="z. B. 3,4"></div>
+ <div class="seg" style="margin:4px 0 6px"><button data-gbt="0" class="${cfg.gbTop?"":"on"}" style="font-size:.8rem">vom Boden gemessen</button><button data-gbt="1" class="${cfg.gbTop?"on":""}" style="font-size:.8rem">Abstand von oben</button></div>
+ <button id="gbsave">Messung speichern</button><p class="mu" id="gbmsg"></p>`;
+ if(M.length){h+=M.slice().reverse().map(m=>`<div class="chip"><span>${m.d.slice(8)}.${m.d.slice(5,7)}.${m.d.slice(0,4)} · ${f(m.h,2)} m ${m.top?"von oben":"hoch"}</span><span><b>${f(gbVol(m))} m³</b> <button class="x" data-gbx="${m.d}" aria-label="Messung löschen">✕</button></span></div>`).join("");
+  const P=[];for(let i=1;i<M.length;i++)P.push([M[i-1],M[i]]);if(M.length)P.push([M[M.length-1],null]);
+  h+=P.reverse().map(([a,b])=>{const A=gbVol(a),Z=lief(a.d,b?b.d:"9999"),G=pump(a.d,b?b.d:"9999");const tt=`${a.d.slice(8)}.${a.d.slice(5,7)}.${a.d.slice(2,4)} – ${b?b.d.slice(8)+"."+b.d.slice(5,7)+"."+b.d.slice(2,4):"heute"}`;
+   if(b){const E=gbVol(b),V=A+Z-E,dv=V-G,fa=G>0?V/G:null;return `<div class="card" style="margin:8px 0;padding:10px"><b>${tt}</b><table style="width:100%;margin-top:6px">
+    <tr><td style="text-align:left">Anfangsbestand</td><td>${f(A)} m³</td></tr><tr><td style="text-align:left">+ Lieferungen Gülle</td><td>${f(Z)} m³</td></tr><tr><td style="text-align:left">− Endbestand</td><td>${f(E)} m³</td></tr>
+    <tr><td style="text-align:left"><b>= tatsächlich verbraucht</b></td><td><b>${f(V)} m³</b></td></tr><tr><td style="text-align:left">laut App gepumpt</td><td>${f(G)} m³</td></tr>
+    <tr><td style="text-align:left">Abweichung</td><td style="color:${Math.abs(dv)>0.05*Math.max(1,V)?"#e65100":"var(--ac)"}">${dv>=0?"+":"−"}${f(Math.abs(dv))} m³${fa?` (${dv>=0?"+":"−"}${f(Math.abs(fa-1)*100)} %)`:""}</td></tr></table>
+    ${fa&&Math.abs(fa-1)>0.05?`<p class="mu" style="margin:6px 0 0">${fa>1?"Es wurde mehr verbraucht als eingetragen":"Es wurde weniger verbraucht als eingetragen"} – pro Pumpvorgang eher das ${f(fa,2)}-Fache der eingetragenen Menge${gLast()?` (z. B. ${f(gLast()*fa,1)} statt ${f(gLast(),1)} m³)`:""}. Oder es fehlen Lieferungen bzw. Pumpvorgänge in der App.</p>`:""}</div>`}
+   const N=A+Z-G;return `<div class="card" style="margin:8px 0;padding:10px"><b>${tt} (läuft)</b><table style="width:100%;margin-top:6px"><tr><td style="text-align:left">Bestand bei der Messung</td><td>${f(A)} m³</td></tr><tr><td style="text-align:left">+ Lieferungen seitdem</td><td>${f(Z)} m³</td></tr><tr><td style="text-align:left">− laut App gepumpt</td><td>${f(G)} m³</td></tr><tr><td style="text-align:left"><b>= rechnerisch heute</b></td><td><b>${f(N)} m³</b> (≈ ${f(N/B.V*B.H,1)} m hoch)</td></tr></table></div>`}).join("")}
+ else h+='<p class="mu">Noch keine Messung. Trag die Füllhöhe vom Jahresanfang ein – ab der zweiten Messung rechnet die App den tatsächlichen Verbrauch aus.</p>';
+ h+='<p class="mu" style="font-size:.75rem">Lieferungen = alle Anlieferungen von Gülle in der App; gepumpt = alle Einträge unter „Gülle gepumpt“ bzw. Gülle in der Fütterung.</p>';
+ el.innerHTML=h;
+ document.querySelectorAll("#gbil [data-gbt]").forEach(b=>b.onclick=()=>{cfg.gbTop=b.dataset.gbt==="1";storeCfg();gbRender()});
+ $("gbsave").onclick=()=>{const v=num($("gbh").value),d=$("gbd").value;if(!(v>=0&&v<=B.H)){$("gbmsg").textContent=`Bitte eine Höhe zwischen 0 und ${f(B.H,1)} m eintragen.`;return}if(!d)return;
+  cfg.gm=(cfg.gm||[]).filter(x=>x.d!==d);cfg.gm.push({d,h:v,top:!!cfg.gbTop});storeCfg();gbRender();$("gbmsg").textContent=`✓ ${f(gbVol({h:v,top:!!cfg.gbTop}))} m³ am ${d.slice(8)}.${d.slice(5,7)}. gespeichert`};
+ document.querySelectorAll("#gbil [data-gbx]").forEach(b=>b.onclick=()=>{if(!confirm("Messung vom "+b.dataset.gbx.split("-").reverse().join(".")+" löschen?"))return;cfg.gm=(cfg.gm||[]).filter(x=>x.d!==b.dataset.gbx);storeCfg();gbRender()});
+ $("gbcfg").onclick=e=>{e.preventDefault();const a=prompt("Höhe des Behälters in m:",String(B.H).replace(".",","));if(a==null)return;const H=num(a);if(!(H>0))return;
+  const dd=prompt("Innendurchmesser in m (leer lassen, wenn du lieber den Inhalt in m³ angibst):",B.D?String(B.D).replace(".",","):"");if(dd==null)return;const D=num(dd);
+  if(D>0){cfg.gb={H,V:Math.round(Math.PI*D*D/4*H),D};storeCfg();gbRender();return}
+  const b=prompt("Inhalt bis zur Höhe "+String(H).replace(".",",")+" m, in m³:",String(B.V));if(b==null)return;const V=num(b);if(V>0){cfg.gb={H,V};storeCfg();gbRender()}}}
+function stockRender(){if(!$("stock"))return;bilRender();gbRender();
  const gr=gaerrest(),AT=ageTable();$("stock").innerHTML=(gr?`<div class="kpi" style="margin-bottom:10px"><b>ca. ${f(Math.round(gr*30.4/10)*10)} m³ pro Monat</b><span>Gärrest bei der Fütterung der letzten 30 Tage, inkl. Gülle (≈ ${f(gr)} m³/Tag)</span></div>`:"")+cfg.subs.map((s,i)=>{const b=stockOf(i),use=avgUse(i),ld=del.filter(x=>x.a===s.n).sort((a,c)=>(c.d+c.t).localeCompare(a.d+a.t))[0];
   if(b==null)return `<div class="chip"><div><b>${esc(s.n)}</b><div class="mu">kein Lager geführt${use?" · Verbrauch Ø "+qty(s.n,use)+"/Tag":""}</div></div><button class="x" style="font-size:.85rem;color:var(--ac)" data-st="${i}">Lager führen</button><button class="x" style="font-size:.85rem;color:var(--ac)" data-z="${i}">Leer (0)</button></div>`;
   const days=use>0?b/use:Infinity,col=b<0?"#d32f2f":days<3?"#d32f2f":days<7?"#e65100":"var(--ac)";
@@ -824,6 +869,12 @@ function gsEvHtml(E){const nS=gsWx&&gsWx.soll?Object.keys(gsWx.soll).length:0,C=
 const GS_CAP=(()=>{const H=2/3,cap=h=>Math.PI*h*(3+h*h)/6,arc=h=>{if(h<1e-9)return 2;const R=(1+h*h)/(2*h);return 2*R*Math.asin(1/R)},Vf=cap(H),dA=arc(H)-2,N=4000,P=[],V=[],T=[];
  for(let i=0;i<=N;i++){const h=H*i/N;P.push((arc(h)-2)/dA*100);V.push(cap(h)/Vf*100)}let j=0;for(let p=0;p<=100;p++){while(j<N-1&&P[j+1]<p)j++;const f=P[j+1]>P[j]?Math.max(0,Math.min(1,(p-P[j])/(P[j+1]-P[j]))):0;T.push(V[j]+(V[j+1]-V[j])*f)}T[100]=100;return T})();
 const gsHv=p=>{p=Math.max(0,Math.min(100,+p||0));const i=Math.min(99,Math.floor(p)),f=p-i;return GS_CAP[i]+(GS_CAP[i+1]-GS_CAP[i])*f};
+// Motorleistung jetzt (kW brutto) aus der Strommessung; sonst aus den laufenden Motoren (Nennleistung)
+function gsLiveKw(){const r=(gsWx&&gsWx.live)||(em&&em.live);if(!r||!r.s||Date.now()-r.ts>40*6e4)return null;const L=emList((gsWx&&gsWx.cfg)||emC()),G=L.filter(s=>s.c==="Erzeugung"&&!emPV(s)),A=L.filter(s=>s.c==="BHKW-Eigenstrom");if(!G.length)return null;let kw=0;G.concat(A).forEach(s=>{kw+=emP(s,r.s)||0});return{kw,ts:r.ts}}
+// Kachel: was die Motoren gerade verbrauchen gegen das, was nachkommt – mit Pfeil
+function gsTrendTile(prod,z,isFull){const L=gsLiveKw(),k=gsKwhM3();let c,src;if(L){c=L.kw/k;src="gemessen "+f(L.kw)+" kW"}else{c=gsCons(z.m);src="laut laufenden Motoren"}if(!(c>=0))return"";
+ const n=prod-c,ar=n>60?"↑":n>15?"↗":n<-60?"↓":n<-15?"↘":"→",col=n>15?"var(--ac)":n<-15?"#e65100":"var(--mu)",txt=isFull&&n>=-15?"Speicher voll – Überschuss geht vermutlich über die Fackel":n>15?"Speicher füllt sich":n<-15?"Speicher wird leerer":"Speicher hält sich";
+ return `<div class="kpi" style="grid-column:1/-1;display:flex;align-items:center;gap:12px"><b style="font-size:2.4rem;line-height:1;color:${col};min-width:1.2em;text-align:center">${ar}</b><div style="display:flex;flex-direction:column;gap:2px"><b style="color:${col}">${n>=0?"+":"−"}${f(Math.abs(n))} m³/h · ${txt}</b><span>Motoren verbrauchen ${f(c)} m³/h (${src}) · es kommen ${f(prod)} m³/h nach</span></div></div>`}
 function gsNice(v){const e=Math.pow(10,Math.floor(Math.log10(Math.max(1e-9,v)))),m=v/e;return(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*e}
 function gsFlowHtml(x0,now,W,X){return `<details open style="margin-top:8px"><summary>Gasfluss &amp; Wetter</summary><div id="gsflow">${gsFlowInner(x0,now,W,X)}</div></details>`}
 function gsFlowPaint(){const el=document.getElementById("gsflow");if(!el||!window._gsH)return;const now=Date.now(),x0=now-gsHr*36e5,W=320,X=t=>Math.max(0,Math.min(W,(t-x0)/(now-x0)*W));el.innerHTML=gsFlowInner(x0,now,W,X);gsFlowBind()}
@@ -900,7 +951,7 @@ function dosSim(){if(!dosOk())return null;const key=feeds.length+"|"+feeds.map(x
 function dosR(t){const M=dosSim();if(!M||!(M.Rb>0))return 1;let v=0;for(const [ts,e] of M.D){const x=(t-ts)/36e5-GSDEL;if(x<0)break;if(x<10*GSTAU)v+=e*x*Math.exp(-x/GSTAU)/(GSTAU*GSTAU)}return v/M.Rb}
 function dosRm(t0,t1){let s2=0,n=0;for(let t=t0;t<t1;t+=9e5){s2+=dosR(t);n++}return n?s2/n:1}
 function gsThin(L){const R=[];L.forEach(x=>{if(!R.length||gsTs(x)-gsTs(R[R.length-1])>=50*6e4)R.push(x)});return R}
-function gsIv(L,lim){L=gsThin(L);const I=[];for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],ta=gsTs(a),tb=gsTs(b),dt=(tb-ta)/36e5;if(ta<lim||dt<0.5||dt>15)continue;const c=gsPlanCons(ta,tb);if(c==null)continue;I.push({a,b,ta,tb,dt,c,r:dosRm(ta,tb),y:(gsV(b)-gsV(a))/dt,ok:dt>=0.9&&!(a.h>=99)&&!(b.h>=99)&&(a.h||0)>0&&(b.h||0)>0})}return I}
+function gsIv(L,lim){L=gsThin(L);const I=[];for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],ta=gsTs(a),tb=gsTs(b),dt=(tb-ta)/36e5;if(ta<lim||dt<0.5||dt>15)continue;const c=gsPlanCons(ta,tb);if(c==null)continue;I.push({a,b,ta,tb,dt,c,r:dosRm(ta,tb),y:(gsV(b)-gsV(a))/dt,ok:dt>=0.9&&!(a.h>=99)&&!(b.h>=99)&&(a.h||0)>0&&(b.h||0)>0,full:dt>=0.9&&a.h>=98&&b.h>=98&&(gsSk(a)==null||gsSk(a)>=97)&&(gsSk(b)==null||gsSk(b)>=97)})}return I}
 function gsFit(I,now){const O=I.filter(x=>x.ok&&x.y+x.c>0);if(O.length<2)return null;const n=O.length,rg=GSRG*GSRG,wt=x=>x.dt*Math.pow(0.5,Math.max(0,now-x.tb)/36e5/GSHL),dk=dosOk()&&dosSim()&&dosSim().Rb>0;
  // y = P − s·c + a·(r−1): P Gasbildung, s Verbrauchsfaktor, a wie stark die Gasbildung auf die Dosierer-Fütterung der letzten Stunden reagiert
  let P=0,s2=1,a=0;for(let it=0;it<3;it++){let W=0,Sc=0,Sy=0,Scc=0,Scy=0;
@@ -909,7 +960,9 @@ function gsFit(I,now){const O=I.filter(x=>x.ok&&x.y+x.c>0);if(O.length<2)return 
   if(!dk)break;let nu=0,de=0;O.forEach(x=>{const w=wt(x),z=(x.r||1)-1;nu+=w*z*(x.y-(P-s2*x.c));de+=w*z*z});a=Math.max(0,Math.min(0.7*P,(nu+GSAR*GSAL*P)/(de+GSAR)))}
  // Tageszeit: wo die Rechnung zu bestimmten Uhrzeiten immer wieder daneben lag (z. B. nachts Teillast), je 4-Stunden-Block nachlernen
  const tw=Array(6).fill(0),tr=Array(6).fill(0);if(GSTD)O.forEach(x=>{const w0=Math.pow(0.5,Math.max(0,now-x.tb)/36e5/GSHL),res=x.y-(P-s2*x.c+a*((x.r||1)-1));for(let t=x.ta;t<x.tb;t+=9e5){const b=Math.floor(new Date(t).getHours()/4),w=w0*Math.min(9e5,x.tb-t)/36e5;tw[b]+=w;tr[b]+=w*res}});
- const td=GSTD?tw.map((w,b)=>tr[b]/(w+GSTD)):null;return{P,s:s2,n,td,a:dk?a:0}}
+ // Speicher voll und trotzdem laufen Motoren: dann kommt mindestens so viel Gas nach, wie sie verbrauchen (Rest geht über die Fackel)
+ let lb=null;{const Fu=I.filter(x=>x.full&&now-x.tb<48*36e5&&x.c>0);if(Fu.length){let W=0,S=0;Fu.forEach(x=>{const w=x.dt;W+=w;S+=w*(Math.max(0,x.y)+s2*x.c)});lb=S/W;if(lb>P)P=lb}}
+ const td=GSTD?tw.map((w,b)=>tr[b]/(w+GSTD)):null;return{P,s:s2,n,td,a:dk?a:0,lb}}
 function gsTd(F,t0,t1){if(!F||!F.td)return 0;let v=0;for(let t=t0;t<t1;t+=9e5)v+=F.td[Math.floor(new Date(t).getHours()/4)]*Math.min(9e5,t1-t)/36e5;return v}
 function gsProd7(L){const now=Date.now(),F=gsFit(gsIv(L,now-7*864e5),now);return F&&F.n>=4?F:null}
 // Trefferquote: von jeder Ablesung aus die nächste vorhersagen und mit dem abgelesenen Wert vergleichen (letzte 7 Tage)
@@ -930,9 +983,13 @@ function gsRender(){if(!$("gsout"))return;gsNow();if($("gsmw"))$("gsmw").hidden=
   h+=`<div class="kpi" style="grid-column:1/-1;display:flex;gap:12px;order:1">${half("Gashaube",z.h,z.h!=null?z.h/100*(cfg.gsH||0):null,cfg.gsH||0,"")}${half("Gassack",sk,sk!=null?sk/100*(cfg.gsS||0):null,cfg.gsS||0,sAss&&sk!=null?"angenommen voll":"")}</div>`}
  const full=x=>x.h!=null&&x.h>=99;
  let pm=null;const SP=Object.keys(plan).length>0;
- if(L.length>1){const a=L[L.length-2],dt=(gsTs(z)-gsTs(a))/36e5;
+ // Vergleichswert: die letzte Ablesung, die etwa 1 Stunde (mind. 15 min) zurückliegt – nicht einfach die vorletzte,
+ // denn seit die Werte viertelstündlich kommen, liegt der aktuelle Wert oft nur Sekunden nach der letzten Tabellenzeile
+ const back=(lo)=>{for(let i=L.length-2;i>=0;i--){const d=(gsTs(z)-gsTs(L[i]))/36e5;if(d>8)break;if(d>=lo)return L[i]}return null};
+ if(L.length>1){const a=back(0.9)||back(0.25)||L[L.length-2],dt=(gsTs(z)-gsTs(a))/36e5;
   if(dt>=0.25&&dt<=8){const pc=gsPlanCons(gsTs(a),gsTs(z)),prod=(gsV(z)-gsV(a))/dt+(pc!=null?pc:gsCons(z.m)),net=prod-gsCons(gsSel);if(!full(z)&&prod>0&&dt>=2)pm=prod;
    h+=`<div class="kpi"><b>${full(z)?"≥ ":""}${f(Math.max(0,prod))} m³/h</b><span>Gas kommt nach (${a.t}–${z.t} Uhr) · ≈ ${f(Math.max(0,prod)*24)} m³/Tag</span></div>`;
+   h+=gsTrendTile(Math.max(0,prod),z,full(z));
    if(!SP&&Math.abs(net)>1){const hrs=net<0?V/-net:(cap-V)/net,at=new Date(gsTs(z)+hrs*36e5);
     h+=`<div class="kpi" style="grid-column:1/-1${net<0&&hrs<6?";background:#fff3e0":""}"><b${net<0&&hrs<6?' style="color:#e65100"':""}>${net<0?"leer":"voll"} in ca. ${f(hrs,1)} h</b><span>${net<0?"Speicher":"Speicher"} ${net<0?"leer":"voll"} gegen ${at.toTimeString().slice(0,5)} Uhr${at.getDate()!==new Date().getDate()?" (morgen)":""}, wenn weiter ${gsSel?f(gsKw(gsSel))+" kW":"kein Motor"} laufen · ${net<0?"−":"+"}${f(Math.abs(net))} m³/h</span></div>`}}
   else h+=`<div class="kpi"><b>–</b><span>Für die Nachlieferung: zweite Ablesung 15 min bis 8 h nach der ersten</span></div>`}
@@ -1260,10 +1317,14 @@ function emRA(){const L=emVis(emList()),live=em&&em.live&&em.live.s;let h=emStan
  if(gT!=null){const r=anl-oth;h+=`<h3 style="display:flex;justify-content:space-between"><span>Nicht einzeln gemessen</span><span>${kW(Math.max(0,r))} kW</span></h3><p class="mu">Verbrauch der Anlage ${kW(anl)} kW minus Shellys der Anlage ${kW(oth)} kW (ohne BHKW-Eigenstrom)${r<0?" – die Shellys zeigen gerade mehr als der Gesamtzähler (Hochrechnung bei ungleich belasteten Phasen)":""}.</p>`}
  h+=`<p class="mu" style="margin-top:6px">Zum Aufklappen der 24-Stunden-Kurve auf eine Zeile tippen.</p><p class="mu" style="margin-top:10px">Motoren: eine Phase gemessen und hochgerechnet (meist ×3, Trockner und Rotocut ×9 wie bei Stromfee; änderbar unter „Messstellen zuordnen“). Generator, PV und BGA Gesamt kommen von den Emonio-Zählern. Die PV hängt auf der Bezugsseite.</p>`;$("eA").innerHTML=h;emBindRows()}
 function emDays(){const T=(em&&em.tage)||[],now=new Date(),k=d=>d.toLocaleDateString("sv-SE"),today=k(now),y=new Date(now);y.setDate(y.getDate()-1);
- if(emPer==="h")return T.filter(d=>d[0]===today);if(emPer==="g")return T.filter(d=>d[0]===k(y));if(emPer==="j")return T.filter(d=>d[0].slice(0,4)===today.slice(0,4));if(/^\d{4}-\d\d$/.test(emPer))return T.filter(d=>d[0].slice(0,7)===emPer);
+ if(emPer==="h")return T.filter(d=>d[0]===today);if(emPer==="g")return T.filter(d=>d[0]===k(y));if(emPer==="j")return T.filter(d=>d[0].slice(0,4)===today.slice(0,4));if(/^\d{4}-\d\d$/.test(emPer))return T.filter(d=>d[0].slice(0,7)===emPer);if(/^d:/.test(emPer)){const[a,b]=emPer.slice(2).split("|");return T.filter(d=>d[0]>=a&&d[0]<=(b||a))}
  const s=new Date(now);s.setDate(s.getDate()-(+emPer-1));const sk=k(s);return T.filter(d=>d[0]>=sk)}
 function emRB(){const T=(em&&em.tage)||[];const mons=[...new Set(T.map(d=>d[0].slice(0,7)))].sort().reverse();
  let h=`<div class="seg">${[["h","Heute"],["g","Gestern"],["7","7 Tage"],["30","30 Tage"],["j","Jahr"]].map(([v,t])=>`<button data-ep="${v}" class="${emPer===v?"on":""}" style="font-size:.8rem;padding:8px 2px">${t}</button>`).join("")}</div>`;
+ {const[dd,db]=/^d:/.test(emPer)?emPer.slice(2).split("|"):["",""],mn=T.length?T.map(d=>d[0]).sort()[0]:"",lim=`${mn?` min="${mn}"`:""} max="${today()}"`;
+ const bs='style="flex:0 0 44px;width:44px;padding:8px 0;margin:0"',is='style="flex:1;min-width:0;width:auto;margin:0;padding:8px"';
+ h+=`<div style="margin:10px 0 4px"><div class="mu" style="margin-bottom:4px">Tag oder Zeitraum wählen</div><div style="display:flex;gap:6px;align-items:center"><button class="g" data-emd="-1" ${bs} aria-label="Tag zurück">‹</button><input id="emday" type="date" aria-label="von" value="${dd||""}"${lim} ${is}><span class="mu">bis</span><input id="emday2" type="date" aria-label="bis" value="${db||""}"${lim} ${is}><button class="g" data-emd="1" ${bs} aria-label="Tag vor">›</button></div>${db?'<button class="g" id="emday2x" style="width:auto;padding:4px 10px;margin:6px 0 0;font-size:.8rem">nur einen Tag</button>':'<div class="mu" style="font-size:.72rem;margin-top:3px">„bis“ leer lassen = nur dieser eine Tag</div>'}</div>`}
+
  if(mons.length>1)h+=`<div class="row"><label for="emmon">Monat</label><select id="emmon"><option value="">–</option>${mons.map(m=>`<option value="${m}"${emPer===m?" selected":""}>${new Date(m+"-15").toLocaleDateString("de-DE",{month:"long",year:"numeric"})}</option>`).join("")}</select></div>`;
  const D=emDays(),L=emVis(emList());if(!T.length){$("eB").innerHTML=h+emStand();emBindB();return}
  if(!D.length){$("eB").innerHTML=h+'<p class="mu">Für diesen Zeitraum gibt es noch keine Werte.</p>';emBindB();return}
@@ -1280,7 +1341,10 @@ function emRB(){const T=(em&&em.tage)||[];const mons=[...new Set(T.map(d=>d[0].s
   h+=`<h3 style="display:flex;justify-content:space-between"><span>${esc(c)}</span><span>${f(gs)} kWh${emEx(c)?" · nicht im Eigenbedarf":" · "+(tot?f(gs/tot*100):0)+" %"}</span></h3>`+G2.sort((a,b)=>b.e-a.e).map(x=>li(esc(x.s.n),x.e,emEx(c)?null:tot?x.e/tot*100:0)).join("")});
  if(gT!=null)h+=`<h3 style="display:flex;justify-content:space-between"><span>Nicht einzeln gemessen</span><span>${f(Math.max(0,anl-oth))} kWh · ${tot?f(Math.max(0,anl-oth)/tot*100):0} %</span></h3>`;
  const f0=T[0][0];h+=`<p class="mu" style="margin-top:10px">Aus den Zählerständen der Shellys und Emonios. Werte ab ${f0.slice(8)}.${f0.slice(5,7)}.${f0.slice(0,4)}.</p>`;$("eB").innerHTML=h;emBindB()}
-function emBindB(){document.querySelectorAll("#eB [data-ep]").forEach(b=>b.onclick=()=>{emPer=b.dataset.ep;emRB()});const m=$("emmon");if(m)m.onchange=()=>{if(m.value){emPer=m.value;emRB()}}}
+function emBindB(){document.querySelectorAll("#eB [data-ep]").forEach(b=>b.onclick=()=>{emPer=b.dataset.ep;emRB()});
+ const dy=$("emday"),d2=$("emday2"),setR=()=>{let a=dy.value,b=d2.value;if(!a&&b){a=b;b=""}if(!a)return;if(b&&b<a){const t=a;a=b;b=t}emPer="d:"+a+(b&&b!==a?"|"+b:"");emRB()};
+ if(dy){dy.onchange=setR;d2.onchange=setR;if($("emday2x"))$("emday2x").onclick=()=>{d2.value="";setR()};
+  document.querySelectorAll("#eB [data-emd]").forEach(b=>b.onclick=()=>{const cur=/^d:/.test(emPer)?emPer.slice(2).split("|")[0]:emPer==="g"?dS(today(),1):today();const nx=dS(cur,-(+b.dataset.emd));if(nx>today())return;emPer="d:"+nx;emRB()})}const m=$("emmon");if(m)m.onchange=()=>{if(m.value){emPer=m.value;emRB()}}}
 function emRC(){const L=emVis(emList());const ch=[24,48,168].map(v=>`<button data-eh="${v}" class="${v===emHr?"on":""}">${v===168?"7 Tage":v+" h"}</button>`).join("");
  let h=`<div class="seg">${ch}</div><div class="row"><label for="emsel">Messstelle</label><select id="emsel"><option value="*">Eigenbedarf gesamt</option>${L.some(s=>s.c==="Erzeugung")?`<option value="c:Erzeugung"${emSel==="c:Erzeugung"?" selected":""}>Erzeugung gesamt (BHKW + PV)</option>`:""}${EMCAT.map(c=>L.some(s=>s.c===c)?`<option value="c:${esc(c)}"${emSel==="c:"+c?" selected":""}>Bereich ${esc(c)}</option>`:"").join("")}${L.map(s=>`<option value="${esc(s.k)}"${emSel===s.k?" selected":""}>${esc(s.n)}</option>`).join("")}</select></div>`;
  const V=em&&em.vh===emHr&&em.verlauf;if(!V){$("eC").innerHTML=h+'<p class="mu">Lade Verlauf …</p>';emBindC();return}
