@@ -461,7 +461,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="4.32";setTimeout(()=>{try{document.getElementById("setver").textContent="App-Version "+APPV}catch(e){}},0);
+const APPV="4.33";setTimeout(()=>{try{document.getElementById("setver").textContent="App-Version "+APPV}catch(e){}},0);
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -1337,10 +1337,19 @@ function emRB(){const T=(em&&em.tage)||[];const mons=[...new Set(T.map(d=>d[0].s
  if(EG.length)h+=`<h3 style="display:flex;justify-content:space-between"><span>⚡ Einspeisung BHKW</span><span>${f(net)} kWh</span></h3>`+EG.map(x=>li(esc(x.s.n),x.e)).join("");
  if(EPV.length)h+=`<h3 style="display:flex;justify-content:space-between"><span>☀️ PV-Anlage</span><span>${f(pv)} kWh</span></h3>`;
  if(gT!=null)h+=`<h3 style="display:flex;justify-content:space-between"><span>Netzbezug Anlage (BGA Gesamt)</span><span>${f(gT)} kWh</span></h3>`;
+ h+=emPeakHtml(TT,D);
  emCats(C).forEach(c=>{const G2=EC.filter(x=>x.s.c===c);if(!G2.length)return;const gs=sm(G2);
   h+=`<h3 style="display:flex;justify-content:space-between"><span>${esc(c)}</span><span>${f(gs)} kWh${emEx(c)?" · nicht im Eigenbedarf":" · "+(tot?f(gs/tot*100):0)+" %"}</span></h3>`+G2.sort((a,b)=>b.e-a.e).map(x=>li(esc(x.s.n),x.e,emEx(c)?null:tot?x.e/tot*100:0)).join("")});
  if(gT!=null)h+=`<h3 style="display:flex;justify-content:space-between"><span>Nicht einzeln gemessen</span><span>${f(Math.max(0,anl-oth))} kWh · ${tot?f(Math.max(0,anl-oth)/tot*100):0} %</span></h3>`;
  const f0=T[0][0];h+=`<p class="mu" style="margin-top:10px">Aus den Zählerständen der Shellys und Emonios. Werte ab ${f0.slice(8)}.${f0.slice(5,7)}.${f0.slice(0,4)}.</p>`;$("eB").innerHTML=h;emBindB()}
+// Spitzenlast Netzbezug je Tag: höchster 15-min-Mittelwert (aus dem Bezugszähler) und höchster Momentwert
+function emPeakHtml(TT,D){if(!TT.length)return"";const P=D.map(d=>{let pk=null,t=null,pm=0;TT.forEach(s=>{const v=d[1]&&d[1][s.m];if(!v)return;s.ch.forEach(i=>{const c=v[i];if(!c||c[2]==null)return;const fa=s.f||1;pk=(pk||0)+c[2]*fa;if(c[3]&&(!t||c[2]*fa>=0))t=c[3];pm+=(c[4]||0)*fa})});return pk==null?null:{d:d[0],pk:pk/1000,t,pm:pm/1000}}).filter(Boolean);
+ if(!P.length)return'<p class="mu" style="margin:4px 0 10px">Spitzenlast: wird ab dem nächsten Update je Tag mitgeschrieben.</p>';
+ const mx=P.reduce((a,b)=>b.pk>a.pk?b:a),mm=Math.max(...P.map(x=>x.pm)),hm=t=>t?new Date(t*6e4).toTimeString().slice(0,5):"",dl=d=>d.slice(8)+"."+d.slice(5,7)+".";
+ let h=`<div class="kpi" style="margin:6px 0 8px"><b>${f(mx.pk,1)} kW</b><span>Spitzenlast Netzbezug (15-min-Mittel)${P.length>1?` · am ${dl(mx.d)}`:""}${mx.t?` um ca. ${hm(mx.t)} Uhr`:""}${mm>0?` · höchster Momentwert ${f(mm,1)} kW`:""}</span></div>`;
+ if(P.length>1){const L=P.length>31?P.slice().sort((a,b)=>b.pk-a.pk).slice(0,10):P.slice().reverse(),top=Math.max(...L.map(x=>x.pk),1);
+  h+=`<details style="margin:0 0 10px"${P.length<=7?" open":""}><summary>Spitzenlast je Tag${P.length>31?" (die 10 höchsten)":""}</summary>`+L.map(x=>`<div class="chip" style="position:relative;overflow:hidden"><span style="position:absolute;left:0;top:0;bottom:0;width:${(x.pk/top*100).toFixed(1)}%;background:var(--ac2);opacity:.7"></span><span style="position:relative">${new Date(x.d+"T12:00").toLocaleDateString("de-DE",{weekday:"short"})} ${dl(x.d)}${x.t?` · ${hm(x.t)} Uhr`:""}</span><span style="position:relative"><b>${f(x.pk,1)} kW</b>${x.pm>0?` <span class="mu">max ${f(x.pm,0)}</span>`:""}</span></div>`).join("")+`</details>`}
+ return h}
 function emBindB(){document.querySelectorAll("#eB [data-ep]").forEach(b=>b.onclick=()=>{emPer=b.dataset.ep;emRB()});
  const dy=$("emday"),d2=$("emday2"),setR=()=>{let a=dy.value,b=d2.value;if(!a&&b){a=b;b=""}if(!a)return;if(b&&b<a){const t=a;a=b;b=t}emPer="d:"+a+(b&&b!==a?"|"+b:"");emRB()};
  if(dy){dy.onchange=setR;d2.onchange=setR;if($("emday2x"))$("emday2x").onclick=()=>{d2.value="";setR()};
