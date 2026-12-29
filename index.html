@@ -461,7 +461,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="4.33";setTimeout(()=>{try{document.getElementById("setver").textContent="App-Version "+APPV}catch(e){}},0);
+const APPV="4.34";setTimeout(()=>{try{document.getElementById("setver").textContent="App-Version "+APPV}catch(e){}},0);
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -794,12 +794,12 @@ function gsSimHtml(S){if(S.err)return S.err==="plan"?'<p class="mu">Für die Vor
  let h=`<h3 style="margin:12px 0 4px">Vorschau bis ${tlab(S.end)}</h3><svg viewBox="0 0 ${W} ${H+12}" style="width:100%;height:auto;display:block;color:var(--fg)" role="img" aria-label="Gasspeicher-Vorschau">${ticks.join("")}<line x1="0" x2="${W}" y1="1" y2="1" stroke="#e65100" stroke-dasharray="4 3" stroke-opacity=".6"/><polyline points="${line}" fill="none" stroke="var(--ac)" stroke-width=".9" stroke-linejoin="round"/><g id="gsCur" style="display:none"><line y1="0" y2="${H}" stroke="currentColor" stroke-opacity=".5"/><circle r="3.5" fill="var(--ac)" stroke="#fff" stroke-width="1.5"/></g><rect width="${W}" height="${H}" fill="transparent" id="gsHit" style="cursor:crosshair;touch-action:pan-y"/></svg><p class="mu" id="gsTip" style="margin:2px 0 4px;min-height:1.2em">Auf die Kurve tippen für den Füllstand zu einer Uhrzeit.</p>`;window._gsS={S,W,H,X,Y};
  const L=[];
  if(S.fullAt)L.push(`<b style="color:#e65100">Voll ab ca. ${tlab(S.fullAt)}</b> → Fackel ca. ${f(S.fq/4,1)} h (≈ ${f(S.over)} m³ Biogas ≈ ${f(S.over*S.k)} kWh)`);
- else L.push(`Wird nicht voll – höchstens ${f(S.mx/S.cap*100)} % (${tlab(S.mxAt)})`);
+ else L.push(`Wird nicht voll – höchstens ${gsSplitTxt(S.mx)} (${tlab(S.mxAt)})`);
  if(S.emptyAt)L.push(`<b style="color:#d32f2f">⚠️ Leer ab ca. ${tlab(S.emptyAt)}</b> – es fehlen ≈ ${f(S.short)} m³ (≈ ${f(S.short*S.k)} kWh)`);
- else L.push(`Am leersten: ${tlab(S.mnAt)} mit ca. ${f(S.mn)} m³ (${f(S.mn/S.cap*100)} %)`);
+ else L.push(`Am leersten: ${tlab(S.mnAt)} mit ca. ${f(S.mn)} m³ (${gsSplitTxt(S.mn)})`);
  if(S.resAt)L.push(S.riseAt?`Nach leerer Haube zeigt die Anzeige erst wieder etwas, wenn ca. ${f(S.RS)} m³ nachgekommen sind${S.resN?` (gelernt aus ${S.resN} Leerstand${S.resN>1?"en":""})`:""} → <b>Haube steigt wieder ab ca. ${tlab(S.riseAt)}</b>`:`Nach leerer Haube braucht es ca. ${f(S.RS)} m³, bis die Anzeige wieder steigt – im Vorschau-Zeitraum noch nicht erreicht (es fehlen ca. ${f(S.needEnd)} m³)`);
  const HR=S.pts.filter(p=>new Date(p[0]).getMinutes()===0);
- h+=L.map(x=>`<p class="mu" style="margin:4px 0;color:var(--fg)">${x}</p>`).join("")+`<details style="margin:6px 0"><summary>Stunde für Stunde</summary><table style="width:100%;margin-top:4px"><tr><th style="text-align:left">Uhrzeit</th><th>Gas</th><th>Füllstand</th><th>Motoren lt. Plan</th></tr>${HR.map(p=>{const d=new Date(p[0]),a=plan[gsDk(p[0])],so=a?a[d.getHours()*4]:null;return `<tr${p[1]<=0?' style="color:#d32f2f"':p[1]>=S.cap?' style="color:#e65100"':""}><td style="text-align:left">${tlab(p[0])}</td><td>${f(p[1])} m³</td><td>${f(p[1]/S.cap*100)} %</td><td>${so!=null?f(so)+" kW":"–"}</td></tr>`}).join("")}</table></details><p class="mu">Gerechnet mit ${f(S.P)} m³/h Gasnachlieferung (${S.meas?"Durchschnitt aus "+S.nMeas+" Ablesungs-Abschnitten der letzten 7 Tage":"aus der Fütterung – sobald genug Ablesungen da sind, aus euren Gasständen"}) und dem e2m-Fahrplan. Wenn die Motoren anders laufen als geplant, stimmt die Vorschau nicht mehr.</p>`;return h}
+ h+=L.map(x=>`<p class="mu" style="margin:4px 0;color:var(--fg)">${x}</p>`).join("")+`<details style="margin:6px 0"><summary>Stunde für Stunde</summary><table style="width:100%;margin-top:4px"><tr><th style="text-align:left">Uhrzeit</th><th>Gas</th><th>Haube</th><th>Sack</th><th>Motoren lt. Plan</th></tr>${HR.map(p=>{const d=new Date(p[0]),a=plan[gsDk(p[0])],so=a?a[d.getHours()*4]:null;return `<tr${p[1]<=0?' style="color:#d32f2f"':p[1]>=S.cap?' style="color:#e65100"':""}><td style="text-align:left">${tlab(p[0])}</td><td>${f(p[1])} m³</td><td>${f(gsSplit(p[1]).h)} %</td><td>${f(gsSplit(p[1]).s)} %</td><td>${so!=null?f(so)+" kW":"–"}</td></tr>`}).join("")}</table></details><p class="mu">Gerechnet mit ${f(S.P)} m³/h Gasnachlieferung (${S.meas?"Durchschnitt aus "+S.nMeas+" Ablesungs-Abschnitten der letzten 7 Tage":"aus der Fütterung – sobald genug Ablesungen da sind, aus euren Gasständen"}) und dem e2m-Fahrplan. Wenn die Motoren anders laufen als geplant, stimmt die Vorschau nicht mehr.</p>`;return h}
 // Verlauf: Gashaube und Gassack in % über die letzten Stunden/Tage
 let gsHr=48;
 function gsHistHtml(L){const now=Date.now(),x0=now-gsHr*36e5,P=L.filter(x=>gsTs(x)>=x0-36e5&&gsTs(x)<=now+6e4&&x.h!=null);
@@ -820,7 +820,7 @@ function gsHistBind(){document.querySelectorAll("#gsout [data-gshr]").forEach(b=
  const show=e=>{const b=svg.getBoundingClientRect(),cx=((e.touches?e.touches[0].clientX:e.clientX)-b.left)/b.width*W;let best=P[0],bd=1e9;P.forEach(x=>{const d=Math.abs(X(gsTs(x))-cx);if(d<bd){bd=d;best=x}});
   const g=document.getElementById("ghCur");g.style.display="";const l=g.querySelector("line");l.setAttribute("x1",X(gsTs(best)));l.setAttribute("x2",X(gsTs(best)));
   document.getElementById("ghTip").innerHTML=`<b style="color:var(--fg)">${best.d===today()?"heute":dlab(best.d)} ${esc(best.t)} Uhr: Haube ${f(best.h)} % · Sack ${gsSk(best)!=null?f(gsSk(best))+" %":"–"} · ${f(gsV(best))} m³</b>`};
- hit.onclick=show;hit.ontouchstart=show;hit.ontouchmove=show}
+ hit.onclick=show;hit.onpointermove=show;hit.onmousemove=show;hit.addEventListener("touchstart",show,{passive:true});hit.addEventListener("touchmove",show,{passive:true});hit.style.touchAction="pan-y"}
 // Zeitachse für die Gas-Diagramme (Stunden, Wochentage oder Datum je nach Zeitraum)
 function gsTicks(x0,now,X,H){const W=320,T=[],step=gsHr<=24?3:gsHr<=48?6:24;for(let t=Math.ceil(x0/36e5)*36e5;t<now;t+=36e5){const d=new Date(t),hh=d.getHours();if(hh%step)continue;const lab=gsHr>168?(d.getDate()%3===1?d.getDate()+"."+(d.getMonth()+1)+".":""):gsHr>48?d.toLocaleDateString("de-DE",{weekday:"short"}):hh+"";
  T.push(`<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${H}" stroke="currentColor" stroke-opacity="${hh===0?.2:.08}"/>`+(lab&&X(t)>8&&X(t)<W-8?`<text x="${X(t)}" y="${H+10}" font-size="8" text-anchor="middle" fill="currentColor" fill-opacity=".6">${lab}</text>`:""))}return T}
@@ -872,6 +872,18 @@ const gsHv=p=>{p=Math.max(0,Math.min(100,+p||0));const i=Math.min(99,Math.floor(
 // Motorleistung jetzt (kW brutto) aus der Strommessung; sonst aus den laufenden Motoren (Nennleistung)
 function gsLiveKw(){const r=(gsWx&&gsWx.live)||(em&&em.live);if(!r||!r.s||Date.now()-r.ts>40*6e4)return null;const L=emList((gsWx&&gsWx.cfg)||emC()),G=L.filter(s=>s.c==="Erzeugung"&&!emPV(s)),A=L.filter(s=>s.c==="BHKW-Eigenstrom");if(!G.length)return null;let kw=0;G.concat(A).forEach(s=>{kw+=emP(s,r.s)||0});return{kw,ts:r.ts}}
 // Kachel: was die Motoren gerade verbrauchen gegen das, was nachkommt – mit Pfeil
+// Motoren: laufen sie gerade – und sollen sie laut e2m-Fahrplan laufen?
+function gsMotHtml(z){const now=Date.now(),vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100,m1=cfg.mk1||180,m2=cfg.mk2||530;
+ // gemessen: Emonios (BHKW, ohne PV) – sonst Parkregler-Kennung des letzten Gasstands
+ let kw=[null,null],nm=["BHKW 180","BHKW 550"];const r=(gsWx&&gsWx.live)||(em&&em.live);if(r&&r.s&&now-r.ts<40*6e4){const Lm=emList((gsWx&&gsWx.cfg)||emC()),G=Lm.filter(s=>s.c==="Erzeugung"&&!emPV(s));if(G.length===2){let i0=G.findIndex(s=>s.m==="B48A0A2F932C"||new RegExp("\\b"+m1+"\\b").test(s.n));if(i0<0)i0=0;kw=[emP(G[i0],r.s)||0,emP(G[1-i0],r.s)||0];nm=[G[i0].n,G[1-i0].n].map(x=>String(x).replace(/\s*kW$/,""))}}
+ const on=[kw[0]!=null?kw[0]>20:/[13]/.test(String(z&&z.m)),kw[1]!=null?kw[1]>20:/[23]/.test(String(z&&z.m))];
+ // Plan: Sollwert dieser Viertelstunde → passende Kombination
+ const so=gsSoll(now);let pl=null;if(so!=null){const g=so/vf,C=[[0,0],[m1,1],[m2,2],[m1+m2,3]];let b=C[0],bd=1e9;C.forEach(c=>{const d=Math.abs(c[0]-g);if(d<bd){bd=d;b=c}});pl=[!!(b[1]&1),!!(b[1]&2)]}
+ const row=(n,i)=>{const ok=pl==null||pl[i]===on[i],col=on[i]?"var(--ac)":"var(--mu)";return`<div class="kpi" style="display:flex;align-items:center;gap:10px;${ok?"":"outline:2px solid #e65100"}"><span style="width:14px;height:14px;border-radius:50%;flex:none;background:${on[i]?"var(--ac)":"transparent"};border:2px solid ${col}${on[i]?";box-shadow:0 0 6px var(--ac)":""}"></span><div style="display:flex;flex-direction:column"><b>${n} ${on[i]?"läuft":"aus"}${kw[i]!=null&&on[i]?` · ${f(kw[i])} kW`:""}</b><span>${pl==null?"Fahrplan unbekannt":`laut Plan: ${pl[i]?"an":"aus"}${ok?" ✓":" – ⚠️ "+(pl[i]?"sollte laufen":"sollte aus sein")}`}</span></div></div>`};
+ return`<div class="res" style="margin-bottom:8px">${row(esc(nm[0]),0)}${row(esc(nm[1]),1)}</div>`}
+// Gesamtmenge in Haube und Sack aufteilen (der Sack ist der Puffer: er wird zuerst gefüllt und zuletzt geleert)
+function gsSplit(V){const Sk=cfg.gsS||0,Hb=cfg.gsH||0,s=Math.max(0,Math.min(V,Sk)),h=Math.max(0,V-Sk);return{h:Hb?Math.min(100,h/Hb*100):0,s:Sk?s/Sk*100:0}}
+const gsSplitTxt=V=>{const x=gsSplit(V);return`Haube ${f(x.h)} % · Sack ${f(x.s)} %`};
 function gsTrendTile(prod,z,isFull){const L=gsLiveKw(),k=gsKwhM3();let c,src;if(L){c=L.kw/k;src="gemessen "+f(L.kw)+" kW"}else{c=gsCons(z.m);src="laut laufenden Motoren"}if(!(c>=0))return"";
  const n=prod-c,ar=n>60?"↑":n>15?"↗":n<-60?"↓":n<-15?"↘":"→",col=n>15?"var(--ac)":n<-15?"#e65100":"var(--mu)",txt=isFull&&n>=-15?"Speicher voll – Überschuss geht vermutlich über die Fackel":n>15?"Speicher füllt sich":n<-15?"Speicher wird leerer":"Speicher hält sich";
  return `<div class="kpi" style="grid-column:1/-1;display:flex;align-items:center;gap:12px"><b style="font-size:2.4rem;line-height:1;color:${col};min-width:1.2em;text-align:center">${ar}</b><div style="display:flex;flex-direction:column;gap:2px"><b style="color:${col}">${n>=0?"+":"−"}${f(Math.abs(n))} m³/h · ${txt}</b><span>Motoren verbrauchen ${f(c)} m³/h (${src}) · es kommen ${f(prod)} m³/h nach</span></div></div>`}
@@ -911,8 +923,8 @@ function gsFlowBind(){document.querySelectorAll("#gsflow .gfhit").forEach(hit=>{
 function gsCurBind(){const hit=document.getElementById("gsHit");if(!hit||!window._gsS)return;const {S,W,X,Y}=window._gsS,svg=hit.ownerSVGElement;
  const show=e=>{const b=svg.getBoundingClientRect(),cx=((e.touches?e.touches[0].clientX:e.clientX)-b.left)/b.width*W;let best=S.pts[0],bd=1e9;S.pts.forEach(p=>{const d=Math.abs(X(p[0])-cx);if(d<bd){bd=d;best=p}});
   const g=document.getElementById("gsCur");g.style.display="";g.querySelector("line").setAttribute("x1",X(best[0]));g.querySelector("line").setAttribute("x2",X(best[0]));const c=g.querySelector("circle");c.setAttribute("cx",X(best[0]));c.setAttribute("cy",Y(best[1]));
-  document.getElementById("gsTip").innerHTML=`<b style="color:var(--fg)">${tlab(best[0])} Uhr: ${f(best[1]/S.cap*100)} %</b> · ${f(best[1])} m³`};
- hit.addEventListener("pointerdown",show);hit.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons)show(e)});hit.addEventListener("touchmove",show,{passive:true})}
+  document.getElementById("gsTip").innerHTML=`<b style="color:var(--fg)">${tlab(best[0])} Uhr: ${gsSplitTxt(best[1])}</b> · ${f(best[1])} m³`};
+ hit.addEventListener("pointerdown",show);hit.addEventListener("pointermove",show);hit.addEventListener("mousemove",show);hit.addEventListener("touchmove",show,{passive:true})}
 // Selbstkorrektur: aus allen Ablesungen lernen, wie viel Gas wirklich entsteht (P) und ob der Verbrauch der Motoren
 // laut Fahrplan zu hoch/niedrig gerechnet ist (s). Neuere Ablesungen zählen mehr (Halbwert GSHL Stunden).
 let GSHL=48,GSRG=40,GSTD=8;
@@ -977,7 +989,7 @@ function gsAdj(z,pd){if(!gsCap())return null;const P7=gsProd7(gsSorted()),S=gsSi
 function gsRender(){if(!$("gsout"))return;gsNow();if($("gsmw"))$("gsmw").hidden=true;$("gsm1").textContent=f(cfg.mk1||0)+" kW";$("gsm2").textContent=f(cfg.mk2||0)+" kW";
  const L=gsSorted();if(gsSel==null)gsSel=L.length?(+L[L.length-1].m||0):2;document.querySelectorAll("#gsm [data-m]").forEach(b=>b.className=+b.dataset.m===gsSel?"on":"");
  if(!L.length){$("gsout").innerHTML='<p class="mu">Noch kein Gasstand eingetragen.</p>';return}
- const z=L[L.length-1],V=gsV(z),cap=gsCap();let h=`<div class="res"><div class="kpi"><b>${f(V)} m³</b><span>Gas im Speicher (${z.t} Uhr${/^(auto-|live$)/.test(z.id)?", automatisch vom Parkregler":""}) · ${cap?f(V/cap*100):"–"} %</span></div>`;
+ const z=L[L.length-1],V=gsV(z),cap=gsCap();let h=gsMotHtml(z)+`<div class="res"><div class="kpi"><b>${f(V)} m³</b><span>Gas im Speicher (${z.t} Uhr${/^(auto-|live$)/.test(z.id)?", automatisch vom Parkregler":""}) · ${cap?f(V/cap*100):"–"} %</span></div>`;
  {const au=/^(auto-|live$)/.test(z.id),sk=gsSk(z),sAss=!gsSkMeas(z);
   const half=(t,p,v,c,n)=>`<div style="flex:1;min-width:0"><span style="display:block">${t}</span><b>${p!=null?f(p)+" %":"–"}</b>${n?`<span style="display:block">${n}</span>`:""}</div>`;
   h+=`<div class="kpi" style="grid-column:1/-1;display:flex;gap:12px;order:1">${half("Gashaube",z.h,z.h!=null?z.h/100*(cfg.gsH||0):null,cfg.gsH||0,"")}${half("Gassack",sk,sk!=null?sk/100*(cfg.gsS||0):null,cfg.gsS||0,sAss&&sk!=null?"angenommen voll":"")}</div>`}
@@ -1031,6 +1043,10 @@ function xlsxBuild(year){
  const nwCols=nwFix.map(pos).concat(extra.map((i,j)=>isNW(cfg.subs[i])?pos(8+j):null).filter(Boolean));
  const wdCols=[1,4,6,2,5].map(pos).concat(extra.map((i,j)=>!isNW(cfg.subs[i])?pos(8+j):null).filter(Boolean));
  const allCols=[...Array(nS).keys()].map(pos);
+ // Indizes der Spalten (für die mitgespeicherten Ergebnisse – damit Handy-Vorschau und Numbers die Werte auch ohne Neuberechnung zeigen)
+ const nwQ=[0,3,7].concat(extra.map((i,j)=>isNW(cfg.subs[i])?8+j:null).filter(x=>x!=null)),wdQ=[1,4,6,2,5].concat(extra.map((i,j)=>!isNW(cfg.subs[i])?8+j:null).filter(x=>x!=null));
+ const fv=(ref,f,v,st)=>v==null||!isFinite(v)?`<c r="${ref}"${st?` s="${st}"`:""} t="str"><f>${f}</f><v></v></c>`:`<c r="${ref}"${st?` s="${st}"`:""}><f>${f}</f><v>${+v.toFixed(6)}</v></c>`;
+ const tot=V=>{const J=V.reduce((a,b)=>a+b,0),K=wdQ.reduce((a,q)=>a+(V[q]||0),0),N=nwQ.reduce((a,q)=>a+(V[q]||0),0);return{J,K,L:J>0?N/J:null,M:J>0?K/J:null}};
  const serial=d=>(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))-Date.UTC(1899,11,30))/864e5;
  const days=Object.keys(hist).filter(k=>k.slice(0,4)===String(year)&&(hist[k]||[]).some(v=>v>0)).sort();
  if(!days.length)return null;
@@ -1040,16 +1056,16 @@ function xlsxBuild(year){
  rows.push(`<row r="1" ht="38.25" customHeight="1">${head.map((h,j)=>`<c r="${xcol(j)}1" t="inlineStr" s="1"><is><t xml:space="preserve">${xesc(h)}</t></is></c>`).join("")}</row>`);
  r=3;
  for(let m=1;m<=12;m++){const mm=String(m).padStart(2,"0"),first=`${year}-${mm}-01`;if(first>last)break;
-  const dim=new Date(Date.UTC(year,m,0)).getUTCDate(),r0=r;
+  const dim=new Date(Date.UTC(year,m,0)).getUTCDate(),r0=r,MS=new Array(nS).fill(0);
   for(let d=1;d<=dim;d++){const k=`${year}-${mm}-${String(d).padStart(2,"0")}`;if(k>last)break;const a=hist[k]||[],has=a.some(v=>v>0);
    let c=`<c r="A${r}" s="2"><v>${serial(k)}</v></c>`;
-   for(let q=0;q<nS;q++){const si=q<8?map[q]:extra[q-8];const v=si>=0&&si!=null?Math.round(a[si]||0):0;c+=`<c r="${pos(q)}${r}" s="0"><v>${has?v:""}</v></c>`.replace("<v></v>","")}
-   c+=`<c r="J${r}"><f>${allCols.map(x=>x+r).join("+")}</f></c><c r="K${r}"><f>${wdCols.map(x=>x+r).join("+")}</f></c><c r="L${r}" s="3"><f>IFERROR(((${nwCols.map(x=>x+r).join("+")})*(100/J${r}))/100,"")</f></c><c r="M${r}" s="3"><f>IFERROR(K${r}/J${r},"")</f></c>`;
+   const V=[];for(let q=0;q<nS;q++){const si=q<8?map[q]:extra[q-8];const v=si>=0&&si!=null?Math.round(a[si]||0):0;V.push(v);MS[q]+=v;c+=`<c r="${pos(q)}${r}" s="0"><v>${has?v:""}</v></c>`.replace("<v></v>","")}
+   const T=tot(V);c+=fv(`J${r}`,allCols.map(x=>x+r).join("+"),T.J)+fv(`K${r}`,wdCols.map(x=>x+r).join("+"),T.K)+fv(`L${r}`,`IFERROR(((${nwCols.map(x=>x+r).join("+")})*(100/J${r}))/100,"")`,T.L,3)+fv(`M${r}`,`IFERROR(K${r}/J${r},"")`,T.M,3);
    rows.push(`<row r="${r}">${c}</row>`);r++}
   const r1=r-1;
   let c=`<c r="A${r}" t="inlineStr" s="4"><is><t>Summe</t></is></c>`;
-  allCols.forEach(x=>c+=`<c r="${x}${r}" s="4"><f>SUM(${x}${r0}:${x}${r1})</f></c>`);
-  c+=`<c r="J${r}" s="4"><f>${allCols.map(x=>x+r).join("+")}</f></c><c r="K${r}" s="4"><f>${wdCols.map(x=>x+r).join("+")}</f></c><c r="L${r}" s="3"><f>IFERROR(((${nwCols.map(x=>x+r).join("+")})*(100/J${r}))/100,"")</f></c><c r="M${r}" s="6"><f>IFERROR(K${r}/J${r},"")</f></c>`;
+  allCols.forEach((x,q)=>c+=fv(`${x}${r}`,`SUM(${x}${r0}:${x}${r1})`,MS[q],4));
+  const TS=tot(MS);c+=fv(`J${r}`,allCols.map(x=>x+r).join("+"),TS.J,4)+fv(`K${r}`,wdCols.map(x=>x+r).join("+"),TS.K,4)+fv(`L${r}`,`IFERROR(((${nwCols.map(x=>x+r).join("+")})*(100/J${r}))/100,"")`,TS.L,3)+fv(`M${r}`,`IFERROR(K${r}/J${r},"")`,TS.M,6);
   rows.push(`<row r="${r}">${c}</row>`);r+=2}
  const widths=[10.1,6.5,6.6,6.8,6.6,8.2,7.1,6.5,5.5,7.4,8.2,7.5,12.2].concat(extra.map(()=>9));
  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="12.75"/><cols>${widths.map((w,j)=>`<col min="${j+1}" max="${j+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rows.join("")}</sheetData><printOptions gridLines="1"/><pageMargins left="0.7" right="0.7" top="0.79" bottom="0.79" header="0.3" footer="0.3"/></worksheet>`;
