@@ -74,6 +74,7 @@ nav button.on{color:var(--ac);background:transparent}
 nav button.on .pi{background:var(--ac2)}
 nav button.on .ic{stroke-width:2.2}
 
+.lk{color:var(--mu);text-decoration:none;font-weight:600}.lk.on{color:var(--tx);font-weight:800}
 /* Einstellungen: kompakte Felder nebeneinander */
 #set .sh{font-size:1.05rem;margin:0 0 8px}#set details>summary.sh{cursor:pointer;font-weight:700;color:var(--tx)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:4px 0 10px;align-items:end}
@@ -196,6 +197,7 @@ details.emrow>summary{list-style:none;cursor:pointer;display:block;color:inherit
 
 <div class="card">
 <h2>Gasspeicher</h2>
+<details style="margin:0 0 8px"><summary class="mu" style="cursor:pointer">✏️ Gasstand von Hand eintragen (nur nötig, wenn der Bote ausfällt)</summary><div style="margin-top:8px">
 <div class="pair"><div><label for="gsh">Gashaube (%)</label><input id="gsh" type="text" inputmode="decimal" autocomplete="off"></div><div><label for="gss">Gassack (%)</label><input id="gss" type="text" inputmode="decimal" autocomplete="off"></div></div>
 <p class="mu" id="gssi" style="margin:-4px 0 8px"></p>
 <div id="gsmw" hidden><label>Seit der letzten Ablesung lief</label>
@@ -203,6 +205,7 @@ details.emrow>summary{list-style:none;cursor:pointer;display:block;color:inherit
 <div class="pair"><div><label for="gsd">Datum</label><input type="date" id="gsd"></div><div><label for="gst">Uhrzeit</label><input type="time" id="gst"></div></div>
 <p class="mu" id="gsmsg"></p>
 <button id="gssave">Gasstand speichern</button>
+</div></details>
 <div id="gsout" style="margin-top:10px"></div>
 </div>
 
@@ -224,12 +227,13 @@ details.emrow>summary{list-style:none;cursor:pointer;display:block;color:inherit
 
 <div id="tl" class="pane" hidden>
 <div class="card">
-<h2 id="lh2">Neue Lieferung</h2>
+<h2 id="lkind" style="display:flex;gap:6px;align-items:baseline"><a href="#" id="lk1" class="lk on">Anlieferung</a><span class="mu">/</span><a href="#" id="lk2" class="lk">Abholung</a></h2>
+<p class="mu" id="lh2" style="margin:-4px 0 8px">Neue Lieferung</p>
 <div class="row"><label for="ld">Datum</label><input type="date" id="ld"></div>
 <div class="row" id="lzr" hidden><label for="lz">Uhrzeit</label><input type="time" id="lz"></div>
-<div class="row"><label for="ll">Lieferant</label><select id="ll"></select></div>
-<div class="row"><label for="la">Mistart</label><select id="la"></select></div>
-<div class="seg"><button id="lm1" class="on">Brutto / Tara</button><button id="lm2">Nur Menge</button></div>
+<div class="row"><label for="ll" id="lll">Lieferant</label><select id="ll"></select></div>
+<div class="row" id="lar"><label for="la" id="lal">Mistart</label><select id="la"></select></div>
+<div class="seg" id="lmseg"><button id="lm1" class="on">Brutto / Tara</button><button id="lm2">Nur Menge</button></div>
 <div id="lbt" class="pair">
 <div><label for="lb">Brutto (kg)</label><input id="lb" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></div>
 <div><label for="lt">Tara (kg)</label><input id="lt" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></div>
@@ -461,7 +465,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="4.34";setTimeout(()=>{try{document.getElementById("setver").textContent="App-Version "+APPV}catch(e){}},0);
+const APPV="4.36";setTimeout(()=>{try{document.getElementById("setver").textContent="App-Version "+APPV}catch(e){}},0);
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -640,7 +644,7 @@ function bilRender(){if(!$("bil"))return;if(!$("bilv").value){let v="";try{v=loc
 function gbVol(m){const B=cfg.gb||{H:6,V:400},h=m.top?B.H-m.h:m.h;return Math.max(0,Math.min(B.H,h))*B.V/B.H}
 function gbRender(){const el=$("gbil");if(!el)return;const gi=gI();if(gi<0){el.innerHTML='<p class="mu">Kein Substrat „Gülle“ in den Einstellungen.</p>';return}
  cfg.gb=cfg.gb||{H:6,V:400};const B=cfg.gb,M=(cfg.gm||[]).slice().sort((a,b)=>a.d.localeCompare(b.d)),gn=cfg.subs[gi].n;
- const lief=(a,b)=>del.filter(x=>x.a===gn&&x.d>=a&&x.d<b).reduce((s,x)=>s+(x.n||0),0)/1000,
+ const lief=(a,b)=>del.filter(x=>x.a===gn&&x.d>=a&&x.d<b&&x.n>0).reduce((s,x)=>s+(x.n||0),0)/1000,abh=(a,b)=>-del.filter(x=>x.a===gn&&x.d>=a&&x.d<b&&x.n<0).reduce((s,x)=>s+(x.n||0),0)/1000,
   pump=(a,b)=>Object.keys(hist).filter(k=>k>=a&&k<b).reduce((s,k)=>s+((hist[k]||[])[gi]||0),0)/1000;
  let h=`<p class="mu">Runder Behälter: ${f(B.H,1)} m hoch${B.D?`, ${f(B.D,1)} m Durchmesser`:""}, ${f(B.V)} m³ Inhalt → 1 m Füllhöhe ≈ ${f(B.V/B.H,1)} m³. <a href="#" id="gbcfg">ändern</a></p>`;
  h+=`<div class="row"><label for="gbd">Messung am</label><input type="date" id="gbd" value="${today()}"></div>
@@ -649,13 +653,13 @@ function gbRender(){const el=$("gbil");if(!el)return;const gi=gI();if(gi<0){el.i
  <button id="gbsave">Messung speichern</button><p class="mu" id="gbmsg"></p>`;
  if(M.length){h+=M.slice().reverse().map(m=>`<div class="chip"><span>${m.d.slice(8)}.${m.d.slice(5,7)}.${m.d.slice(0,4)} · ${f(m.h,2)} m ${m.top?"von oben":"hoch"}</span><span><b>${f(gbVol(m))} m³</b> <button class="x" data-gbx="${m.d}" aria-label="Messung löschen">✕</button></span></div>`).join("");
   const P=[];for(let i=1;i<M.length;i++)P.push([M[i-1],M[i]]);if(M.length)P.push([M[M.length-1],null]);
-  h+=P.reverse().map(([a,b])=>{const A=gbVol(a),Z=lief(a.d,b?b.d:"9999"),G=pump(a.d,b?b.d:"9999");const tt=`${a.d.slice(8)}.${a.d.slice(5,7)}.${a.d.slice(2,4)} – ${b?b.d.slice(8)+"."+b.d.slice(5,7)+"."+b.d.slice(2,4):"heute"}`;
-   if(b){const E=gbVol(b),V=A+Z-E,dv=V-G,fa=G>0?V/G:null;return `<div class="card" style="margin:8px 0;padding:10px"><b>${tt}</b><table style="width:100%;margin-top:6px">
-    <tr><td style="text-align:left">Anfangsbestand</td><td>${f(A)} m³</td></tr><tr><td style="text-align:left">+ Lieferungen Gülle</td><td>${f(Z)} m³</td></tr><tr><td style="text-align:left">− Endbestand</td><td>${f(E)} m³</td></tr>
+  h+=P.reverse().map(([a,b])=>{const A=gbVol(a),Z=lief(a.d,b?b.d:"9999"),Ab=abh(a.d,b?b.d:"9999"),G=pump(a.d,b?b.d:"9999");const tt=`${a.d.slice(8)}.${a.d.slice(5,7)}.${a.d.slice(2,4)} – ${b?b.d.slice(8)+"."+b.d.slice(5,7)+"."+b.d.slice(2,4):"heute"}`;
+   if(b){const E=gbVol(b),V=A+Z-Ab-E,dv=V-G,fa=G>0?V/G:null;return `<div class="card" style="margin:8px 0;padding:10px"><b>${tt}</b><table style="width:100%;margin-top:6px">
+    <tr><td style="text-align:left">Anfangsbestand</td><td>${f(A)} m³</td></tr><tr><td style="text-align:left">+ Lieferungen Gülle</td><td>${f(Z)} m³</td></tr>${Ab?`<tr><td style="text-align:left">− Abholungen</td><td>${f(Ab)} m³</td></tr>`:""}<tr><td style="text-align:left">− Endbestand</td><td>${f(E)} m³</td></tr>
     <tr><td style="text-align:left"><b>= tatsächlich verbraucht</b></td><td><b>${f(V)} m³</b></td></tr><tr><td style="text-align:left">laut App gepumpt</td><td>${f(G)} m³</td></tr>
     <tr><td style="text-align:left">Abweichung</td><td style="color:${Math.abs(dv)>0.05*Math.max(1,V)?"#e65100":"var(--ac)"}">${dv>=0?"+":"−"}${f(Math.abs(dv))} m³${fa?` (${dv>=0?"+":"−"}${f(Math.abs(fa-1)*100)} %)`:""}</td></tr></table>
     ${fa&&Math.abs(fa-1)>0.05?`<p class="mu" style="margin:6px 0 0">${fa>1?"Es wurde mehr verbraucht als eingetragen":"Es wurde weniger verbraucht als eingetragen"} – pro Pumpvorgang eher das ${f(fa,2)}-Fache der eingetragenen Menge${gLast()?` (z. B. ${f(gLast()*fa,1)} statt ${f(gLast(),1)} m³)`:""}. Oder es fehlen Lieferungen bzw. Pumpvorgänge in der App.</p>`:""}</div>`}
-   const N=A+Z-G;return `<div class="card" style="margin:8px 0;padding:10px"><b>${tt} (läuft)</b><table style="width:100%;margin-top:6px"><tr><td style="text-align:left">Bestand bei der Messung</td><td>${f(A)} m³</td></tr><tr><td style="text-align:left">+ Lieferungen seitdem</td><td>${f(Z)} m³</td></tr><tr><td style="text-align:left">− laut App gepumpt</td><td>${f(G)} m³</td></tr><tr><td style="text-align:left"><b>= rechnerisch heute</b></td><td><b>${f(N)} m³</b> (≈ ${f(N/B.V*B.H,1)} m hoch)</td></tr></table></div>`}).join("")}
+   const N=A+Z-Ab-G;return `<div class="card" style="margin:8px 0;padding:10px"><b>${tt} (läuft)</b><table style="width:100%;margin-top:6px"><tr><td style="text-align:left">Bestand bei der Messung</td><td>${f(A)} m³</td></tr><tr><td style="text-align:left">+ Lieferungen seitdem</td><td>${f(Z)} m³</td></tr>${Ab?`<tr><td style="text-align:left">− Abholungen seitdem</td><td>${f(Ab)} m³</td></tr>`:""}<tr><td style="text-align:left">− laut App gepumpt</td><td>${f(G)} m³</td></tr><tr><td style="text-align:left"><b>= rechnerisch heute</b></td><td><b>${f(N)} m³</b> (≈ ${f(N/B.V*B.H,1)} m hoch)</td></tr></table></div>`}).join("")}
  else h+='<p class="mu">Noch keine Messung. Trag die Füllhöhe vom Jahresanfang ein – ab der zweiten Messung rechnet die App den tatsächlichen Verbrauch aus.</p>';
  h+='<p class="mu" style="font-size:.75rem">Lieferungen = alle Anlieferungen von Gülle in der App; gepumpt = alle Einträge unter „Gülle gepumpt“ bzw. Gülle in der Fütterung.</p>';
  el.innerHTML=h;
@@ -1362,11 +1366,26 @@ function emRB(){const T=(em&&em.tage)||[];const mons=[...new Set(T.map(d=>d[0].s
 function emPeakHtml(TT,D){if(!TT.length)return"";const P=D.map(d=>{let pk=null,t=null,pm=0;TT.forEach(s=>{const v=d[1]&&d[1][s.m];if(!v)return;s.ch.forEach(i=>{const c=v[i];if(!c||c[2]==null)return;const fa=s.f||1;pk=(pk||0)+c[2]*fa;if(c[3]&&(!t||c[2]*fa>=0))t=c[3];pm+=(c[4]||0)*fa})});return pk==null?null:{d:d[0],pk:pk/1000,t,pm:pm/1000}}).filter(Boolean);
  if(!P.length)return'<p class="mu" style="margin:4px 0 10px">Spitzenlast: wird ab dem nächsten Update je Tag mitgeschrieben.</p>';
  const mx=P.reduce((a,b)=>b.pk>a.pk?b:a),mm=Math.max(...P.map(x=>x.pm)),hm=t=>t?new Date(t*6e4).toTimeString().slice(0,5):"",dl=d=>d.slice(8)+"."+d.slice(5,7)+".";
- let h=`<div class="kpi" style="margin:6px 0 8px"><b>${f(mx.pk,1)} kW</b><span>Spitzenlast Netzbezug (15-min-Mittel)${P.length>1?` · am ${dl(mx.d)}`:""}${mx.t?` um ca. ${hm(mx.t)} Uhr`:""}${mm>0?` · höchster Momentwert ${f(mm,1)} kW`:""}</span></div>`;
+ let h=`<div class="kpi" style="margin:6px 0 8px;cursor:pointer" ${mx.t?`data-pk="${mx.t}"`:""}><b>${f(mx.pk,1)} kW</b><span>Spitzenlast Netzbezug (15-min-Mittel)${P.length>1?` · am ${dl(mx.d)}`:""}${mx.t?` um ca. ${hm(mx.t)} Uhr`:""}${mm>0?` · höchster Momentwert ${f(mm,1)} kW`:""}${mx.t?" · antippen: wodurch?":""}</span></div><div id="empk"></div>`;
  if(P.length>1){const L=P.length>31?P.slice().sort((a,b)=>b.pk-a.pk).slice(0,10):P.slice().reverse(),top=Math.max(...L.map(x=>x.pk),1);
-  h+=`<details style="margin:0 0 10px"${P.length<=7?" open":""}><summary>Spitzenlast je Tag${P.length>31?" (die 10 höchsten)":""}</summary>`+L.map(x=>`<div class="chip" style="position:relative;overflow:hidden"><span style="position:absolute;left:0;top:0;bottom:0;width:${(x.pk/top*100).toFixed(1)}%;background:var(--ac2);opacity:.7"></span><span style="position:relative">${new Date(x.d+"T12:00").toLocaleDateString("de-DE",{weekday:"short"})} ${dl(x.d)}${x.t?` · ${hm(x.t)} Uhr`:""}</span><span style="position:relative"><b>${f(x.pk,1)} kW</b>${x.pm>0?` <span class="mu">max ${f(x.pm,0)}</span>`:""}</span></div>`).join("")+`</details>`}
+  h+=`<details style="margin:0 0 10px"${P.length<=7?" open":""}><summary>Spitzenlast je Tag${P.length>31?" (die 10 höchsten)":""}</summary>`+L.map(x=>`<div class="chip" style="position:relative;overflow:hidden;cursor:pointer" ${x.t?`data-pk="${x.t}"`:""}><span style="position:absolute;left:0;top:0;bottom:0;width:${(x.pk/top*100).toFixed(1)}%;background:var(--ac2);opacity:.7"></span><span style="position:relative">${new Date(x.d+"T12:00").toLocaleDateString("de-DE",{weekday:"short"})} ${dl(x.d)}${x.t?` · ${hm(x.t)} Uhr`:""}</span><span style="position:relative"><b>${f(x.pk,1)} kW</b>${x.pm>0?` <span class="mu">max ${f(x.pm,0)}</span>`:""}</span></div>`).join("")+`</details>`}
  return h}
-function emBindB(){document.querySelectorAll("#eB [data-ep]").forEach(b=>b.onclick=()=>{emPer=b.dataset.ep;emRB()});
+// Lastspitze aufschlüsseln: welche Verbraucher liefen zu dem Zeitpunkt, verglichen mit ±3 Stunden davor/danach
+function emPeakShow(tm){const el=$("empk");if(!el)return;const t=tm*6e4;el.scrollIntoView({behavior:"smooth",block:"nearest"});
+ if(Date.now()-t>20*864e5){el.innerHTML='<p class="mu">Die Aufschlüsselung gibt es nur für die letzten 3 Wochen.</p>';return}
+ el.innerHTML='<p class="mu">Lade die Werte um '+new Date(t).toTimeString().slice(0,5)+' Uhr …</p>';const h=Math.min(504,Math.ceil((Date.now()-t)/36e5)+4);
+ callRaw("stromDaten",[pin,h,{fenster:[t-3*36e5,t+3*36e5]}]).then(r=>{const V=(r&&r.verlauf)||[];if(!V.length){el.innerHTML='<p class="mu">Für diese Zeit sind keine Einzelwerte gespeichert.</p>';return}
+  let pi=0,bd=1e18;V.forEach((p,i)=>{const d=Math.abs(p[0]-t);if(d<bd){bd=d;pi=i}});const pt=V[pi];
+  const L=emVis(emList((r&&r.cfg)||emC())),RL=emRoles(L),CS=RL.C.filter(s=>s.c!=="BHKW-Eigenstrom"),PV=RL.G.filter(emPV);
+  const at=(S,p)=>S.reduce((a,s)=>a+(emP(s,p[1])||0),0),T=at(RL.T,pt),pv=at(PV,pt),avg=s=>V.reduce((a,p)=>a+(emP(s,p[1])||0),0)/V.length;
+  const items=CS.map(s=>({n:s.n,c:s.c,k:emP(s,pt[1])||0,o:avg(s)})).filter(x=>x.k>0.05||x.o>0.05).sort((a,b)=>b.k-a.k);const sumC=items.reduce((a,x)=>a+x.k,0),rest=Math.max(0,T+pv-sumC);
+  const W=320,H=56,t0=V[0][0],t1=V[V.length-1][0],X=x=>(x-t0)/Math.max(1,t1-t0)*W,TV=V.map(p=>at(RL.T,p)),mx=Math.max(1,...TV),Y=v=>H-Math.max(0,v)/mx*H;
+  let o=`<div class="card" style="margin:0 0 10px;padding:10px"><b>Lastspitze ${dlab(gsDk(pt[0]))} um ${new Date(pt[0]).toTimeString().slice(0,5)} Uhr: ${f(T,1)} kW Netzbezug</b>
+  <svg viewBox="0 0 ${W} ${H+10}" style="width:100%;height:auto;display:block;margin:6px 0"><polyline points="${V.map((p,i)=>X(p[0]).toFixed(1)+","+Y(TV[i]).toFixed(1)).join(" ")}" fill="none" stroke="var(--ac)" stroke-width="1"/><line x1="${X(pt[0])}" x2="${X(pt[0])}" y1="0" y2="${H}" stroke="#e65100" stroke-width=".8"/><text x="2" y="${H+9}" font-size="7" fill="currentColor" fill-opacity=".55">${new Date(t0).toTimeString().slice(0,5)}</text><text x="${W-2}" y="${H+9}" font-size="7" text-anchor="end" fill="currentColor" fill-opacity=".55">${new Date(t1).toTimeString().slice(0,5)}</text></svg>
+  <p class="mu" style="margin:0 0 6px">Was lief in dieser Viertelstunde – daneben der Schnitt der 3 Stunden davor und danach. <b style="color:#e65100">Orange</b> = deutlich mehr als sonst.</p>`;
+  o+=items.map(x=>{const hi=x.k>2&&x.k>1.5*x.o;return`<div class="chip"><span${hi?' style="color:#e65100;font-weight:700"':""}>${esc(x.n)}</span><span><b${hi?' style="color:#e65100"':""}>${f(x.k,1)} kW</b> <span class="mu">ø ${f(x.o,1)}</span></span></div>`}).join("");
+  o+=`<div class="chip"><span>Nicht einzeln gemessen${pv>0.1?" (inkl. selbst genutzter PV)":""}</span><span><b>${f(rest,1)} kW</b></span></div></div>`;el.innerHTML=o}).catch(e=>{el.innerHTML='<p class="mu">⚠️ '+esc(String(e&&e.message||e))+'</p>'})}
+function emBindB(){document.querySelectorAll("#eB [data-pk]").forEach(b=>b.onclick=()=>emPeakShow(+b.dataset.pk));document.querySelectorAll("#eB [data-ep]").forEach(b=>b.onclick=()=>{emPer=b.dataset.ep;emRB()});
  const dy=$("emday"),d2=$("emday2"),setR=()=>{let a=dy.value,b=d2.value;if(!a&&b){a=b;b=""}if(!a)return;if(b&&b<a){const t=a;a=b;b=t}emPer="d:"+a+(b&&b!==a?"|"+b:"");emRB()};
  if(dy){dy.onchange=setR;d2.onchange=setR;if($("emday2x"))$("emday2x").onclick=()=>{d2.value="";setR()};
   document.querySelectorAll("#eB [data-emd]").forEach(b=>b.onclick=()=>{const cur=/^d:/.test(emPer)?emPer.slice(2).split("|")[0]:emPer==="g"?dS(today(),1):today();const nx=dS(cur,-(+b.dataset.emd));if(nx>today())return;emPer="d:"+nx;emRB()})}const m=$("emmon");if(m)m.onchange=()=>{if(m.value){emPer=m.value;emRB()}}}
@@ -1408,8 +1427,13 @@ function tab(n){["tf","tl","tu","ts","tg","te","tw"].forEach((id,j)=>{$(id).hidd
 [1,2,3,4,5,6,7].forEach(n=>$("t"+n).onclick=()=>tab(n));$("t0").onclick=()=>{let b=1;try{b=+localStorage.getItem("bg_btab")||1}catch(e){}tab([1,2,3,5].includes(b)?b:1)};document.querySelectorAll("#esub [data-es]").forEach(b=>b.onclick=()=>emSubSet(b.dataset.es));$("emget").onclick=emHolen;setInterval(()=>{if(!document.hidden&&!$("te").hidden)emLoad()},30000);$("barsave").onclick=()=>$("save").click();
 function setMode(m){lmode=m;$("lm1").className=m===1?"on":"";$("lm2").className=m===2?"on":"";$("lbt").hidden=m!==1;$("lnr").hidden=m!==2;lcalc()}
 $("lm1").onclick=()=>setMode(1);$("lm2").onclick=()=>setMode(2);
-function lnet(){if(lmode===1){const b=num($("lb").value),t=num($("lt").value);return b!=null&&t!=null?b-t:null}const v=num($("ln").value);return v==null?null:isGn($("la").value)?Math.round(v*1000):v}
-function lcalc(){const n=lnet(),g=isGn($("la").value);$("lnl").textContent=g?"Menge (m³)":"Menge (kg)";$("ln").setAttribute("inputmode",g?"decimal":"numeric");$("lnet").textContent=n==null?(g?"– m³":"– kg"):g?f(n/1000,1)+" m³ (≈ "+f(n)+" kg)":f(n)+" kg";$("lnet").style.color=n!=null&&n<=0?"#d32f2f":""}
+// Abholung: Gärrest, der vom Hof abgeholt wird – als negative Menge (m³) mit Art „Gärrest“ gespeichert; zählt nicht in Substrat-Bestände
+let lab=false;const GAER="Gärrest";
+function setKind(a){lab=a;$("lk1").className="lk"+(a?"":" on");$("lk2").className="lk"+(a?" on":"");$("lll").textContent=a?"Abgeholt von":"Lieferant";$("lar").hidden=a;$("lmseg").hidden=a;
+ if(a)setMode(2);if(!ledId){$("lh2").textContent=a?"Neue Abholung (Gärrest)":"Neue Lieferung";$("lsave").textContent=a?"Abholung speichern":"Lieferung speichern"}lcalc()}
+$("lk1").onclick=e=>{e.preventDefault();setKind(false)};$("lk2").onclick=e=>{e.preventDefault();setKind(true)};
+function lnet(){if(!lab&&lmode===1){const b=num($("lb").value),t=num($("lt").value);return b!=null&&t!=null?b-t:null}const v=num($("ln").value);return v==null?null:lab||isGn($("la").value)?Math.round(v*1000):v}
+function lcalc(){const n=lnet(),g=lab||isGn($("la").value);$("lnl").textContent=g?"Menge (m³)":"Menge (kg)";$("ln").setAttribute("inputmode",g?"decimal":"numeric");$("lnet").textContent=n==null?(g?"– m³":"– kg"):g?f(n/1000,1)+" m³ (≈ "+f(n)+" kg)":f(n)+" kg";$("lnet").style.color=n!=null&&n<=0?"#d32f2f":""}
 ["lb","lt","ln"].forEach(k=>$(k).oninput=lcalc);
 $("la").addEventListener("change",()=>{if(isGn($("la").value)&&lmode===1)setMode(2);lcalc()});
 function liefList(){const x=cfg.liefx||[],L=(cfg.lief||[]).slice();del.forEach(d=>{if(d.l&&L.indexOf(d.l)<0&&x.indexOf(d.l)<0)L.push(d.l)});return L}
@@ -1424,20 +1448,20 @@ $("ladd").onclick=()=>{const n=$("lnew").value.trim();if(!n)return;cfg.liefx=(cf
 $("lsave").onclick=()=>{const n=lnet(),l=$("ll").value;
  if(!l){$("lmsg").textContent="Bitte zuerst einen Lieferanten anlegen (unten).";return}
  if(n==null||n<=0){$("lmsg").textContent=lmode===1?"Brutto und Tara eintragen (Brutto muss größer sein).":"Bitte Menge eintragen.";return}
-  const now=new Date(),old=ledId?del.find(y=>y.id===ledId):null,x={id:old?old.id:now.getTime().toString(36)+Math.random().toString(36).slice(2,6),d:$("ld").value||today(),t:old?($("lz").value||old.t):String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"),l,a:$("la").value,b:lmode===1?num($("lb").value):null,ta:lmode===1?num($("lt").value):null,n,bem:$("lbem").value.trim()};
+  const now=new Date(),old=ledId?del.find(y=>y.id===ledId):null,bm=$("lbem").value.trim().replace(/^Abholung( · )?/,""),x={id:old?old.id:now.getTime().toString(36)+Math.random().toString(36).slice(2,6),d:$("ld").value||today(),t:old?($("lz").value||old.t):String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"),l,a:lab?GAER:$("la").value,b:!lab&&lmode===1?num($("lb").value):null,ta:!lab&&lmode===1?num($("lt").value):null,n:lab?-n:n,bem:lab?"Abholung"+(bm?" · "+bm:""):bm};
   if(old)del=del.map(y=>y.id===old.id?x:y);else del.push(x);cache();lrender();
   if(GS){status(old?"Speichere Änderung …":"Speichere Lieferung …");run("addDelivery",x).then(apply).catch(fail)}
   ledEnd();["lb","lt","ln","lbem"].forEach(k=>$(k).value="");lcalc();
-  $("lmsg").textContent=`✓ ${qty(x.a,n)} ${x.a} von ${l} ${old?"geändert":"gespeichert"}`;setTimeout(()=>$("lmsg").textContent="",4000)};
+  $("lmsg").textContent=lab?`✓ Abholung ${f(n/1000,1)} m³ Gärrest durch ${l} ${old?"geändert":"gespeichert"}`:`✓ ${qty(x.a,n)} ${x.a} von ${l} ${old?"geändert":"gespeichert"}`;setTimeout(()=>$("lmsg").textContent="",4000)};
  // Lieferung ändern: Werte ins Formular oben laden
  let ledId=null;
- function ledStart(x){ledId=x.id;$("lh2").textContent="Lieferung ändern";$("lsave").textContent="Änderung speichern";$("lcancel").hidden=false;$("lzr").hidden=false;
+ function ledStart(x){ledId=x.id;setKind(x.n<0);$("lh2").textContent=x.n<0?"Abholung ändern":"Lieferung ändern";$("lsave").textContent="Änderung speichern";$("lcancel").hidden=false;$("lzr").hidden=false;
   $("ld").value=x.d;$("lz").value=x.t||"";
   if(x.l&&![...$("ll").options].some(o=>o.value===x.l)){const o=document.createElement("option");o.textContent=x.l;$("ll").appendChild(o)}$("ll").value=x.l;
-  if(x.a&&![...$("la").options].some(o=>o.value===x.a)){const o=document.createElement("option");o.textContent=x.a;$("la").appendChild(o)}$("la").value=x.a;
-  if(x.b!=null&&x.ta!=null){setMode(1);$("lb").value=x.b;$("lt").value=x.ta;$("ln").value=""}else{setMode(2);$("lb").value="";$("lt").value="";$("ln").value=isGn(x.a)?String(Math.round(x.n/100)/10).replace(".",","):x.n}
-  $("lbem").value=x.bem||"";lcalc();$("lmsg").textContent="";$("lh2").scrollIntoView({behavior:"smooth",block:"start"})}
- function ledEnd(){ledId=null;$("lh2").textContent="Neue Lieferung";$("lsave").textContent="Lieferung speichern";$("lcancel").hidden=true;$("lzr").hidden=true;$("ld").value=today();lbuild()}
+  if(x.n>=0){if(x.a&&![...$("la").options].some(o=>o.value===x.a)){const o=document.createElement("option");o.textContent=x.a;$("la").appendChild(o)}$("la").value=x.a}
+  if(x.b!=null&&x.ta!=null){setMode(1);$("lb").value=x.b;$("lt").value=x.ta;$("ln").value=""}else{setMode(2);$("lb").value="";$("lt").value="";$("ln").value=x.n<0||isGn(x.a)?String(Math.round(Math.abs(x.n)/100)/10).replace(".",","):Math.abs(x.n)}
+  $("lbem").value=(x.bem||"").replace(/^Abholung( · )?/,"");lcalc();$("lmsg").textContent="";$("lh2").scrollIntoView({behavior:"smooth",block:"start"})}
+ function ledEnd(){ledId=null;$("lcancel").hidden=true;$("lzr").hidden=true;$("ld").value=today();lbuild();setKind(lab)}
  $("lcancel").onclick=()=>{ledEnd();["lb","lt","ln","lbem"].forEach(k=>$(k).value="");lcalc()};
 let lPer="m";
 const qT=(a,kg)=>isGn(a)||kg<100000&&lPer!=="y"?qty(a,kg):f(kg/1000,1)+" t";
@@ -1447,12 +1471,12 @@ function lSel(){const yr=$("lyear"),ys=[...new Set(del.map(x=>(x.d||"").slice(0,
  return lPer==="y"?{key:$("lyear").value,len:4,name:"Jahr"}:{key:$("lmon").value,len:7,name:"Monat"}}
 function lrender(){stockRender();const P=lSel(),mo=P.key;
  const L=del.filter(x=>(x.d||"").slice(0,P.len)===mo).sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t));
- const tot=L.reduce((s,x)=>s+x.n,0),byL={},byA={};L.forEach(x=>{byL[x.l]=(byL[x.l]||0)+x.n;byA[x.a]=(byA[x.a]||0)+x.n});
+ const LP=L.filter(x=>x.n>0),LA=L.filter(x=>x.n<0),tot=LP.reduce((s,x)=>s+x.n,0),byL={},byA={},abG=-LA.reduce((s,x)=>s+x.n,0);LP.forEach(x=>{byL[x.l]=(byL[x.l]||0)+x.n;byA[x.a]=(byA[x.a]||0)+x.n});
  const lst=(o,ga)=>Object.keys(o).sort((a,b)=>o[b]-o[a]).map(k=>`<div class="chip"><span>${esc(k)}</span><b>${ga?qT(k,o[k]):o[k]>=100000?f(o[k]/1000,1)+" t":f(o[k])+" kg"}</b></div>`).join("");
- $("lsum").innerHTML=L.length?`<div class="res" style="margin-bottom:10px"><div class="kpi"><b>${f(tot/1000,1)} t</b><span>Gesamt im ${P.name}</span></div><div class="kpi"><b>${L.length}</b><span>Lieferungen</span></div></div><p class="mu">Je Lieferant</p>${lst(byL)}<p class="mu">Je Mistart</p>${lst(byA,1)}${lPer==="y"?lMon(L):""}<p class="mu">Einzelne Lieferungen</p>`:`<p class="mu">Keine Lieferungen in diesem ${P.name}.</p>`;
- $("ltab").innerHTML=L.length?L.map(x=>`<div class="chip" style="align-items:center"><div style="min-width:0;flex:1"><b>${x.d.slice(8)}.${x.d.slice(5,7)}. ${esc(x.t||"")} · ${qty(x.a,x.n)}</b><span style="display:block;overflow-wrap:anywhere">${esc(x.l)} · ${esc(x.a)}${x.bem?" · "+esc(x.bem):""}</span></div><div style="display:flex;gap:6px;flex:none"><button class="x" data-led="${esc(x.id)}" aria-label="Ändern">✎</button><button class="x" data-del="${esc(x.id)}" aria-label="Löschen">✕</button></div></div>`).join(""):"";
+ $("lsum").innerHTML=L.length?`<div class="res" style="margin-bottom:10px"><div class="kpi"><b>${f(tot/1000,1)} t</b><span>Gesamt im ${P.name}</span></div><div class="kpi"><b>${LP.length}</b><span>Lieferungen</span></div>${LA.length?`<div class="kpi" style="grid-column:1/-1"><b style="color:#e65100">− ${f(abG/1000,1)} m³</b><span>Gärrest abgeholt (${LA.length}×)</span></div>`:""}</div><p class="mu">Je Lieferant</p>${lst(byL)}<p class="mu">Je Mistart</p>${lst(byA,1)}${lPer==="y"?lMon(LP):""}<p class="mu">Einzelne Lieferungen</p>`:`<p class="mu">Keine Lieferungen in diesem ${P.name}.</p>`;
+ $("ltab").innerHTML=L.length?L.map(x=>`<div class="chip" style="align-items:center"><div style="min-width:0;flex:1"><b${x.n<0?' style="color:#e65100"':""}>${x.d.slice(8)}.${x.d.slice(5,7)}. ${esc(x.t||"")} · ${x.n<0?"↗ Abholung "+f(-x.n/1000,1)+" m³":qty(x.a,x.n)}</b><span style="display:block;overflow-wrap:anywhere">${esc(x.l)} · ${esc(x.a)}${x.bem?" · "+esc(x.bem):""}</span></div><div style="display:flex;gap:6px;flex:none"><button class="x" data-led="${esc(x.id)}" aria-label="Ändern">✎</button><button class="x" data-del="${esc(x.id)}" aria-label="Löschen">✕</button></div></div>`).join(""):"";
   document.querySelectorAll("#ltab button[data-led]").forEach(b=>b.onclick=()=>{const x=del.find(y=>y.id===b.dataset.led);if(x)ledStart(x)});
-  document.querySelectorAll("#ltab button[data-del]").forEach(b=>b.onclick=()=>{const x=del.find(y=>y.id===b.dataset.del);if(!x||!confirm(`Lieferung löschen?\n${x.d.split("-").reverse().join(".")} · ${x.l} · ${x.a} · ${qty(x.a,x.n)}`))return;del=del.filter(y=>y.id!==x.id);cache();lrender();if(GS)run("deleteDelivery",x.id).then(apply).catch(fail)})}
+  document.querySelectorAll("#ltab button[data-del]").forEach(b=>b.onclick=()=>{const x=del.find(y=>y.id===b.dataset.del);if(!x||!confirm(`${x.n<0?"Abholung":"Lieferung"} löschen?\n${x.d.split("-").reverse().join(".")} · ${x.l} · ${x.a} · ${x.n<0?f(-x.n/1000,1)+" m³":qty(x.a,x.n)}`))return;del=del.filter(y=>y.id!==x.id);cache();lrender();if(GS)run("deleteDelivery",x.id).then(apply).catch(fail)})}
 // Jahresübersicht: Menge je Monat (und je Mistart)
 function lMon(L){const arts=[...new Set(L.map(x=>x.a))].sort(),M={};L.forEach(x=>{const m=x.d.slice(5,7);(M[m]=M[m]||{n:0,c:0,a:{}});M[m].n+=x.n;M[m].c++;M[m].a[x.a]=(M[m].a[x.a]||0)+x.n});
  const mn=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
