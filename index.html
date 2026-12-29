@@ -141,7 +141,7 @@ details[open] summary::before{transform:rotate(90deg)}
 /* Breite Bildschirme (iPad, PC): Karten in zwei Spalten, Kacheln nebeneinander – auf dem Handy bleibt alles wie gehabt */
 @media(min-width:760px){
  main{max-width:1240px;padding-left:20px;padding-right:20px}
- #tf:not([hidden]),#tl:not([hidden]),#tg:not([hidden]),#ts:not([hidden]),#tuA:not([hidden]),#tuB:not([hidden]),#tuC:not([hidden]){column-count:2;column-gap:16px}
+ #cock,#tgs:not([hidden]),#tf:not([hidden]),#tl:not([hidden]),#tg:not([hidden]),#ts:not([hidden]),#tuA:not([hidden]),#tuB:not([hidden]),#tuC:not([hidden]){column-count:2;column-gap:16px}
  .card{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;display:inline-block;width:100%;vertical-align:top}
  .card.wide{column-span:all;-webkit-column-span:all;display:block}
  .res{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
@@ -153,13 +153,32 @@ details[open] summary::before{transform:rotate(90deg)}
 @media(min-width:1500px){#tl:not([hidden]),#tg:not([hidden]),#ts:not([hidden]){column-count:3}}
 
 details.emrow>summary{list-style:none;cursor:pointer;display:block;color:inherit;font-weight:inherit;padding:0;margin:0}details.emrow>summary::-webkit-details-marker{display:none}details.emrow>summary::marker{content:""}details.emrow>summary::before{content:none;display:none}details.emrow>summary{font-size:inherit}
+
+/* Unterleiste je Bereich (Text statt Medaillen) */
+#bsub button{flex-direction:row;font-size:.86rem;min-height:40px;padding:6px 4px;justify-content:center}
+#bsub button.on{background:var(--card)!important;box-shadow:0 1px 3px rgba(0,0,0,.15)!important;color:var(--ac)!important}
+/* Cockpit */
+.ck-t{cursor:pointer}.ck-t>h2{display:flex;align-items:center;gap:6px}.ck-t>h2::after{content:"›";margin-left:auto;color:var(--mu);font-weight:400;font-size:1.3rem;line-height:1}
+.ck-m{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--bd)}.ck-m:first-of-type{border-top:0;padding-top:2px}.ck-m b{flex:1;min-width:0}
+.ck-d{width:12px;height:12px;border-radius:50%;border:2px solid var(--mu);flex:none;box-sizing:border-box}.ck-d.on{background:#2e9b48;border-color:#2e9b48;box-shadow:0 0 0 4px rgba(46,155,72,.2)}
+.ck-ok{color:var(--ac);font-weight:700;font-size:.8rem;white-space:nowrap}.ck-no{color:#e65100;font-weight:700;font-size:.8rem;white-space:nowrap}
+.ck-b{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:8px;margin:6px 0}.ck-b>div{height:12px;border-radius:7px;background:var(--bd);overflow:hidden}.ck-b>div>i{display:block;height:100%;border-radius:7px;background:var(--ac)}.ck-b>b{text-align:right;min-width:48px}
+.ck-tr{display:flex;align-items:center;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)}.ck-tr>b{font-size:2rem;line-height:1;min-width:1.1em;text-align:center}
+.ck-k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ck-k3 .kpi{padding:9px 10px}.ck-k3 .kpi b{font-size:1.05rem}
+.ck-h{border-radius:14px;padding:11px 14px;margin-bottom:10px;display:flex;gap:10px;cursor:pointer;line-height:1.35;font-size:.95rem}.ck-h small{display:block;opacity:.85;font-size:.8rem;margin-top:2px}
+.ck-r{background:#fdecea;border:1px solid #f5b5ae;color:#8e1c12}.ck-o{background:#fff3e0;border:1px solid #ffcc80;color:#6d3a00}.ck-g{background:var(--ac2);border:1px solid var(--bd);color:var(--ac)}
+.ck-big{font-size:1.8rem;font-weight:800;color:var(--ac);line-height:1}
+.ck-st{text-align:center;margin:-2px 0 10px;font-size:.75rem}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ck-r{background:#3a1714;border-color:#6e2a24;color:#ffb4ab}:root:not([data-theme="light"]) .ck-o{background:#3a2a12;border-color:#6d4c1a;color:#ffd9a0}}
+@media(min-width:760px){#cock{column-count:2;column-gap:16px}#cock .wide{column-span:all;-webkit-column-span:all}}
 </style></head><body>
 <div id="ptr" aria-hidden="true" style="position:fixed;top:0;left:50%;transform:translate(-50%,-60px);z-index:70;background:var(--card);color:var(--ac);border:1px solid var(--bd);border-radius:20px;padding:8px 16px;font-weight:600;font-size:.9rem;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .15s;pointer-events:none">↓ Zum Aktualisieren ziehen</div>
 <div id="evb" hidden role="alert" style="position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;z-index:80;background:var(--card);color:var(--tx);border:2px solid var(--ac);border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25)"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#f1c75b"/><stop offset="1" stop-color="#b7862a"/></linearGradient><linearGradient id="g7a" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#fff6d0"/><stop offset=".35" stop-color="#f3cf6a"/><stop offset=".7" stop-color="#c8962f"/><stop offset="1" stop-color="#8a6418"/></linearGradient><linearGradient id="g7d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6418"/><stop offset="1" stop-color="#5c4210"/></linearGradient><radialGradient id="g7m" cx=".4" cy=".32" r=".75"><stop offset="0" stop-color="#2e7a46"/><stop offset=".6" stop-color="#11432a"/><stop offset="1" stop-color="#082214"/></radialGradient><linearGradient id="g7f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c8"/><stop offset=".5" stop-color="#f6c64e"/><stop offset="1" stop-color="#d9831f"/></linearGradient><linearGradient id="g7r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe39a"/><stop offset=".5" stop-color="#e2b04a"/><stop offset="1" stop-color="#b07f22"/></linearGradient><radialGradient id="lgbg" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#2f7a45"/><stop offset=".75" stop-color="#0b2e17"/></radialGradient><linearGradient id="gold2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99a3a"/><stop offset="1" stop-color="#7a5a17"/></linearGradient></defs></svg><main>
 <header class="hd"><div class="brand"><svg class="lg7" viewBox="0 0 100 100" aria-hidden="true"><path class="g7" d="M45.45,7.74L47.03,2.09L52.97,2.09L54.55,7.74L61.97,9.22L65.59,4.60L71.07,6.87L70.37,12.70L76.66,16.90L81.78,14.03L85.97,18.22L83.10,23.34L87.30,29.63L93.13,28.93L95.40,34.41L90.78,38.03L92.26,45.45L97.91,47.03L97.91,52.97L92.26,54.55L90.78,61.97L95.40,65.59L93.13,71.07L87.30,70.37L83.10,76.66L85.97,81.78L81.78,85.97L76.66,83.10L70.37,87.30L71.07,93.13L65.59,95.40L61.97,90.78L54.55,92.26L52.97,97.91L47.03,97.91L45.45,92.26L38.03,90.78L34.41,95.40L28.93,93.13L29.63,87.30L23.34,83.10L18.22,85.97L14.03,81.78L16.90,76.66L12.70,70.37L6.87,71.07L4.60,65.59L9.22,61.97L7.74,54.55L2.09,52.97L2.09,47.03L7.74,45.45L9.22,38.03L4.60,34.41L6.87,28.93L12.70,29.63L16.90,23.34L14.03,18.22L18.22,14.03L23.34,16.90L29.63,12.70L28.93,6.87L34.41,4.60L38.03,9.22Z"/><circle class="g7b" cx="50" cy="50" r="40.6"/><circle class="g7r" cx="50" cy="50" r="38.8"/><circle class="m7" cx="50" cy="50" r="36.4"/><circle class="m7l" cx="50" cy="50" r="34.6"/><path class="t7" d="M50.00,18.80L50.00,16.60M54.07,19.07L54.23,17.88M58.08,19.86L58.39,18.70M61.94,21.17L62.40,20.07M65.60,22.98L66.70,21.07M68.99,25.25L69.72,24.30M72.06,27.94L72.91,27.09M74.75,31.01L75.70,30.28M77.02,34.40L78.93,33.30M78.83,38.06L79.93,37.60M80.14,41.92L81.30,41.61M80.93,45.93L82.12,45.77M81.20,50.00L83.40,50.00M80.93,54.07L82.12,54.23M80.14,58.08L81.30,58.39M78.83,61.94L79.93,62.40M77.02,65.60L78.93,66.70M74.75,68.99L75.70,69.72M72.06,72.06L72.91,72.91M68.99,74.75L69.72,75.70M65.60,77.02L66.70,78.93M61.94,78.83L62.40,79.93M58.08,80.14L58.39,81.30M54.07,80.93L54.23,82.12M50.00,81.20L50.00,83.40M45.93,80.93L45.77,82.12M41.92,80.14L41.61,81.30M38.06,78.83L37.60,79.93M34.40,77.02L33.30,78.93M31.01,74.75L30.28,75.70M27.94,72.06L27.09,72.91M25.25,68.99L24.30,69.72M22.98,65.60L21.07,66.70M21.17,61.94L20.07,62.40M19.86,58.08L18.70,58.39M19.07,54.07L17.88,54.23M18.80,50.00L16.60,50.00M19.07,45.93L17.88,45.77M19.86,41.92L18.70,41.61M21.17,38.06L20.07,37.60M22.98,34.40L21.07,33.30M25.25,31.01L24.30,30.28M27.94,27.94L27.09,27.09M31.01,25.25L30.28,24.30M34.40,22.98L33.30,21.07M38.06,21.17L37.60,20.07M41.92,19.86L41.61,18.70M45.93,19.07L45.77,17.88"/><circle class="m7l" cx="50" cy="50" r="30.2"/><path class="h7" d="M24.6 36.4a28.5 28.5 0 0 1 19.6-14.8"/><path class="f1" d="M50 16.5c2.2 7.4 13.4 12.6 13.4 26.6 0 11-6.2 19.4-13.4 19.4S36.6 54.1 36.6 43.1c0-7.6 3.9-12 6.4-16 .6 4.4 2.7 7 5 7.9-1.5-6.4-.6-12.9 2-18.5z"/><path class="f2" d="M57.2 31.6c3.4 3.6 5.4 7.4 5.4 12 0 9.4-5.2 16.6-12.2 17.6 5.4-3 8.6-8.6 8.2-15.2-.2-4.6-1.2-8.6-1.4-14.4z"/><path class="f3" d="M51 30.8c1.6 4.6 7.6 7.8 7.6 15.6 0 6.8-3.8 11.4-8.6 11.4s-8.6-4.6-8.6-10.8c0-4.4 2.2-6.8 3.6-9.2.4 2.6 1.6 4.2 3 4.6-.8-3.8.3-8 3-11.6z"/><path class="f4" d="M50 44.6c2.2 2.6 3.6 5 3.6 7.4 0 2.6-1.6 4.4-3.6 4.4s-3.6-1.8-3.6-4.4c0-2.6 1.4-4.6 3.6-7.4z"/><path class="ln8" d="M31 70.4h7M62 70.4h7"/><text class="y9" x="50" y="73.6" text-anchor="middle">2009</text></svg><h1>Biogas Wegmann</h1></div><p class="mu" id="sync">Verbinde …</p></header>
-<div class="seg" id="bsub"><button id="t1" class="on"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M12 22.4c-.9-4-3.8-6.9-8-7.7.2 4.3 3.4 7.7 8 7.7zM12 22.4c.9-4 3.8-6.9 8-7.7-.2 4.3-3.4 7.7-8 7.7z"/><path class="p" d="M12 1.8c2.4 0 3.9 3 3.9 8.3s-1.5 8.9-3.9 8.9-3.9-3.6-3.9-8.9S9.6 1.8 12 1.8z"/><path class="kl" d="M8.9 6.2h6.2M8.4 9.7h7.2M8.5 13.2h7M9.2 16.5h5.6M12 2.4v16"/></svg></span>Fütterung</button><button id="t5"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M12 22.4c4.2 0 7.4-3.1 7.4-7.3 0-3.8-2.5-5.9-3.9-9.2-1 1.9-2.1 2.8-3.4 3.1.2-2.8-.8-5.5-3.2-7.9.2 4.2-4.4 7.4-4.4 14 0 4.2 3.3 7.3 7.5 7.3z"/><path class="a2" d="M12 21.6c-1.9 0-3.4-1.4-3.4-3.4 0-2.2 1.7-3.4 3.4-5.8 1.7 2.4 3.4 3.5 3.4 5.8 0 2-1.5 3.4-3.4 3.4z"/></svg></span>Gas</button><button id="t2"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M1 9.4c.8-2 2.6-2.8 4.1-1.7 1.3-1.3 3.2-.9 4 1.7z"/><rect class="p" x="1" y="9.4" width="8.1" height="5.9" rx=".4"/><circle class="p" cx="5" cy="17.4" r="1.9"/><circle class="k" cx="5" cy="17.4" r=".7"/><rect class="p" x="8.9" y="13.6" width="2" height="1.2"/><path class="p" d="M10.6 15.6V5.9h6v6.3h6v3.4z"/><rect class="k" x="12.3" y="7.6" width="2.6" height="3.1" rx=".3"/><rect class="p" x="19.4" y="9" width="1.3" height="3.4"/><circle class="p" cx="13.8" cy="17.1" r="3.8"/><circle class="k" cx="13.8" cy="17.1" r="1.5"/><circle class="p" cx="20.6" cy="18.5" r="2.1"/><circle class="k" cx="20.6" cy="18.5" r=".8"/></svg></span><span style="line-height:1.05;text-align:center;font-size:.68rem">Anlieferung /<br>Abholung</span></button><button id="t3"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><rect class="p" x="3.4" y="13.2" width="4" height="7.6" rx=".8"/><rect class="p" x="10" y="9.6" width="4" height="11.2" rx=".8"/><rect class="p" x="16.6" y="11.6" width="4" height="9.2" rx=".8"/><path class="sa" d="M5.4 8.2 12 4l6.6 3.2"/><circle class="a" cx="5.4" cy="8.2" r="1.6"/><circle class="a" cx="12" cy="4" r="1.6"/><circle class="a" cx="18.6" cy="7.2" r="1.6"/></svg></span>Übersicht</button></div>
+<div class="seg" id="bsub" hidden></div>
 
-<div id="tf" class="pane">
+<div id="tc" class="pane"><div id="cock"><p class="mu" style="text-align:center">Lade …</p></div></div>
+<div id="tf" class="pane" hidden>
 <div id="fhint"></div>
 <div class="card">
 <h2>Fütterung erfassen</h2>
@@ -195,19 +214,6 @@ details.emrow>summary{list-style:none;cursor:pointer;display:block;color:inherit
 <button id="gpsave">Gülle speichern</button>
 </div>
 
-<div class="card">
-<h2>Gasspeicher</h2>
-<details style="margin:0 0 8px"><summary class="mu" style="cursor:pointer">✏️ Gasstand von Hand eintragen (nur nötig, wenn der Bote ausfällt)</summary><div style="margin-top:8px">
-<div class="pair"><div><label for="gsh">Gashaube (%)</label><input id="gsh" type="text" inputmode="decimal" autocomplete="off"></div><div><label for="gss">Gassack (%)</label><input id="gss" type="text" inputmode="decimal" autocomplete="off"></div></div>
-<p class="mu" id="gssi" style="margin:-4px 0 8px"></p>
-<div id="gsmw" hidden><label>Seit der letzten Ablesung lief</label>
-<div class="seg" id="gsm"><button data-m="0">keiner</button><button data-m="1" id="gsm1">180 kW</button><button data-m="2" id="gsm2">530 kW</button><button data-m="3">beide</button></div></div>
-<div class="pair"><div><label for="gsd">Datum</label><input type="date" id="gsd"></div><div><label for="gst">Uhrzeit</label><input type="time" id="gst"></div></div>
-<p class="mu" id="gsmsg"></p>
-<button id="gssave">Gasstand speichern</button>
-</div></details>
-<div id="gsout" style="margin-top:10px"></div>
-</div>
 
 <div class="card">
 <h2 id="dayh2">Tag</h2>
@@ -225,6 +231,21 @@ details.emrow>summary{list-style:none;cursor:pointer;display:block;color:inherit
 </div>
 </div>
 
+<div id="tgs" class="pane" hidden>
+<div class="card">
+<h2>🫧 Gasspeicher</h2>
+<div id="gsout" style="margin-top:4px"></div>
+<details style="margin:12px 0 0"><summary class="mu" style="cursor:pointer">✏️ Gasstand von Hand eintragen (nur nötig, wenn der Bote ausfällt)</summary><div style="margin-top:8px">
+<div class="pair"><div><label for="gsh">Gashaube (%)</label><input id="gsh" type="text" inputmode="decimal" autocomplete="off"></div><div><label for="gss">Gassack (%)</label><input id="gss" type="text" inputmode="decimal" autocomplete="off"></div></div>
+<p class="mu" id="gssi" style="margin:-4px 0 8px"></p>
+<div id="gsmw" hidden><label>Seit der letzten Ablesung lief</label>
+<div class="seg" id="gsm"><button data-m="0">keiner</button><button data-m="1" id="gsm1">180 kW</button><button data-m="2" id="gsm2">530 kW</button><button data-m="3">beide</button></div></div>
+<div class="pair"><div><label for="gsd">Datum</label><input type="date" id="gsd"></div><div><label for="gst">Uhrzeit</label><input type="time" id="gst"></div></div>
+<p class="mu" id="gsmsg"></p>
+<button id="gssave">Gasstand speichern</button>
+</div></details>
+</div>
+</div>
 <div id="tl" class="pane" hidden>
 <div class="card">
 <h2 id="lkind" style="display:flex;gap:6px;align-items:baseline"><a href="#" id="lk1" class="lk on">Anlieferung</a><span class="mu">/</span><a href="#" id="lk2" class="lk">Abholung</a></h2>
@@ -262,7 +283,7 @@ details.emrow>summary{list-style:none;cursor:pointer;display:block;color:inherit
 </div>
 
 <div id="tu" class="pane" hidden>
-<div class="seg" id="usub"><button data-us="A" class="on"><svg class="ic ics" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Prognose</button><button data-us="B"><svg class="ic ics" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3.5 6h.01"/><path d="M3.5 12h.01"/><path d="M3.5 18h.01"/></svg>Verlauf</button><button data-us="C"><svg class="ic ics" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v9l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v9"/></svg>Lager</button></div>
+<div class="seg" id="usub" hidden><button data-us="A" class="on"><svg class="ic ics" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Prognose</button><button data-us="B"><svg class="ic ics" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3.5 6h.01"/><path d="M3.5 12h.01"/><path d="M3.5 18h.01"/></svg>Verlauf</button><button data-us="C"><svg class="ic ics" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v9l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v9"/></svg>Lager</button></div>
 <div id="tuA">
 <div class="card">
 <h2 id="progh">Prognose für morgen</h2>
@@ -452,7 +473,7 @@ details.emrow>summary{list-style:none;cursor:pointer;display:block;color:inherit
 <button id="mok">Übernehmen / Fertig</button><button class="g" id="mno">Schließen</button>
 </div></div>
 <div id="bar" hidden><div><span id="bartxt">Nicht gespeichert</span><button id="barsave">Speichern</button></div></div>
-<nav><button id="t0" class="on"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M1.6 16.2c0-5.3 3.4-9 7.7-9s7.7 3.7 7.7 9z"/><path class="p" d="M14.6 16.2c0-3.6 2.2-6 5-6 .8 0 1.6.2 2.2.6v5.4z"/><rect class="p" x="20.9" y="3.4" width="1.3" height="12.8"/><rect class="a" x=".8" y="16.6" width="22.4" height="1.5" rx=".3"/></svg></span>Biogas</button><button id="t6"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M13.8 1.6 4.4 13.8h6.8L10 22.4l9.6-12.6h-6.9l1.1-8.2z"/></svg></span>Energie</button><button id="t7"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M15.6 2.3a5.2 5.2 0 0 0-6.6 6.6l-6.5 6.5a2.3 2.3 0 0 0 3.3 3.3l6.5-6.5a5.2 5.2 0 0 0 6.6-6.6L15.8 8.7l-2.7-.6-.6-2.7 3.1-3.1z"/><circle class="k" cx="4.3" cy="17.1" r="1"/></svg></span>Wartung</button><button id="t4"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path class="p" fill-rule="evenodd" d="M10.60 2.50 L13.40 2.50 L13.65 5.40 L15.49 6.17 L17.72 4.29 L19.71 6.28 L17.83 8.51 L18.60 10.35 L21.50 10.60 L21.50 13.40 L18.60 13.65 L17.83 15.49 L19.71 17.72 L17.72 19.71 L15.49 17.83 L13.65 18.60 L13.40 21.50 L10.60 21.50 L10.35 18.60 L8.51 17.83 L6.28 19.71 L4.29 17.72 L6.17 15.49 L5.40 13.65 L2.50 13.40 L2.50 10.60 L5.40 10.35 L6.17 8.51 L4.29 6.28 L6.28 4.29 L8.51 6.17 L10.35 5.40Z M15.2 12 a3.2 3.2 0 1 0 -6.4 0 a3.2 3.2 0 1 0 6.4 0Z"/></svg></span>Einstellungen</button></nav>
+<nav><button data-p="c" class="on"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M12 3.2a10 10 0 0 0-10 10c0 2.3.8 4.5 2.2 6.2h15.6A10 10 0 0 0 22 13.2a10 10 0 0 0-10-10zm0 2.4a7.6 7.6 0 0 1 7.6 7.6c0 1.4-.4 2.7-1 3.8H5.4a7.6 7.6 0 0 1-1-3.8A7.6 7.6 0 0 1 12 5.6z"/><path class="a" d="M12 15.6a1.9 1.9 0 0 1-1.3-3.3l5.6-4.4-3.4 6.3a1.9 1.9 0 0 1-.9 1.4z"/></svg></span>Cockpit</button><button data-p="f"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M12 22.4c-.9-4-3.8-6.9-8-7.7.2 4.3 3.4 7.7 8 7.7zM12 22.4c.9-4 3.8-6.9 8-7.7-.2 4.3-3.4 7.7-8 7.7z"/><path class="p" d="M12 1.8c2.4 0 3.9 3 3.9 8.3s-1.5 8.9-3.9 8.9-3.9-3.6-3.9-8.9S9.6 1.8 12 1.8z"/><path class="kl" d="M8.9 6.2h6.2M8.4 9.7h7.2M8.5 13.2h7M9.2 16.5h5.6M12 2.4v16"/></svg></span>Füttern</button><button data-p="g"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M12 22.4c4.2 0 7.4-3.1 7.4-7.3 0-3.8-2.5-5.9-3.9-9.2-1 1.9-2.1 2.8-3.4 3.1.2-2.8-.8-5.5-3.2-7.9.2 4.2-4.4 7.4-4.4 14 0 4.2 3.3 7.3 7.5 7.3z"/><path class="a2" d="M12 21.6c-1.9 0-3.4-1.4-3.4-3.4 0-2.2 1.7-3.4 3.4-5.8 1.7 2.4 3.4 3.5 3.4 5.8 0 2-1.5 3.4-3.4 3.4z"/></svg></span>Gas</button><button data-p="e"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M13.8 1.6 4.4 13.8h6.8L10 22.4l9.6-12.6h-6.9l1.1-8.2z"/></svg></span>Strom</button><button data-p="m"><span class="md"><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><circle class="p" cx="4.8" cy="12" r="2.5"/><circle class="p" cx="12" cy="12" r="2.5"/><circle class="p" cx="19.2" cy="12" r="2.5"/></svg></span>Mehr</button></nav>
 <script>
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const num=v=>{const x=parseFloat(String(v==null?"":v).replace(",","."));return isNaN(x)?null:x};
@@ -470,7 +491,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="4.40";setTimeout(()=>{try{document.getElementById("setver").textContent="App-Version "+APPV}catch(e){}},0);
+const APPV="4.41";setTimeout(()=>{try{document.getElementById("setver").textContent="App-Version "+APPV}catch(e){}},0);
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -527,7 +548,7 @@ function e2mShow(x){const e=$("e2ms");if(!e)return;if(!x){e.hidden=true;return}e
  e.innerHTML=x.ok?`🔄 <b style="color:var(--tx)">Automatisch von e2m geholt</b> · zuletzt ${w} Uhr · ${esc(String(x.msg||"").replace(/\d{4}-\d\d-\d\d/g,d))}`:`⚠️ <b style="color:#e65100">Automatischer Abruf klappt nicht</b> (${w} Uhr): ${esc(x.msg||"")} – bis dahin bitte von Hand einlesen.`}
 // neuester Gasstand vom Parkregler kommt bei jeder Abfrage extra mit (auch wenn sich sonst nichts geändert hat)
 function gslMerge(v){if(v===undefined)return false;const old=JSON.stringify(gsm.find(x=>x.id==="live")||null);gsm=gsm.filter(x=>x.id!=="live");if(v){const nw=gsm.reduce((a,x)=>x.d+" "+x.t>a?x.d+" "+x.t:a,"");if(v.d+" "+v.t>nw)gsm.push(v)}return JSON.stringify(gsm.find(x=>x.id==="live")||null)!==old}
-function apply(d){if(!d)return;if(d.drev)drev=d.drev;if(d.same){if(gslMerge(d.gsl)){try{gsRender()}catch(e){}}status("🔗 "+now()+" · v"+APPV);return}if(d.ev)evShow(d.ev);setTimeout(()=>{if(busy===0&&d.drev){try{localStorage.setItem("bg_drev",d.drev)}catch(e){}}},0);
+function apply(d){if(!d)return;if(d.drev)drev=d.drev;if(d.same){if(gslMerge(d.gsl)){try{gsRender()}catch(e){}try{cockRender()}catch(e){}}status("🔗 "+now()+" · v"+APPV);return}if(d.ev)evShow(d.ev);setTimeout(()=>{if(busy===0&&d.drev){try{localStorage.setItem("bg_drev",d.drev)}catch(e){}}},0);
  if(d.cfg&&!cfgPending){const c=fixCfg(d.cfg);if(JSON.stringify(c)!==JSON.stringify(cfg)&&!inSettings()){cfg=c;build()}}
  hist=d.days||{};act=d.act||{};ann=d.ann||{};if(d.mess)mess=d.mess;if(d.gasm)gasm=d.gasm;if(d.zw)zw=d.zw;if(d.gs)gsm=d.gs;gslMerge(d.gsl);if(d.plan)plan=d.plan;if(d.e2m!==undefined)e2mShow(d.e2m);if(d.del)del=d.del;if(d.feeds)feeds=d.feeds;
  if(d.scale!==undefined&&document.activeElement!==$("wv")&&!$("wn").value&&!$("wv").dataset.user)$("wv").value=scaleParse(d.scale);
@@ -546,18 +567,87 @@ function cur(){return cfg.subs.map((_,i)=>{const e=$("a"+i);return e?parseFloat(
 function psRender(P){if(!$("psort"))return;const L=cfg.subs.map((s,i)=>[s,P[i]||0]).filter(x=>x[1]>0);const un=cur().some(v=>v>0);
  $("psort").innerHTML=L.length?`<table style="width:100%"><tr><th style="text-align:left">Je Sorte${un?' <span class="mu" style="font-weight:400">(inkl. aktueller Eingabe)</span>':""}</th><th>Menge</th></tr>${L.map(([s,v])=>`<tr><td style="text-align:left">${esc(s.n.replace(/ \(.*\)/,""))}</td><td>${isGn(s.n)?f(v/1000,1)+" m³":f(v)+" kg"}</td></tr>`).join("")}</table>`:""}
 // Jahreskontingent: Einspeisung laut e2m seit 1.1. gegen das Soll bis heute, Rest und nötige Durchschnittsleistung
-function kontRender(){const el=$("kont1");if(!el)return;const K=cfg.kont||0;if(!K){el.innerHTML='<p class="mu">Kontingent unter Einstellungen → Anlage eintragen.</p>';return}
+function kontData(){const K=cfg.kont||0;if(!K)return{msg:"Kontingent unter Einstellungen → Anlage eintragen."};
  const y=today().slice(0,4),y0=y+"-01-01",ny=String(+y+1)+"-01-01",dY=Math.round((new Date(ny)-new Date(y0))/864e5);
  const ks=Object.keys(act).filter(k=>k>=y0&&k<today()&&act[k]>0).sort(),ist=ks.reduce((a,k)=>a+act[k],0),last=ks[ks.length-1];
- if(!ks.length){el.innerHTML='<p class="mu">Noch keine Einspeisewerte von e2m für '+y+'.</p>';return}
+ if(!ks.length)return{msg:"Noch keine Einspeisewerte von e2m für "+y+"."};
  const dDone=Math.round((new Date(dS(last,-1))-new Date(y0))/864e5),miss=dDone-ks.length,soll=K*dDone/dY,diff=ist-soll,rest=K-ist,hRest=(new Date(ny)-new Date(dS(last,-1)))/36e5;
- const k30=ks.slice(-30),pace=k30.reduce((a,k)=>a+act[k],0)/Math.max(1,k30.length),endF=ist+pace*(dY-dDone),pct=ist/K*100,col=Math.abs(diff)<K*0.005?"var(--ac)":diff>0?"#e65100":"#1e88e5";
- el.innerHTML=`<div style="height:10px;border-radius:6px;background:var(--bd);overflow:hidden;position:relative;margin:2px 0 6px"><div style="height:100%;width:${Math.min(100,pct).toFixed(1)}%;background:var(--ac)"></div><div style="position:absolute;top:-2px;bottom:-2px;left:${(dDone/dY*100).toFixed(1)}%;width:2px;background:var(--fg)" title="Soll bis heute"></div></div>
- <p class="mu" style="margin:0 0 8px;font-size:.75rem">${f(pct,1)} % von ${f(K)} kWh eingespeist · Strich = Soll bis ${dlab(last)}</p>
+ const k30=ks.slice(-30),pace=k30.reduce((a,k)=>a+act[k],0)/Math.max(1,k30.length),endF=ist+pace*(dY-dDone);
+ return{K,ist,last,dDone,dY,miss,soll,diff,rest,hRest,pace,n30:k30.length,endF,pct:ist/K*100,col:Math.abs(diff)<K*0.005?"var(--ac)":diff>0?"#e65100":"#1e88e5"}}
+const kontBar=D=>`<div style="height:10px;border-radius:6px;background:var(--bd);position:relative;margin:2px 0 6px"><div style="height:100%;border-radius:6px;width:${Math.min(100,D.pct).toFixed(1)}%;background:var(--ac)"></div><div style="position:absolute;top:-3px;bottom:-3px;left:${(D.dDone/D.dY*100).toFixed(1)}%;width:2px;background:var(--tx)" title="Soll bis heute"></div></div>`;
+// Jahreskontingent: Einspeisung laut e2m seit 1.1. gegen das Soll bis heute, Rest und nötige Durchschnittsleistung
+function kontRender(){const el=$("kont1");if(!el)return;const D=kontData();if(D.msg){el.innerHTML=`<p class="mu">${D.msg}</p>`;return}
+ const{K,ist,last,miss,soll,diff,rest,hRest,pace,n30,endF,pct,col}=D;
+ el.innerHTML=kontBar(D)+`<p class="mu" style="margin:0 0 8px;font-size:.75rem">${f(pct,1)} % von ${f(K)} kWh eingespeist · Strich = Soll bis ${dlab(last)}</p>
  <div class="res"><div class="kpi"><b>${f(ist)} kWh</b><span>eingespeist seit 1.1. (bis ${dlab(last)})</span></div><div class="kpi"><b style="color:${col}">${diff>=0?"+":"−"}${f(Math.abs(diff))} kWh</b><span>${diff>=0?"über":"unter"} dem gleichmäßigen Soll (${f(soll)} kWh)</span></div>
- <div class="kpi"><b>${f(Math.max(0,rest))} kWh</b><span>noch frei bis 31.12.</span></div><div class="kpi"><b>${hRest>0?f(Math.max(0,rest)/hRest):"–"} kW</b><span>nötiger Schnitt bis Jahresende (zuletzt ${f(pace/24)} kW)${hRest>0&&rest/hRest>((cfg.mk1||0)+(cfg.mk2||0))*((cfg.vf||100)/100)?" – mehr als beide Motoren schaffen":""}</span></div></div>
- <p class="mu" style="margin:6px 0 0">${endF>K*1.002?`<b style="color:#e65100">⚠️ Im jetzigen Tempo wird das Kontingent um ca. ${f(endF-K)} kWh überschritten.</b>`:endF<K*0.98?`Im jetzigen Tempo bleiben ca. ${f(K-endF)} kWh vom Kontingent übrig.`:"Im jetzigen Tempo passt es ziemlich genau."} Tempo = Schnitt der letzten ${k30.length} Tage.${miss>0?` <span style="color:#e65100">${miss} Tag(e) ohne e2m-Wert – die Summe ist dadurch zu niedrig.</span>`:""}</p>`}
-function render(){if(window.fdReady)fdSave();try{kontRender()}catch(e){}try{psRender(preview())}catch(e){}if($("fsum")){const t=cur().reduce((a,b)=>a+(b||0),0);$("fsum").textContent=t>0?"· "+f(t)+" kg":"· noch leer"}const gi=gI();if(gi>=0&&$("grow"))$("grow").hidden=!((cur()[gi]||0)>0);const P=preview(),r=calc(P);const m=mix(P);const ft=cur().reduce((x,y)=>x+y,0);$("bar").hidden=!(ft>0)||$("tf").hidden;$("bartxt").textContent=(editId?"Änderung":"Fütterung")+" nicht gespeichert · "+f(ft)+" kg";const bad=m.t>0&&m.pw<WD();$("mix").innerHTML=`<div class="res"><div class="kpi"><b>${f(m.t)} kg</b><span>Gesamteintrag</span></div><div class="kpi${bad?" bad":""}"><b>${f(m.pn,1)} % / ${f(m.pw,1)} %</b><span>NaWaRo / Wirtschaftsdünger</span></div><div class="kpi"><b>${f(r.el)} kWh</b><span>Strom (netto)</span></div><div class="kpi"><b>${f(r.el/24,1)} kW</b><span>Ø Leistung</span></div>${bad?`<div class="kpi bad" style="grid-column:1/-1"><b>⚠️ Wirtschaftsdünger unter ${WD()} %</b></div>`:""}</div>`;
+ <div class="kpi"><b${rest<0?' style="color:#e65100"':""}>${f(Math.abs(rest))} kWh</b><span>${rest<0?"über dem Kontingent":"noch frei bis 31.12."}</span></div><div class="kpi"><b>${hRest>0?f(Math.max(0,rest)/hRest):"–"} kW</b><span>nötiger Schnitt bis Jahresende (zuletzt ${f(pace/24)} kW)${hRest>0&&rest/hRest>((cfg.mk1||0)+(cfg.mk2||0))*((cfg.vf||100)/100)?" – mehr als beide Motoren schaffen":""}</span></div></div>
+ <p class="mu" style="margin:6px 0 0">${endF>K*1.002?`<b style="color:#e65100">⚠️ Im jetzigen Tempo wird das Kontingent um ca. ${f(endF-K)} kWh überschritten.</b>`:endF<K*0.98?`Im jetzigen Tempo bleiben ca. ${f(K-endF)} kWh vom Kontingent übrig.`:"Im jetzigen Tempo passt es ziemlich genau."} Tempo = Schnitt der letzten ${n30} Tage.${miss>0?` <span style="color:#e65100">${miss} Tag(e) ohne e2m-Wert – die Summe ist dadurch zu niedrig.</span>`:""}</p>`}
+/* ---------- Cockpit: alles Wichtige auf einen Blick ---------- */
+const hmT=ts=>new Date(ts).toTimeString().slice(0,5);
+// Gasnachlieferung jetzt (m³/h): Änderung im Speicher seit ca. 1 h + was die Motoren in der Zeit verbraucht haben
+function gsProdNow(L,z){if(L.length<2)return null;const back=lo=>{for(let i=L.length-2;i>=0;i--){const d=(gsTs(z)-gsTs(L[i]))/36e5;if(d>8)break;if(d>=lo)return L[i]}return null};
+ const a=back(0.9)||back(0.25)||L[L.length-2],dt=(gsTs(z)-gsTs(a))/36e5;if(!(dt>=0.25&&dt<=8))return null;const pc=gsPlanCons(gsTs(a),gsTs(z));return Math.max(0,(gsV(z)-gsV(a))/dt+(pc!=null?pc:gsCons(z.m)))}
+// Motor-Kombination laut Fahrplan zu einer Zeit: 0 keiner, 1 kleiner, 2 großer, 3 beide
+function planComb(t){const vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100,m1=cfg.mk1||180,m2=cfg.mk2||530,a=plan[gsDk(t)],d=new Date(t);let so=a?a[d.getHours()*4+Math.floor(d.getMinutes()/15)]:null;if(so==null)so=gsSoll(t);if(so==null)return null;
+ const g=so/vf;let b=0,bd=1e9;[[0,0],[m1,1],[m2,2],[m1+m2,3]].forEach(c=>{const x=Math.abs(c[0]-g);if(x<bd){bd=x;b=c[1]}});return b}
+function planNext(nm){const t0=Math.floor(Date.now()/9e5)*9e5,c0=planComb(t0);if(c0==null)return"Kein Fahrplan für jetzt vorhanden";
+ for(let i=1;i<=144;i++){const t=t0+i*9e5,c=planComb(t);if(c==null)return`Fahrplan bekannt bis ${tlab(t)} – bis dahin kein Wechsel`;
+  if(c!==c0)return`Nächster Wechsel laut Plan: <b>${tlab(t)}</b> – `+[0,1].filter(j=>((c>>j)&1)!==((c0>>j)&1)).map(j=>esc(nm[j])+((c>>j)&1?" an":" aus")).join(", ")}
+ return"In den nächsten 36 Stunden kein Wechsel laut Plan"}
+function cockSpark(L){const now=Date.now(),x0=now-24*36e5,P=L.filter(x=>gsTs(x)>=x0&&x.h!=null);if(P.length<3)return"";const W=320,H=56,X=t=>((t-x0)/(now-x0)*W).toFixed(1),Y=v=>(H-3-Math.max(0,Math.min(100,v))/100*(H-6)).toFixed(1);
+ const ln=(k,c)=>{const q=P.map(x=>{const v=k==="h"?x.h:gsSk(x);return v==null?null:X(gsTs(x))+","+Y(v)}).filter(Boolean);return q.length>1?`<polyline points="${q.join(" ")}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`:""};
+ return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:56px;display:block;margin-top:10px" aria-label="Gasstand letzte 24 Stunden">${[0,50,100].map(v=>`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--bd)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join("")}${ln("s","#c8962f")}${ln("h","var(--ac)")}</svg><div class="mu" style="font-size:.72rem;display:flex;justify-content:space-between;gap:6px"><span>vor 24 h</span><span><span style="color:var(--ac)">━</span> Haube &nbsp;<span style="color:#c8962f">━</span> Sack</span><span>jetzt</span></div>`}
+function cockRender(){const el=$("cock");if(!el||$("tc").hidden)return;const now=Date.now(),W=[],OK=[];let h="";
+ const card=(go,t,b,cl)=>`<div class="card ck-t${cl?" "+cl:""}" data-ck="${go}"><h2>${t}</h2>${b}</div>`;
+ // --- Motoren & Gas
+ const L=gsSorted(),z=L[L.length-1];let mot="",gas="";
+ if(z){const M=gsMotState(z),pl10=planComb(now-10*6e4),plN=planComb(now),ramp=pl10!=null&&plN!=null&&pl10!==plN;
+  const bad=[0,1].filter(i=>M.pl&&M.pl[i]!==M.on[i]);if(bad.length&&!ramp)W.push(["r",bad.length>1?"Motoren laufen anders als im Fahrplan":`${esc(M.nm[bad[0]])} ${M.on[bad[0]]?"läuft – laut Fahrplan aus":"steht – laut Fahrplan an"}`,(bad.length>1?bad.map(i=>`${esc(M.nm[i])} ${M.on[i]?"läuft":"steht"}, Plan ${M.pl[i]?"an":"aus"}`).join(" · ")+" · ":"")+"Motoren und Gasspeicher ansehen ›","g:s"]);
+  mot=[0,1].map(i=>{const on=M.on[i],ok=M.pl==null||M.pl[i]===on;
+   return`<div class="ck-m"><span class="ck-d${on?" on":""}"></span><b>${esc(M.nm[i])}</b><span class="mu">${on?(M.kw[i]!=null?f(M.kw[i])+" kW":"läuft"):"aus"}</span><span class="${ok?"ck-ok":"ck-no"}">${M.pl==null?"":ok?"✓ Plan":ramp?"⏳ schaltet":"⚠️ Plan "+(M.pl[i]?"an":"aus")}</span></div>`}).join("");
+  if(M.pl&&!W.some(w=>w[3]==="g:s"))OK.push("Motoren laufen nach Fahrplan");
+  mot+=`<p class="mu" style="margin:6px 0 0;font-size:.8rem">${planNext(M.nm)}</p>`;
+  const sk=gsSk(z),age=(now-gsTs(z))/6e4,bar=(n,v,x)=>`<div class="ck-b"><span>${n}</span><div><i style="width:${v!=null?Math.max(0,Math.min(100,v)):0}%"></i></div><b>${v!=null?f(v)+" %":"–"}</b></div>${x?`<p class="mu" style="margin:-4px 0 4px 64px;font-size:.72rem">${x}</p>`:""}`;
+  gas=bar("Haube",z.h)+bar("Sack",sk,!gsSkMeas(z)&&sk!=null?"angenommen voll":"");
+  const prod=gsProdNow(L,z),Lk=gsLiveKw(),c=Lk?Lk.kw/gsKwhM3():gsCons(z.m),full=z.h!=null&&z.h>=99;
+  if(prod!=null&&c>=0){const n=prod-c,ar=n>60?"↑":n>15?"↗":n<-60?"↓":n<-15?"↘":"→",col=n>15?"var(--ac)":n<-15?"#e65100":"var(--mu)",tx=full&&n>=-15?"Speicher voll – Überschuss vermutlich über die Fackel":n>15?"Speicher füllt sich":n<-15?"Speicher wird leerer":"Speicher hält sich";
+   gas+=`<div class="ck-tr"><b style="color:${col}">${ar}</b><div><b style="color:${col}">${n>=0?"+":"−"}${f(Math.abs(n))} m³/h</b> <span class="mu">${tx}</span><br><span class="mu" style="font-size:.8rem">Motoren ${f(c)} m³/h · es kommen ${f(prod)} m³/h nach</span></div></div>`}
+  if(Object.keys(plan).length){const P7=gsProd7(L),S=gsSim(z,P7?P7.P:null,P7?P7.n:0,P7);
+   if(!S.err){let t;if(S.emptyAt){t=`<b style="color:#d32f2f">Laut Fahrplan leer ab ca. ${tlab(S.emptyAt)}</b> – es fehlen ≈ ${f(S.short)} m³`;W.push([S.emptyAt-now<6*36e5?"r":"o",`Gas reicht laut Fahrplan nur bis ca. ${tlab(S.emptyAt)}`,`Es fehlen ≈ ${f(S.short)} m³ (≈ ${f(S.short*S.k)} kWh) – weniger anmelden oder mehr füttern ›`,"g:s"])}
+    else{t=S.fullAt?`Laut Fahrplan voll ab ca. <b>${tlab(S.fullAt)}</b>${S.over>30?` – ≈ ${f(S.over)} m³ über die Fackel`:""}`:`Reicht laut Fahrplan bis ${tlab(S.end)} · am leersten ${tlab(S.mnAt)} (${gsSplitTxt(S.mn)})`;OK.push("Gas reicht laut Fahrplan bis "+tlab(S.end))}
+    gas+=`<p class="mu" style="margin:8px 0 0;font-size:.85rem">🔮 ${t}</p>`}}
+  gas+=cockSpark(L);
+  if(age>40)W.push(["o",`Keine neuen Gaswerte seit ${tlab(gsTs(z))}`,"Bote und Parkregler prüfen – Protokoll unter Strom ›","e:e"])}
+ // --- Strom
+ const E=window._emNow,ea=emAge();let st="";
+ if(E&&ea<40){const nb=E.gT!=null?(E.gT<0?[E.gT*-1,"PV ins Netz"]:[E.gT,"Netzbezug"]):null;
+  st=`<div class="ck-k3"><div class="kpi"><b>${E.ein!=null?f(E.ein):E.gen!=null?f(E.gen):"–"} kW</b><span>${E.ein!=null?"Einspeisung":"Erzeugung"}</span></div><div class="kpi"><b>${kW(E.eig)} kW</b><span>Eigenbedarf</span></div><div class="kpi"><b>${nb?kW(nb[0]):"–"} kW</b><span>${nb?nb[1]:"Netzbezug"}</span></div></div>`}
+ else st=`<p class="mu">${em&&em.live?`⚠️ Letzte Stromwerte von ${tlab(em.live.ts)}`:"Lade Stromwerte …"}</p>`;
+ if(em&&em.live&&ea>40)W.push(["o",`Bote meldet seit ${tlab(em.live.ts)} keine Stromwerte`,"Protokoll des Boten ansehen ›","e:e"]);
+ const yk=dS(today(),1);if(act[yk]!=null)st+=`<p class="mu" style="margin:8px 0 0;font-size:.82rem">Gestern ${f(act[yk])} kWh eingespeist${ann[yk]?` · angemeldet ${f(ann[yk])} kWh (${act[yk]>=ann[yk]*0.98?"✓ erfüllt":`<span style="color:#e65100">${f(act[yk]/ann[yk]*100)} %</span>`})`:""}${E&&E.et!=null&&ea<40?` · Eigenbedarf heute ${f(E.et)} kWh`:""}</p>`;
+ // --- Fütterung
+ const td=mix(hist[today()]),dn=doneDays().slice(-7),av=dn.length?dn.reduce((a,k)=>a+mix(hist[k]).t,0)/dn.length:null,ref=td.t>0?td:dn.length?mix(hist[dn[dn.length-1]]):null;
+ let fu=td.t>0?`<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span class="ck-big">${f(td.t/1000,1)} t</span><span class="mu">heute eingetragen${av?` · Ø 7 Tage ${f(av/1000,1)} t`:""}</span></div>${av?`<div class="ck-b" style="grid-template-columns:minmax(0,1fr) auto"><div><i style="width:${Math.min(100,td.t/av*100)}%"></i></div><b>${f(td.t/av*100)} %</b></div>`:""}`
+  :`<p style="margin:0 0 4px"><b>Heute noch nichts eingetragen</b></p>${dn.length?`<p class="mu" style="margin:0">Zuletzt ${dlab(dn[dn.length-1])}: ${f(mix(hist[dn[dn.length-1]]).t/1000,1)} t · Ø 7 Tage ${f(av/1000,1)} t</p>`:""}`;
+ if(ref&&ref.t)fu+=`<p class="mu" style="margin:6px 0 0;font-size:.8rem">NawaRo ${f(ref.pn)} % · Gülle &amp; Mist ${f(ref.pw)} %</p>`;
+ const FH=(window._fhC||[])[0];if(FH)fu+=`<p style="margin:8px 0 0;font-size:.85rem;font-weight:600;color:${FH.c==="o"?"#e65100":"var(--ac)"}">${FH.t}</p>`;
+ if(FH&&FH.c==="o")W.push(["o",FH.t,"Fütterung ansehen ›","f:f"]);
+ (window._fhLow||[]).forEach(x=>W.push(["o","📦 "+esc(x),"Lager ansehen ›","f:b"]));
+ // --- Kontingent
+ const K=kontData();let ko="";if(!K.msg){ko=kontBar(K)+`<p class="mu" style="margin:0;font-size:.82rem"><b style="color:${K.col}">${K.diff>=0?"+":"−"}${f(Math.abs(K.diff))} kWh</b> ${K.diff>=0?"über":"unter"} Soll · ${K.rest<0?`<b style="color:#e65100">${f(-K.rest)} kWh über dem Kontingent</b>`:`noch ${f(K.rest)} kWh frei`} · ${f(K.pct,1)} %</p>`;
+  if(K.endF>K.K*1.002)W.push(["o",K.rest<0?`Kontingent ist schon um ${f(-K.rest)} kWh überschritten`:`Kontingent wird im jetzigen Tempo um ca. ${f(K.endF-K.K)} kWh überschritten`,"Planung ansehen ›","m:p"])}else ko=`<p class="mu">${K.msg}</p>`;
+ // --- zusammensetzen
+ const st0=[z?"Gas "+hmT(gsTs(z)):"",E&&ea<40?"Strom "+hmT(E.ts):""].filter(Boolean).join(" · ");
+ h+=`<p class="mu ck-st wide">${st0?"Stand "+st0:""}</p>`;
+ W.sort((a,b)=>(a[0]==="r"?0:1)-(b[0]==="r"?0:1));
+ h+=W.length?`<div class="wide">${W.map(w=>`<div class="ck-h ck-${w[0]}" data-ck="${w[3]}"><span>${w[0]==="r"?"🔴":"⚠️"}</span><div><b>${w[1]}</b><small>${w[2]}</small></div></div>`).join("")}</div>`
+  :OK.length?`<div class="ck-h ck-g wide" data-ck="g:s"><span>✅</span><div><b>Alles im Plan</b><small>${OK.join(" · ")}</small></div></div>`:"";
+ if(z)h+=card("g:s","⚙️ Motoren",mot)+card("g:s","🫧 Gasspeicher",gas);
+ else h+=card("g:s","🫧 Gasspeicher",'<p class="mu">Noch kein Gasstand – kommt automatisch vom Parkregler.</p>');
+ h+=card("e:e","⚡ Strom jetzt",st)+card("f:f","🌽 Fütterung",fu)+card("m:p","📊 Jahreskontingent",ko);
+ el.innerHTML=h;el.querySelectorAll("[data-ck]").forEach(x=>x.onclick=()=>{const[p,q]=x.dataset.ck.split(":");go(p,q)})}
+
+function render(){if(window.fdReady)fdSave();try{kontRender()}catch(e){}try{cockRender()}catch(e){}try{psRender(preview())}catch(e){}if($("fsum")){const t=cur().reduce((a,b)=>a+(b||0),0);$("fsum").textContent=t>0?"· "+f(t)+" kg":"· noch leer"}const gi=gI();if(gi>=0&&$("grow"))$("grow").hidden=!((cur()[gi]||0)>0);const P=preview(),r=calc(P);const m=mix(P);const ft=cur().reduce((x,y)=>x+y,0);$("bar").hidden=!(ft>0)||$("tf").hidden;$("bartxt").textContent=(editId?"Änderung":"Fütterung")+" nicht gespeichert · "+f(ft)+" kg";const bad=m.t>0&&m.pw<WD();$("mix").innerHTML=`<div class="res"><div class="kpi"><b>${f(m.t)} kg</b><span>Gesamteintrag</span></div><div class="kpi${bad?" bad":""}"><b>${f(m.pn,1)} % / ${f(m.pw,1)} %</b><span>NaWaRo / Wirtschaftsdünger</span></div><div class="kpi"><b>${f(r.el)} kWh</b><span>Strom (netto)</span></div><div class="kpi"><b>${f(r.el/24,1)} kW</b><span>Ø Leistung</span></div>${bad?`<div class="kpi bad" style="grid-column:1/-1"><b>⚠️ Wirtschaftsdünger unter ${WD()} %</b></div>`:""}</div>`;
 const fk=cost(P),er=r.el*(cfg.prc||0)/100,D=[["NaWaRo",f(m.n)+" kg"],["Wirtschaftsdünger",f(m.w)+" kg"],["Biogas",f(r.bg)+" m³"],["Methan",f(r.ch)+" m³"],["Energie (Brennstoff)",f(r.kwh)+" kWh"],["Wärme (th.)",f(r.th)+" kWh"]].concat((fk||er)?[["Futterkosten",f(fk)+" €"],["Stromerlös (Soll)",f(er)+" €"],["Erlös − Futter",f(er-fk)+" €"],["Futterkosten je kWh",r.el?f(fk/r.el*100,1)+" ct":"–"]]:[]);
 const op=$("res").querySelector("details")&&$("res").querySelector("details").open;$("res").className="";$("res").innerHTML=`<details${op?" open":""}><summary>Details</summary><div class="res" style="margin-top:6px">${D.map(x=>`<div class="kpi"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("")}</div></details>`;$("eco").innerHTML=""}
 function build(){const keep=dirty?cur():null;
@@ -895,12 +985,14 @@ const gsHv=p=>{p=Math.max(0,Math.min(100,+p||0));const i=Math.min(99,Math.floor(
 function gsLiveKw(){const r=(gsWx&&gsWx.live)||(em&&em.live);if(!r||!r.s||Date.now()-r.ts>40*6e4)return null;const L=emList((gsWx&&gsWx.cfg)||emC()),G=L.filter(s=>s.c==="Erzeugung"&&!emPV(s)),A=L.filter(s=>s.c==="BHKW-Eigenstrom");if(!G.length)return null;let kw=0;G.concat(A).forEach(s=>{kw+=emP(s,r.s)||0});return{kw,ts:r.ts}}
 // Kachel: was die Motoren gerade verbrauchen gegen das, was nachkommt – mit Pfeil
 // Motoren: laufen sie gerade – und sollen sie laut e2m-Fahrplan laufen?
-function gsMotHtml(z){const now=Date.now(),vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100,m1=cfg.mk1||180,m2=cfg.mk2||530;
+function gsMotState(z){const now=Date.now(),vf=(cfg.vf>50&&cfg.vf<=100?cfg.vf:100)/100,m1=cfg.mk1||180,m2=cfg.mk2||530;
  // gemessen: Emonios (BHKW, ohne PV) – sonst Parkregler-Kennung des letzten Gasstands
  let kw=[null,null],nm=["BHKW 180","BHKW 550"];const r=(gsWx&&gsWx.live)||(em&&em.live);if(r&&r.s&&now-r.ts<40*6e4){const Lm=emList((gsWx&&gsWx.cfg)||emC()),G=Lm.filter(s=>s.c==="Erzeugung"&&!emPV(s));if(G.length===2){let i0=G.findIndex(s=>s.m==="B48A0A2F932C"||new RegExp("\\b"+m1+"\\b").test(s.n));if(i0<0)i0=0;kw=[emP(G[i0],r.s)||0,emP(G[1-i0],r.s)||0];nm=[G[i0].n,G[1-i0].n].map(x=>String(x).replace(/\s*kW$/,""))}}
  const on=[kw[0]!=null?kw[0]>20:/[13]/.test(String(z&&z.m)),kw[1]!=null?kw[1]>20:/[23]/.test(String(z&&z.m))];
  // Plan: Sollwert dieser Viertelstunde → passende Kombination
  const so=gsSoll(now);let pl=null;if(so!=null){const g=so/vf,C=[[0,0],[m1,1],[m2,2],[m1+m2,3]];let b=C[0],bd=1e9;C.forEach(c=>{const d=Math.abs(c[0]-g);if(d<bd){bd=d;b=c}});pl=[!!(b[1]&1),!!(b[1]&2)]}
+ return{nm,kw,on,pl}}
+function gsMotHtml(z){const{nm,kw,on,pl}=gsMotState(z);
  const row=(n,i)=>{const ok=pl==null||pl[i]===on[i],col=on[i]?"var(--ac)":"var(--mu)";return`<div class="kpi" style="display:flex;align-items:center;gap:10px;${ok?"":"outline:2px solid #e65100"}"><span style="width:14px;height:14px;border-radius:50%;flex:none;background:${on[i]?"var(--ac)":"transparent"};border:2px solid ${col}${on[i]?";box-shadow:0 0 6px var(--ac)":""}"></span><div style="display:flex;flex-direction:column"><b>${n} ${on[i]?"läuft":"aus"}${kw[i]!=null&&on[i]?` · ${f(kw[i])} kW`:""}</b><span>${pl==null?"Fahrplan unbekannt":`laut Plan: ${pl[i]?"an":"aus"}${ok?" ✓":" – ⚠️ "+(pl[i]?"sollte laufen":"sollte aus sein")}`}</span></div></div>`};
  return`<div class="res" style="margin-bottom:8px">${row(esc(nm[0]),0)}${row(esc(nm[1]),1)}</div>`}
 // Gesamtmenge in Haube und Sack aufteilen (der Sack ist der Puffer: er wird zuerst gefüllt und zuletzt geleert)
@@ -1148,7 +1240,7 @@ function rec(){const fed=doneDays();if(!fed.length){$("rec").innerHTML='<p class
  $("rec").innerHTML=h;
  const old=Math.round((new Date(today())-new Date(last[last.length-1]))/864e5)>2,gzv=gzNow();let fh="";const gap0=ziel-prod,gc=gsCheck(ziel);
  const ok5=Object.keys(ann).filter(k=>k<today()&&act[k]).sort().slice(-5),met=ok5.length>=3&&ok5.reduce((a,k)=>a+act[k]+techK(k),0)>=0.98*ok5.reduce((a,k)=>a+ann[k],0);
- const H=(c,t,sm,go)=>`<div class="hint" style="${c==="o"?"background:#fff3e0;color:#e65100":"background:var(--ac2);color:var(--ac)"}"${go?' data-go="1"':""}><span>${t}<small>${sm}</small></span></div>`;
+ const FH=window._fhC=[];const H=(c,t,sm,go)=>(FH.push({c,t,sm}),`<div class="hint" style="${c==="o"?"background:#fff3e0;color:#e65100":"background:var(--ac2);color:var(--ac)"}"${go?' data-go="1"':""}><span>${t}<small>${sm}</small></span></div>`);
  if(old)fh=H("o","⚠️ Fütterungen der letzten Tage fehlen","Ohne aktuelle Fütterungen kann die App nicht sagen, ob das Gas reicht.");
  else if(gzv===1)fh=H("g",gap>0?"🟢 Genug Gas – eher mehr anmelden":"🟢 Genug Gas – Überschuss ca. "+f(-gap)+" kWh / "+f(m3bg(-gap))+" m³ Biogas pro Tag",gap>0?"Ihr habt „zu viel Gas“ gemeldet: Die Rechnung aus der Fütterung liegt gerade zu niedrig. Nicht mehr füttern.":"Mehr anmelden oder Mais reduzieren · Details ›",true);
  else if(gzv===-1)fh=H("o","🟠 Gas knapp – weniger anmelden oder mehr füttern",gap>0?"Rechnerisch fehlen ca. "+f(gap)+" kWh / "+f(m3bg(gap))+" m³ Biogas pro Tag · Empfehlung ›":"Laut Rechnung sollte es reichen – Anmeldung etwas senken · Details ›",true);
@@ -1158,7 +1250,7 @@ function rec(){const fed=doneDays();if(!fed.length){$("rec").innerHTML='<p class
  else if(-gap0>prod*0.05)fh=H("g","🟢 Fütterung reicht – Überschuss ca. "+f(-gap0)+" kWh / "+f(m3bg(-gap0))+" m³ Biogas pro Tag","Mehr anmelden oder Mais reduzieren · Details ›",true);
  else fh=H("g","🟢 Fütterung passt zur Anmeldung","Gasproduktion ≈ Anmeldung · Details ›",true);
  const low=cfg.subs.map((x,i)=>{const b2=stockOf(i),u=avgUse(i);return b2==null?null:b2<0?`${x.n}: Bestand prüfen`:(u>0&&b2/u<3)?`${x.n} reicht nur noch ca. ${f(Math.floor(b2/u))} Tage`:null}).filter(Boolean);
- if(low.length)fh+=`<div class="hint" style="background:#fff3e0;color:#e65100" data-st="1"><span>📦 ${low.map(esc).join(" · ")}<small>Lager ansehen ›</small></span></div>`;
+ window._fhLow=low;if(low.length)fh+=`<div class="hint" style="background:#fff3e0;color:#e65100" data-st="1"><span>📦 ${low.map(esc).join(" · ")}<small>Lager ansehen ›</small></span></div>`;
  $("fhint").innerHTML=fh;hintWire();
  document.querySelectorAll("#rec [data-na]").forEach(b=>b.onclick=()=>{cfg.subs[+b.dataset.na].na=true;storeCfg();rec()});
  document.querySelectorAll("#rec [data-av]").forEach(b=>b.onclick=()=>{delete cfg.subs[+b.dataset.av].na;storeCfg();rec()})}
@@ -1303,7 +1395,7 @@ function emReqDone(){const b=$("emget");b.disabled=false;b.textContent="🔄 Jet
 function emOpen(){emSubSet(emSub,1);emRender();emLoad()}
 function emSubSet(x,quiet){emSub=x;["A","B","C"].forEach(k=>$("e"+k).hidden=k!==x);document.querySelectorAll("#esub [data-es]").forEach(b=>b.className=b.dataset.es===x?"on":"");try{localStorage.setItem("bg_esub",x)}catch(e){}if(!quiet){emRender();emLoad(x==="C")}}
 const kW=v=>v==null?"–":v<1?f(v,2):f(v,1);
-function emRender(){if(!$("te"))return;try{emRA();emRB();emRC();emRS();emRL()}catch(e){console.error(e)}}
+function emRender(){if(!$("te"))return;try{emRA();emRB();emRC();emRS();emRL()}catch(e){console.error(e)}try{cockRender()}catch(e){}}
 function emRL(){const b=$("emlog");if(!b)return;const L=em&&em.log;if(!L){b.innerHTML='<p class="mu">Noch keine Meldung vom Boten. Er schickt sein Protokoll nach jedem Lauf (alle 5 Minuten), sobald er auf dem Anlagen-PC aktualisiert ist.</p>';return}
  const t=new Date(L.ts),a=(Date.now()-L.ts)/6e4,w=t.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})+" "+t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
  const fq=em&&em.frage?Math.round((Date.now()-em.frage)/6e4):null;b.innerHTML=(fq==null?"":`<p class="mu">Knopf „Jetzt neue Werte holen“: Anlagen-PC hat ${fq<1?"gerade eben":"vor "+fq+" Min."} nachgefragt${fq>3?" ⚠️":""}</p>`)+`<p class="mu"${a>40?' style="color:#e65100"':""}>${a>40?"⚠️ ":""}Letzte Meldung ${w} Uhr${L.wer?" · "+esc(L.wer):""}${a>40?" – seitdem nichts mehr":""}</p><pre style="white-space:pre-wrap;word-break:break-word;font-size:.72rem;line-height:1.35;background:var(--bg);border-radius:10px;padding:10px;margin:0;max-height:320px;overflow:auto">${esc(L.t||"")}</pre>`+(em.err&&em.err.length?`<h3 style="margin-top:12px">Fehler der letzten 4 Tage (${em.err.length})</h3><pre style="white-space:pre-wrap;word-break:break-word;font-size:.72rem;line-height:1.35;background:var(--bg);border-radius:10px;padding:10px;margin:0;max-height:260px;overflow:auto">${esc(em.err.slice().reverse().join("\n"))}</pre>`:'<p class="mu" style="margin-top:8px">Keine Fehler in den letzten 4 Tagen gemeldet.</p>')}
@@ -1343,7 +1435,8 @@ function emRA(){const L=emVis(emList()),live=em&&em.live&&em.live.s;let h=emStan
  const EXL=C.filter(s=>emEx(s.c)),exv=sm(PC.filter(x=>emEx(x.s.c)));
  // Verbrauch der Anlage = Netzbezug (BGA Gesamt) + PV; ohne BGA-Zähler die Summe der Shellys
  const anl=gT!=null?gT+pv:oth,eig=Math.max(0,anl-exv)+aux,net=PG.length?sm(PG):null,gen=net!=null?net+aux:b,ueb=gT!=null?Math.max(0,-gT):0,ein=net!=null?net+ueb:null;
- const td=emToday(),dE=d=>Math.max(0,(T.length?T.concat(PVS):C.filter(s=>s.c!=="BHKW-Eigenstrom")).reduce((a,s)=>a+emE(s,d),0)-EXL.reduce((a,s)=>a+emE(s,d),0))+AUX.reduce((a,s)=>a+emE(s,d),0),et=td?dE(td):null;
+ window._emNow=null;const td=emToday(),dE=d=>Math.max(0,(T.length?T.concat(PVS):C.filter(s=>s.c!=="BHKW-Eigenstrom")).reduce((a,s)=>a+emE(s,d),0)-EXL.reduce((a,s)=>a+emE(s,d),0))+AUX.reduce((a,s)=>a+emE(s,d),0),et=td?dE(td):null;
+ window._emNow={gen,eig,ein,gT,pv,et,ts:em.live.ts};
  h+=`<div class="res" style="margin-bottom:6px"><div class="kpi"><b>${gen==null?"–":f(gen)+" kW"}</b><span>Erzeugung brutto${PG.length?"":" (Parkregler)"}</span></div><div class="kpi"><b>${kW(eig)} kW</b><span>Eigenbedarf gesamt${EXL.length?" (ohne Trocknung)":""}</span></div>${ein!=null?`<div class="kpi"><b>${f(ein)} kW</b><span>Einspeisung (vergütet)${ueb>0?`<br>BHKW ${f(net)} + PV-Überschuss ${kW(ueb)}`:""}</span></div>`:""}${PV.length?`<div class="kpi"><b>${kW(pv)} kW</b><span>PV-Erzeugung</span></div>`:""}${gT!=null?`<div class="kpi"><b>${kW(Math.abs(gT))} kW</b><span>${gT<0?"PV-Überschuss ins Netz (vergütet)":"Netzbezug Anlage"}</span></div>`:""}${(()=>{const bg=net!=null?net+aux:b;if(!bg)return"";const pa=aux/bg*100,pn=(eig-aux)/bg*100;return`<div class="kpi"><b>${f(eig/bg*100,1)} %</b><span>für BHKW ${f(pa,1)} % · Anlage ${f(pn,1)} %</span></div>`})()}${et!=null?`<div class="kpi"><b>${f(et)} kWh</b><span>Eigenbedarf heute bisher</span></div>`:""}</div>`;
  const row=(n,p,bar,lab,s)=>{const k=s&&s.k&&s.k!=="pr550"?s.k:null,op=k&&emOpenRows.has(k);if(k)emRowS[k]=s;const inner=`<div style="display:flex;justify-content:space-between;gap:8px"><span>${n}${k?' <span class="mu" style="font-size:.7rem">▾</span>':""}</span><b>${kW(p)} kW</b></div>${bar==null?"":`<div style="height:6px;border-radius:3px;background:var(--ac2);margin-top:5px"><div style="height:6px;border-radius:3px;background:var(--ac);width:${Math.max(0,Math.round(Math.min(1,bar)*100))}%"></div></div>`}${lab?`<div class="mu" style="font-size:.72rem;margin-top:2px">${lab}</div>`:""}`;return k?`<details class="chip emrow" data-emk="${esc(k)}"${op?" open":""} style="display:block"><summary>${inner}</summary>${op?emMini(s):'<p class="mu" style="margin:6px 0 0">Lade Verlauf …</p>'}</details>`:`<div class="chip" style="display:block">${inner}</div>`};
  // Balken: Auslastung, wenn Nennleistung eingetragen; sonst Anteil am Eigenbedarf
@@ -1458,9 +1551,19 @@ function emRS(){const box=$("emset");if(!box||box.contains(document.activeElemen
  box.querySelectorAll("[data-emnl]").forEach(e=>e.oninput=()=>{const v=parseFloat(String(e.value).replace(",","."));kk(ed(),e.dataset.emnl).nl=v>0&&v<10000?v:0});
  $("emsave").onclick=()=>{const o=emEdit||c;$("emsmsg").textContent="Speichere …";callRaw("saveEmCfg",[pin,o]).then(()=>{emCfg=o;if(em)em.cfg=o;emEdit=null;try{const x=JSON.parse(localStorage.getItem("bg_em")||"null");if(x){x.cfg=o;localStorage.setItem("bg_em",JSON.stringify(x))}}catch(e){}emRender();const m=$("emsmsg");if(m)m.textContent="✅ Gespeichert"}).catch(e=>{$("emsmsg").textContent="⚠️ "+(e&&e.message||e)})}}
 function emRSforce(){const a=document.activeElement;if(a&&a.blur)a.blur();emRS()}
-function usub(x){["A","B","C"].forEach(k=>{$("tu"+k).hidden=k!==x});document.querySelectorAll("#usub [data-us]").forEach(b=>b.className=b.dataset.us===x?"on":"");try{localStorage.setItem("bg_usub",x)}catch(e){}}
-function tab(n){["tf","tl","tu","ts","tg","te","tw"].forEach((id,j)=>{$(id).hidden=n!==j+1;$("t"+(j+1)).className=n===j+1?"on":""});const bio=[1,2,3,5].includes(n);$("bsub").hidden=!bio;$("t0").className=bio?"on":"";try{localStorage.setItem("bg_tab",n);if(bio)localStorage.setItem("bg_btab",n)}catch(e){}if(n===2)lrender();if(n===5)gas();if(n===6)emOpen();render();scrollTo(0,0)}
-[1,2,3,4,5,6,7].forEach(n=>$("t"+n).onclick=()=>tab(n));$("t0").onclick=()=>{let b=1;try{b=+localStorage.getItem("bg_btab")||1}catch(e){}tab([1,2,3,5].includes(b)?b:1)};document.querySelectorAll("#esub [data-es]").forEach(b=>b.onclick=()=>emSubSet(b.dataset.es));$("emget").onclick=emHolen;setInterval(()=>{if(!document.hidden&&!$("te").hidden)emLoad()},30000);$("barsave").onclick=()=>$("save").click();
+// Navigation: fünf Bereiche unten, darin Unterseiten oben (Seite = Element-ID; tuA/B/C liegen im Container tu)
+const NAV={c:[["c","tc","Cockpit"]],f:[["f","tf","Fütterung"],["l","tl","Lieferung"],["b","tuC","Lager"],["v","tuB","Verlauf"]],g:[["s","tgs","Speicher"],["a","tg","Gasanalyse"]],e:[["e","te","Strom"]],m:[["p","tuA","Planung"],["w","tw","Wartung"],["s","ts","Einstellungen"]]};
+let curP="c";const curS={};
+function go(p,s){if(!NAV[p])p="c";const L=NAV[p];if(!s){s=curS[p];if(!s)try{s=localStorage.getItem("bg_s_"+p)}catch(e){}}const it=L.find(x=>x[0]===s)||L[0];s=it[0];curP=p;curS[p]=s;
+ const pid=it[1],tu=/^tu[ABC]$/.test(pid);["tc","tf","tl","tu","ts","tg","tgs","te","tw"].forEach(id=>{if($(id))$(id).hidden=id!==(tu?"tu":pid)});if(tu)["A","B","C"].forEach(k=>$("tu"+k).hidden="tu"+k!==pid);
+ const bs=$("bsub");bs.hidden=L.length<2;bs.innerHTML=L.length<2?"":L.map(x=>`<button data-s="${x[0]}"${x[0]===s?' class="on"':""}>${x[2]}</button>`).join("");bs.querySelectorAll("button").forEach(b=>b.onclick=()=>go(p,b.dataset.s));
+ document.querySelectorAll("nav [data-p]").forEach(b=>b.className=b.dataset.p===p?"on":"");try{localStorage.setItem("bg_s_"+p,s)}catch(e){}
+ if(pid==="tl")lrender();if(pid==="tg")gas();if(pid==="te")emOpen();if(pid==="ts")setOpen();render();if(pid==="tgs")try{gsRender()}catch(e){}if(pid==="tc"){cockRender();emLoad()}scrollTo(0,0)}
+function setOpen(){if(pin&&pin!==URLPIN)showKeyCard(false);devs()}
+// ältere Aufrufe im Code (Hinweise, Freischaltung …) auf die neue Navigation umlenken
+function tab(n){const M={1:["f","f"],2:["f","l"],3:["m","p"],4:["m","s"],5:["g","a"],6:["e","e"],7:["m","w"]},x=M[n]||["c"];go(x[0],x[1])}
+function usub(x){if(x==="A")go("m","p");else go("f",x==="B"?"v":"b")}
+document.querySelectorAll("nav [data-p]").forEach(b=>b.onclick=()=>go(b.dataset.p));document.querySelectorAll("#esub [data-es]").forEach(b=>b.onclick=()=>emSubSet(b.dataset.es));$("emget").onclick=emHolen;setInterval(()=>{if(!document.hidden&&(!$("te").hidden||!$("tc").hidden))emLoad()},30000);$("barsave").onclick=()=>$("save").click();
 function setMode(m){lmode=m;$("lm1").className=m===1?"on":"";$("lm2").className=m===2?"on":"";$("lbt").hidden=m!==1;$("lnr").hidden=m!==2;lcalc()}
 $("lm1").onclick=()=>setMode(1);$("lm2").onclick=()=>setMode(2);
 // Abholung: Gärrest, der vom Hof abgeholt wird – als negative Menge (m³) mit Art „Gärrest“ gespeichert; zählt nicht in Substrat-Bestände
@@ -1530,7 +1633,7 @@ $("keycopy").onclick=()=>{const i=$("keylink");i.focus();i.select();i.setSelecti
 function devs(){if(!GS||!pin)return;run("listDevices").then(L=>{$("devlist").innerHTML=L.length?L.map(d=>`<div class="chip"><div><b>${esc(d.name)}</b>${d.me?' <span class="mu">(dieses Gerät)</span>':""}<div class="mu">zuletzt benutzt ${d.last.split("-").reverse().join(".")}</div></div><button class="x" data-dv="${esc(d.id)}">✕</button></div>`).join(""):'<p class="mu">Noch kein Gerät freigeschaltet.</p>';
  document.querySelectorAll("#devlist button[data-dv]").forEach(b=>b.onclick=()=>{if(!confirm("Dieses Gerät abmelden? Es muss dann wieder die PIN eingeben."))return;run("revokeDevice",b.dataset.dv).then(devs).catch(fail)})}).catch(()=>{})}
 $("devall").onclick=()=>{if(!confirm("Wirklich ALLE Geräte abmelden (auch dieses)? Jeder muss danach einmal die PIN neu eingeben."))return;run("revokeDevice","*").then(()=>location.reload()).catch(fail)};
-$("t4").addEventListener("click",()=>{if(pin&&pin!==URLPIN)showKeyCard(false);devs()});
+
 
 $("mfile").onchange=()=>{const fl=$("mfile").files[0];if(!fl)return;const rd=new FileReader();
  rd.onload=()=>{const PQ={},I={},S={},nI={},nS={},MA={},MQ={},MS={},MT={},MK={};let svp=null;const txt=String(rd.result),med=/Wirk-/.test(txt);let wi=8;
@@ -1562,8 +1665,7 @@ $("gsave").onclick=()=>{const v=k=>num($(k).value);const ed=gEdit;const x={id:ed
 document.querySelectorAll("#gzs button").forEach(b=>b.onclick=()=>{const d=$("date").value,v=+b.dataset.gz;if(cfg.gz[d]===v)delete cfg.gz[d];else cfg.gz[d]=v;
  const lim=dS(today(),60);Object.keys(cfg.gz).forEach(k=>{if(k<lim)delete cfg.gz[k]});storeCfg();gzRender();table()});
 $("calnew").onclick=()=>{if(!confirm("Abgleich ab heute neu starten? Die App lernt den Faktor dann nur noch aus den kommenden Tagen (bis dahin langfristiger Wert). Sinnvoll nach Umstellungen wie Nachgärer, Temperatur oder neuer Silage."))return;cfg.calFrom=today();cfg.nt=cfg.nt||{};if(!cfg.nt[today()])cfg.nt[today()]="Abgleich neu gestartet";storeCfg();build();table()};
-document.querySelectorAll("#usub [data-us]").forEach(b=>b.onclick=()=>{usub(b.dataset.us);scrollTo(0,0)});
-try{const u=localStorage.getItem("bg_usub");if(u)usub(u)}catch(e){}
+
 let mI=0,mMode="w";
 function mSet(m){mMode=m;$("mw").hidden=m!=="w";$("md").hidden=m!=="d";document.querySelectorAll("#mseg [data-mm]").forEach(b=>b.className=b.dataset.mm===m?"on":"");mCalc();setTimeout(()=>{(m==="w"?($("mv").value?$("mn"):$("mv")):$("mx")).focus()},50)}
 function mCalc(){const c=cur()[mI]||0;if(mMode==="w"){const v=num($("mv").value),n=num($("mn").value),d=v!=null&&n!=null?Math.round(Math.abs(n-v)):null;$("mres").textContent=d!=null?"+"+f(d)+" kg":"–";$("mrl").textContent=d!=null?`Zugabe → danach ${f(c+d)} kg in dieser Fütterung`:"Vorher und Nachher eintragen"}
@@ -1633,7 +1735,7 @@ try{const D=JSON.parse(localStorage.getItem("bg_fd")||"null");if(D&&D.d===today(
  if(D.wv!=null&&D.wv!==""){$("wv").value=D.wv;$("wv").dataset.user=1}if(D.wn)$("wn").value=D.wn;wbtn();
  if(D.m&&cfg.subs[D.m.i]){mOpen(D.m.i);if(D.m.mode)mSet(D.m.mode);$("mv").value=D.m.v||"";$("mn").value=D.m.n||"";$("mx").value=D.m.x||"";mCalc()}render();renderDay()}}catch(e){}
 window.fdReady=1;
-try{const tb=+localStorage.getItem("bg_tab");if(tb>1&&tb<8)tab(tb)}catch(e){}
+go("c");
 let started=false;function start(){if(started)return;started=true;status("Verbinde …");run("getAll",drev).then(d=>{if(pin)run("meinLink").then(u=>{appUrl=u}).catch(()=>{});if(!d){setTimeout(refresh,800);return}if(d.same){apply(d);return}if(pin&&pin.length<20)callRaw("registerDevice",[pin,devName()]).then(r=>setKey(r.key,r.url)).catch(()=>{});if(!d.cfg){run("saveCfg",cfg,{}).then(apply).catch(fail)}else apply(d)}).catch(fail);
  setInterval(()=>{if(!document.hidden)refresh()},20000);
  // beim Öffnen / Zurückholen der App gleich nachsehen, ob es Neues gibt
