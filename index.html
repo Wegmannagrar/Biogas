@@ -176,21 +176,21 @@ details.emrow>summary{list-style:none;cursor:pointer;display:block;color:inherit
 /* ---------- Startanimation: Emblem baut sich zusammen, fliegt dann in die Kopfzeile ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 42%,#1d5a35,#0a2614 70%);transition:opacity .45s ease}
 #intro.out{opacity:0}#intro .lg7{width:min(46vw,210px);height:min(46vw,210px);filter:none;overflow:visible;display:block}
-#inW{position:relative;will-change:transform;animation:inThud .3s .55s both}
+#inW{position:relative;will-change:transform;animation:inThud .22s .36s both}
 @keyframes inThud{0%{transform:none}25%{transform:translateY(5px) scale(1.035,.95)}55%{transform:translateY(-2px) scale(.99,1.015)}80%{transform:translateY(1px)}100%{transform:none}}
-#inW>i{position:absolute;inset:2%;border-radius:50%;border:2px solid #f1c75b;opacity:0;pointer-events:none;animation:inRing .55s .55s cubic-bezier(.2,.7,.3,1) both}
-#inW>i+i{border-color:rgba(255,255,255,.5);animation-delay:.6s;animation-duration:.6s}
-@keyframes inRing{0%{transform:scale(.92);opacity:.7}100%{transform:scale(1.55);opacity:0}}#inW::before{content:"";position:absolute;inset:7%;border-radius:50%;box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;animation:inSh .4s .3s ease both}
+#inW>i{position:absolute;inset:2%;border-radius:50%;border:2px solid #f1c75b;opacity:0;pointer-events:none;animation:inRing .42s .36s cubic-bezier(.2,.7,.3,1) both}
+#inW>i+i{border-color:rgba(255,255,255,.5);animation-delay:.4s;animation-duration:.45s}
+@keyframes inRing{0%{transform:scale(.92);opacity:.7}100%{transform:scale(1.55);opacity:0}}#inW::before{content:"";position:absolute;inset:7%;border-radius:50%;box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;animation:inSh .25s .2s ease both}
 @keyframes inSh{to{opacity:1}}
-#intro h1{margin:0;color:#f6dc8c;font-size:1.9rem;letter-spacing:.02em;opacity:0;transform:translateY(10px);animation:inUp .35s .95s cubic-bezier(.2,.8,.2,1) forwards;transition:opacity .3s}
-#intro p{margin:0;color:#c9bb8a;font-size:.8rem;opacity:0;animation:inUp .3s .3s ease forwards}
+#intro h1{margin:0;color:#f6dc8c;font-size:1.9rem;letter-spacing:.02em;opacity:0;transform:translateY(10px);animation:inUp .28s .55s cubic-bezier(.2,.8,.2,1) forwards;transition:opacity .3s}
+#intro p{margin:0;color:#c9bb8a;font-size:.8rem;opacity:0;animation:inUp .2s .15s ease forwards}
 #intro.fly h1,#intro.fly p{opacity:0!important;transition:opacity .25s}
 #intro svg *{transform-box:view-box;transform-origin:50px 50px}
-#intro .g7,#intro .g7b,#intro .g7r{animation:inGear .55s cubic-bezier(.6,0,1,.6) both}
-#intro .m7,#intro .m7l,#intro .t7,#intro .h7{animation:inPop .35s .62s cubic-bezier(.2,.9,.3,1.25) both}
-#intro .f1,#intro .f2,#intro .f3,#intro .f4{transform-origin:50px 66px;animation:inFlame .4s cubic-bezier(.2,.9,.3,1.3) both}
-#intro .f1{animation-delay:.78s}#intro .f4{animation-delay:.83s}#intro .f2{animation-delay:.88s}#intro .f3{animation-delay:.93s}
-#intro .ln8{animation:inLine .25s 1s ease-out both}#intro .y9{animation:inFade .3s 1.02s ease both}
+#intro .g7,#intro .g7b,#intro .g7r{animation:inGear .36s cubic-bezier(.6,0,1,.6) both}
+#intro .m7,#intro .m7l,#intro .t7,#intro .h7{animation:inPop .24s .4s cubic-bezier(.2,.9,.3,1.25) both}
+#intro .f1,#intro .f2,#intro .f3,#intro .f4{transform-origin:50px 66px;animation:inFlame .28s cubic-bezier(.2,.9,.3,1.3) both}
+#intro .f1{animation-delay:.5s}#intro .f4{animation-delay:.53s}#intro .f2{animation-delay:.56s}#intro .f3{animation-delay:.59s}
+#intro .ln8{animation:inLine .18s .66s ease-out both}#intro .y9{animation:inFade .2s .68s ease both}
 @keyframes inGear{from{transform:rotate(-260deg) scale(.08);opacity:0}35%{opacity:1}to{transform:none;opacity:1}}
 @keyframes inPop{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
 @keyframes inFlame{from{transform:scaleY(0) scaleX(.6);opacity:0}70%{transform:scaleY(1.12) scaleX(1.02);opacity:1}to{transform:none;opacity:1}}
@@ -523,7 +523,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="4.50";setTimeout(()=>{try{document.getElementById("setver").textContent="App-Version "+APPV}catch(e){}},0);
+const APPV="4.51";setTimeout(()=>{try{document.getElementById("setver").textContent="App-Version "+APPV}catch(e){}},0);
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
@@ -695,12 +695,12 @@ function cockRender(){const el=$("cock");if(!el||$("tc").hidden)return;const now
 function afterIntro(fn){if(document.getElementById("intro"))(window._aiQ=window._aiQ||[]).push(fn);else fn()}
 function introRun(){const I=$("intro");if(!I)return;let done=0,gone=0,built=0,data=0;window.introData=null;
  const kill=()=>{if(gone)return;gone=1;window.introData=null;document.documentElement.classList.remove("intro");I.remove();const Q=window._aiQ||[];window._aiQ=[];Q.forEach((fn,i)=>setTimeout(()=>{try{fn()}catch(e){console.error(e)}},i*30))};
- const end=()=>{if(done)return;done=1;const a=I.querySelector("#inW"),t=document.querySelector("header .lg7");if(!a||!t||!a.animate){I.classList.add("out");setTimeout(kill,400);return}
-  const r1=a.getBoundingClientRect(),r2=t.getBoundingClientRect();I.classList.add("fly");I.style.transition="background .4s";I.style.background="transparent";
+ const end=()=>{if(done)return;done=1;const a=I.querySelector("#inW"),t=document.querySelector("header .lg7");if(!a||!t||!a.animate){I.classList.add("out");setTimeout(kill,300);return}
+  const r1=a.getBoundingClientRect(),r2=t.getBoundingClientRect();I.classList.add("fly");I.style.transition="background .3s";I.style.background="transparent";
   const dx=r2.left+r2.width/2-(r1.left+r1.width/2),dy=r2.top+r2.height/2-(r1.top+r1.height/2),k=r2.width/r1.width;
-  a.animate([{transform:"none"},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:500,easing:"cubic-bezier(.5,0,.2,1)",fill:"forwards"}).onfinish=kill};
+  a.animate([{transform:"none"},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:360,easing:"cubic-bezier(.5,0,.2,1)",fill:"forwards"}).onfinish=kill};
  const go2=()=>{if(built&&data)end()};window.introData=()=>{if(data)return;data=1;const st=I.querySelector("#inSt");if(st)st.textContent="✓ Daten aktuell";go2()};
- setTimeout(()=>{built=1;go2()},1320);setTimeout(()=>{const st=I.querySelector("#inSt");if(!data&&st)st.textContent="Zeige zuletzt gespeicherte Daten …";end()},1500);
+ setTimeout(()=>{built=1;go2()},880);setTimeout(()=>{const st=I.querySelector("#inSt");if(!data&&st)st.textContent="Zeige zuletzt gespeicherte Daten …";end()},1000);
  I.addEventListener("pointerdown",e=>{e.preventDefault();kill()});I.addEventListener("click",kill)}
 introRun();
 // Auch beim Zurückholen aus dem Hintergrund abspielen, wenn die App mindestens 30 Sekunden weg war.
